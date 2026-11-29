@@ -35,7 +35,11 @@ function extractSection(text, heading) {
   return rest.slice(0, next === -1 ? rest.length : next);
 }
 
-function checkProfile(text, lang, metrics, settings) {
+function languageCount(root = ROOT) {
+  return fs.readdirSync(root).filter((name) => /^package\.nls\..+\.json$/.test(name)).length + 1;
+}
+
+function checkProfile(text, lang, metrics, settings, languages = 26) {
   const problems = [];
   const isPt = lang === 'pt';
   const about = extractSection(text, isPt ? '## 3. Sobre / About' : '## 3. About');
@@ -56,8 +60,8 @@ function checkProfile(text, lang, metrics, settings) {
   if (about && /1\.200\+|1\.200\b/.test(about)) {
     problems.push(`${lang}: About com total antigo (1.200)`);
   }
-  if (about && !about.includes('24')) {
-    problems.push(`${lang}: About sem "24 idiomas/languages"`);
+  if (about && !about.includes(String(languages))) {
+    problems.push(`${lang}: About sem "${languages} idiomas/languages"`);
   }
 
   if (experience) {
@@ -137,9 +141,22 @@ async function main(argv = [], deps = {}) {
     metrics = JSON.parse(read('metrics', path.join(dir, 'metrics.json')));
     const pkg = JSON.parse(read('package', path.join(ROOT, 'package.json')));
     const settings = settingsCount(pkg);
+    const languages = languageCount(ROOT);
     const problems = [
-      ...checkProfile(read('pt', path.join(dir, 'perfil-ideal-pt.md')), 'pt', metrics, settings),
-      ...checkProfile(read('en', path.join(dir, 'perfil-ideal-en.md')), 'en', metrics, settings),
+      ...checkProfile(
+        read('pt', path.join(dir, 'perfil-ideal-pt.md')),
+        'pt',
+        metrics,
+        settings,
+        languages,
+      ),
+      ...checkProfile(
+        read('en', path.join(dir, 'perfil-ideal-en.md')),
+        'en',
+        metrics,
+        settings,
+        languages,
+      ),
       ...checkReleaseHistory(read('readme', path.join(dir, 'README.md')), metrics.version),
     ];
     const releaseWarnings = checkReleasePost(releases, metrics.version);
@@ -167,6 +184,7 @@ module.exports = {
   extractSection,
   floorLabel,
   formatNumber,
+  languageCount,
   main,
   parseArgs,
   settingsCount,
