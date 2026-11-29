@@ -1,9 +1,9 @@
 ---
 tipo: guia
 status: ativo
-verificado: 2026-11-04
-implementacao: ["scripts/obsidian-mcp.py", "scripts/obsidian-portproxy.cmd", ".gitattributes", "src/tools/jevReview.ts", "scripts/jev-review.cjs", "scripts/github-about.cjs", "scripts/linkedin-drift.cjs"]
-testes: ["src/test/unit/jevReview.test.ts", "src/test/unit/githubAbout.test.ts", "src/test/unit/linkedinDrift.test.ts"]
+verificado: 2026-11-28
+implementacao: ["scripts/obsidian-mcp.py", "scripts/obsidian-portproxy.cmd", ".gitattributes", "src/tools/jevReview.ts", "scripts/jev-review.cjs", "scripts/github-about.cjs", "scripts/linkedin-drift.cjs", "scripts/linkedin-audit.cjs"]
+testes: ["src/test/unit/jevReview.test.ts", "src/test/unit/githubAbout.test.ts", "src/test/unit/linkedinDrift.test.ts", "src/test/unit/linkedinAudit.test.ts"]
 tags: [brain, opencode, agentes, mcp, skills, seguranca, jev]
 ---
 
@@ -122,6 +122,7 @@ npm run docs:check       # inclui docs-fidelity semântico
 npm run about:check      # About do GitHub vs nota; roda no CI (Node 24)
 npm run about:apply      # aplica descrição/homepage/tópicos no GitHub
 npm run linkedin:check   # perfil/About local do LinkedIn (docs/linkedin)
+npm run linkedin:audit   # posts, cards, fila e artigos do LinkedIn
 ```
 
 `about:check` falha só em divergência confirmada; falha de rede é aviso. O
@@ -157,6 +158,14 @@ Subagentes do projeto (carregados a partir do restart do serviço):
 | `release-manager` | checklist de publicação ponta a ponta |
 | `li-post-writer` | posts do LinkedIn (usa a skill `linkedin-posts`) |
 | `docs-auditor` | auditoria semântica da documentação (já existente) |
+
+## Skills do projeto (LinkedIn)
+
+- **`linkedin-posts`** — posts de feed, fila (`publish.cjs`), cards e releases.
+- **`linkedin-articles`** — artigos nativos: editor web, capa, crédito/legenda,
+  imagens, status e URL.
+- **`linkedin-audit`** — auditoria determinística (`npm run linkedin:audit`):
+  paridade PT/EN, cards, links, fila e artigos.
 
 ## Skills externas
 

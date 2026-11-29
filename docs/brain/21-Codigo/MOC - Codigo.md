@@ -116,6 +116,7 @@ SORT id ASC
 - [[COD - ko.ts]] — `COD-ko.ts`
 - [[COD - languageIdentity.ts]] — `COD-languageIdentity.ts`
 - [[COD - launch.json]] — `COD-launch.json`
+- [[COD - linkedin-audit.cjs]] — `COD-linkedin-audit.cjs`
 - [[COD - linkedin-drift.cjs]] — `COD-linkedin-drift.cjs`
 - [[COD - locales-types.ts]] — `COD-locales-types.ts`
 - [[COD - logger.ts]] — `COD-logger.ts`

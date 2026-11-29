@@ -25,7 +25,7 @@ e os riscos das dependências **diretas** relevantes.
 - **Agente (plugins):** ./.opencode/plugins/log-sanitizer
 - **Agente (skills externas):** 24
 - **Agente (subagentes):** 6
-- **Agente (skills do projeto):** 13
+- **Agente (skills do projeto):** 15
 <!-- brain:auto:end -->
 
 ## Dependências diretas (gerado)

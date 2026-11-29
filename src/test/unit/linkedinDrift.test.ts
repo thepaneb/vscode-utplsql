@@ -12,6 +12,7 @@ const {
   extractSection,
   floorLabel,
   formatNumber,
+  languageCount,
   main,
   parseArgs,
   settingsCount,
@@ -27,6 +28,7 @@ const {
   extractSection: (text: string, heading: string) => string;
   floorLabel: (tests: number) => string;
   formatNumber: (value: number) => string;
+  languageCount: (root?: string) => number;
   main: (argv?: string[], deps?: Record<string, unknown>) => Promise<number>;
   parseArgs: (argv: string[]) => { warn: boolean };
   settingsCount: (pkg: Record<string, unknown>) => number;
@@ -43,7 +45,7 @@ function packageWithSettings(count: number): Record<string, unknown> {
 
 const PT_GOOD = `## 3. Sobre / About
 
-Mantenho o projeto com [1.500+] testes, [~98%] de cobertura e 24 idiomas.
+Mantenho o projeto com [1.500+] testes, [~98%] de cobertura e 26 idiomas.
 
 ## 4. Experiência
 
@@ -54,7 +56,7 @@ Mantenho o projeto com [1.500+] testes, [~98%] de cobertura e 24 idiomas.
 
 const EN_GOOD = `## 3. About
 
-I maintain the project with [1,500+] tests, [~98%] coverage and 24 languages.
+I maintain the project with [1,500+] tests, [~98%] coverage and 26 languages.
 
 ## 4. Experience
 
@@ -65,7 +67,7 @@ I maintain the project with [1,500+] tests, [~98%] coverage and 24 languages.
 
 const PT_STALE = `## 3. Sobre / About
 
-Mantenho o projeto com [1.200+] testes, [~98%] de cobertura e 24 idiomas.
+Mantenho o projeto com [1.200+] testes, [~98%] de cobertura e 26 idiomas.
 
 ## 4. Experiência
 
@@ -118,6 +120,18 @@ test('formatNumber/floorLabel: usa separador de milhar pt-BR', () => {
   assert.equal(floorLabel(2001), '2.000+');
 });
 
+test('languageCount: conta os catálogos de locale + base', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'linkedin-locales-'));
+  try {
+    fs.writeFileSync(path.join(dir, 'package.nls.json'), '{}');
+    fs.writeFileSync(path.join(dir, 'package.nls.pt-br.json'), '{}');
+    fs.writeFileSync(path.join(dir, 'package.nls.en.json'), '{}');
+    assert.equal(languageCount(dir), 3);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('extractSection: recorta até o próximo ##', () => {
   const text = '## 3. About\nconteudo\n## 4. Experience\nmais';
   assert.equal(extractSection(text, '## 3. About'), '\nconteudo');
@@ -145,8 +159,8 @@ test('checkProfile: seções ausentes e post antigo', () => {
     'Post do release 0.15.0\n## 5. Competências',
   );
   assert.ok(checkProfile(withOldPost, 'pt', METRICS, 66).some((p) => p.includes('0.15.0')));
-  const aboutWithout24 = PT_GOOD.replace('24 idiomas', 'idiomas');
-  assert.ok(checkProfile(aboutWithout24, 'pt', METRICS, 66).some((p) => p.includes('24')));
+  const aboutWithout26 = PT_GOOD.replace('26 idiomas', 'idiomas');
+  assert.ok(checkProfile(aboutWithout26, 'pt', METRICS, 66).some((p) => p.includes('26')));
 });
 
 test('checkReleaseHistory: sem seção usa o texto inteiro', () => {

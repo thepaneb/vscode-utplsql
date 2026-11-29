@@ -10,6 +10,10 @@ compatibility: opencode
 commitar. O português (raiz) é a fonte; `en/` é espelho com a mesma numeração.
 O vault (`docs/brain`) só linka os posts via `npm run brain:sync`.
 
+Skills relacionadas: **`linkedin-articles`** (artigos nativos long-form) e
+**`linkedin-audit`** (auditoria determinística de posts, cards, fila e artigos).
+Esta skill cobre posts de feed, fila, cards e releases.
+
 ## Estrutura
 
 ```
@@ -34,6 +38,7 @@ Antes de atualizar o About no LinkedIn ou publicar um release:
 
 ```sh
 npm run linkedin:check          # falha se o About/experiência/histórico divergir
+npm run linkedin:audit          # posts, cards, fila e artigos
 node docs/linkedin/publish.cjs --list
 ```
 
@@ -75,6 +80,14 @@ Verificação após publicar:
 - [ ] `--list` mostra o post como `publicado <data>` e o próximo avançou
 - [ ] o estado tem `postUrn`/`url` do post
 - [ ] nenhum `pending`/`failed` sobrou na fila
+
+## Artigos nativos (long-form)
+
+Artigos **não** entram na fila do `publish.cjs` (a API de Posts não cria artigo
+nativo) e não têm API de edição. O ciclo completo — editor web, capa,
+crédito/legenda, imagens inline, links, status e URL — está na skill
+**`linkedin-articles`**. O status canônico fica em
+`docs/linkedin/articles/<NN>-<slug>/publicacao.md`.
 
 ## Gráficos (cards)
 
@@ -140,6 +153,7 @@ principal e os secundários.
 | Mudança no projeto | Ação |
 |---|---|
 | Usuário pede para publicar o próximo | `publish.cjs --next --publish`; relatar ID/data/URN |
+| Artigo nativo (publicar/editar/capa) | skill `linkedin-articles`; registrar URL/status em `publicacao.md` |
 | Feature nova/alterada (bullet do README) | criar/atualizar post de feature pt+en |
 | Versão publicada (release) | criar post de release pt+en, com o **bloco da matriz de bancos** |
 | Nova versão do Oracle na matriz / utPLSQL por banco | atualizar a matriz no post da versão e nos cards de release |
@@ -203,13 +217,17 @@ scripts/db-matrix/run.sh --thick    # thick: Instant Client (thickMode) por banc
 - [ ] árvore de `docs/linkedin/README.md` reflete as pastas
 - [ ] nenhum termo obsoleto como feature atual: `grep -rn "build_file_mappings\|type_mapping" docs/linkedin` (CLI/Java só podem aparecer como histórico, ex.: release 0.12.0)
 - [ ] números conferem com o repo (testes/PRDs/matriz)
+- [ ] `npm run linkedin:audit` (paridade PT/EN, cards, fila e artigos)
 - [ ] `npm run brain:sync && npm run brain:check` (índice do vault)
 - [ ] `git status` limpo (a pasta é gitignored)
 
 ## Armadilhas
 
 - `docs/linkedin/` é **gitignored** — não incluir em commits.
-- `published.json` é o estado local da fila: não versionar/commitar.
+- Artigo nativo não entra no `publish.cjs`; use a skill `linkedin-articles` e o
+  editor web.
+- `published.json` e `published.pt.json` são o estado local da fila: não
+  versionar/commitar.
 - `--next` **para** se houver `pending`/`failed`; confira o LinkedIn antes de
   `--mark`/`--unmark` para não duplicar um post.
 - **Little Text:** o `commentary` da Posts API trata `(`, `)`, `[`, `]`, `@`,
