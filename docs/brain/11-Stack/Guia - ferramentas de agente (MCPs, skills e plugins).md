@@ -1,9 +1,9 @@
 ---
 tipo: guia
 status: ativo
-verificado: 2026-11-28
-implementacao: ["scripts/obsidian-mcp.py", "scripts/obsidian-portproxy.cmd", ".gitattributes", "src/tools/jevReview.ts", "scripts/jev-review.cjs", "scripts/github-about.cjs", "scripts/linkedin-drift.cjs", "scripts/linkedin-audit.cjs"]
-testes: ["src/test/unit/jevReview.test.ts", "src/test/unit/githubAbout.test.ts", "src/test/unit/linkedinDrift.test.ts", "src/test/unit/linkedinAudit.test.ts"]
+verificado: 2026-11-29
+implementacao: ["scripts/obsidian-mcp.py", "scripts/obsidian-portproxy.cmd", ".gitattributes", "src/tools/jevReview.ts", "scripts/jev-review.cjs", "scripts/github-about.cjs", "scripts/linkedin-drift.cjs", "scripts/linkedin-audit.cjs", "scripts/linkedin-auto-publish.cjs"]
+testes: ["src/test/unit/jevReview.test.ts", "src/test/unit/githubAbout.test.ts", "src/test/unit/linkedinDrift.test.ts", "src/test/unit/linkedinAudit.test.ts", "src/test/unit/linkedinAutoPublish.test.ts"]
 tags: [brain, opencode, agentes, mcp, skills, seguranca, jev]
 ---
 
@@ -123,6 +123,7 @@ npm run about:check      # About do GitHub vs nota; roda no CI (Node 24)
 npm run about:apply      # aplica descrição/homepage/tópicos no GitHub
 npm run linkedin:check   # perfil/About local do LinkedIn (docs/linkedin)
 npm run linkedin:audit   # posts, cards, fila e artigos do LinkedIn
+npm run linkedin:auto -- --lang pt --dry-run
 ```
 
 `about:check` falha só em divergência confirmada; falha de rede é aviso. O
@@ -166,6 +167,10 @@ Subagentes do projeto (carregados a partir do restart do serviço):
   imagens, status e URL.
 - **`linkedin-audit`** — auditoria determinística (`npm run linkedin:audit`):
   paridade PT/EN, cards, links, fila e artigos.
+- **Automação** — `scripts/linkedin-auto-publish.cjs` (`npm run linkedin:auto`):
+  publica o próximo post nas janelas de quarta (PT) e sexta (EN), respeitando
+  pausa, artigo/release e “já publicado hoje”; calendário local em
+  `docs/linkedin/calendar.md`.
 
 ## Skills externas
 
