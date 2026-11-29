@@ -79,6 +79,7 @@ SORT id ASC
 - [[TST - jumpToFailureE2E.test.ts]] — `TST-jumpToFailureE2E.test.ts`
 - [[TST - junit.test.ts]] — `TST-junit.test.ts`
 - [[TST - languageIdentity.test.ts]] — `TST-languageIdentity.test.ts`
+- [[TST - linkedinAudit.test.ts]] — `TST-linkedinAudit.test.ts`
 - [[TST - linkedinDrift.test.ts]] — `TST-linkedinDrift.test.ts`
 - [[TST - lintScope.test.ts]] — `TST-lintScope.test.ts`
 - [[TST - logger.test.ts]] — `TST-logger.test.ts`
