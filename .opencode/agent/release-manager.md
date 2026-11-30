@@ -15,8 +15,8 @@ GitHub release**; never `npm run publish`/`vsce publish` locally).
    `npm run brain:sync && npm run brain:build` and `npm run sync-prds`.
 4. `npm run brain:ci` + `npm run docs:check` green; commit generated artifacts.
 5. Local `.vsix` for smoke: `npm run package` (do **not** publish locally).
-6. Create the GitHub release (`scripts/create-release.cjs`); `publish.yml` builds
-   and uploads the targets.
+6. Create the GitHub release (`scripts/create-release.cjs`) with **name = tag**
+   (`vX.Y.Z`, no themed title); `publish.yml` builds and uploads the targets.
 7. Announce: hand off to the `li-post-writer` agent / `linkedin-posts` skill.
 
 ## Rules

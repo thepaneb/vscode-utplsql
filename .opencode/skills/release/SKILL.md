@@ -44,8 +44,9 @@ para o merge, pare depois dele e peça a aprovação da tag/release em separado.
    para o merge.
 7. **Somente após a aprovação do merge**, faça o merge do PR
    `release/vX.Y.Z` → `main`. Depois, **aguarde a aprovação específica para a
-   tag/release** e crie a GitHub release com a tag `vX.Y.Z` e as notas do
-   `CHANGELOG` (`gh release create` ou pela UI). O `publish.yml` dispara no
+   tag/release** e crie a GitHub release com a tag `vX.Y.Z`, **nome exatamente
+   `vX.Y.Z`** (sem título temático; o tema vai no corpo/`CHANGELOG`) e as notas
+   do `CHANGELOG` (`gh release create` ou pela UI). O `publish.yml` dispara no
    evento `published` e publica no Marketplace + anexa o `.vsix`.
 8. **Post de LinkedIn** — após publicar, crie/atualize o post de release
    (skill **`linkedin-posts`**) com os números reais do repo.
@@ -68,6 +69,7 @@ grep "| X.Y.Z |" docs/prd/index.md | wc -l        # PRDs concluídos na versão
 - [ ] `npm run docs:features-check -- <versão>` OK (README, wiki, posts/cards)
 - [ ] Aprovação explícita do mantenedor para o **merge na `main`**
 - [ ] Aprovação explícita do mantenedor para a **tag/GitHub release**
+- [ ] Nome da GitHub release é exatamente a tag (`vX.Y.Z`), sem título temático
 - [ ] CI verde no commit da release
 - [ ] GitHub release publicada → workflow `Publish Extension` concluído
 - [ ] post de release no LinkedIn criado (local/gitignored)
