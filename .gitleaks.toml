@@ -9,3 +9,9 @@ paths = [
   '''src/test/.*''',
   '''\.env\.example''',
 ]
+
+[[allowlists]]
+description = "IndexNow public verification key (published at /<key>.txt)"
+regexes = [
+  '''ba3b4edc519041308f1dc227c70163f1''',
+]
