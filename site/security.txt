@@ -1,0 +1,5 @@
+Contact: https://github.com/thepaneb/vscode-utplsql/security/advisories/new
+Expires: 2027-12-02T00:00:00.000Z
+Preferred-Languages: en, pt-BR
+Canonical: https://thepaneb.github.io/vscode-utplsql/security.txt
+Policy: https://github.com/thepaneb/vscode-utplsql/blob/main/SECURITY.md

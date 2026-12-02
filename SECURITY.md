@@ -9,6 +9,10 @@ As a VS Code extension, only the **latest version published on the Marketplace**
 | Latest (Marketplace) | :white_check_mark: |
 | Previous versions    | :x:                |
 
+See [`SUPPORT.md`](SUPPORT.md) for the support/deprecation policy and
+<https://thepaneb.github.io/vscode-utplsql/security.txt> for the machine-readable
+security contact (RFC 9116).
+
 ## Scope
 
 This policy covers vulnerabilities in the **utPLSQL Test Runner** extension itself (TypeScript code, the `package.json` manifest, bundled scripts). It does not cover:
@@ -53,6 +57,22 @@ advisory Jev review of pull requests.
 If you find a way to make the Jev review expose a secret or accept untrusted
 instructions from a diff, report it through the private channel below.
 
+## Security standards (OWASP ASVS 4.0.3)
+
+The threat model is a VS Code extension that handles Oracle credentials, reads
+untrusted workspace settings and writes coverage artifacts. The relevant ASVS
+chapters map to:
+
+| ASVS | Control in this project |
+| --- | --- |
+| V1 — Architecture / threat model | Scope above; `SEC-*`/`BR-*` rules; ADR-010 (SecretStorage) |
+| V5 — Validation / encoding | binds only (no SQL concatenation); reporter allowlist; schema identifier validation; path containment |
+| V6 — Cryptography | no custom crypto; Oracle passwords in `SecretStorage`; TLS via `node-oracledb` |
+| V7 — Error handling / logging | `redactConnection` + `redactLogContext`; no payload values in errors/logs |
+| V10 — Malicious code | no `eval`/`new Function`; no shell `exec`; Semgrep custom rules |
+| V12 — Files / resources | coverage HTML and view discovery confined to workspace roots; symlinks not followed |
+| V14 — Configuration | `machine`-scoped connection settings; extension disabled in untrusted workspaces |
+
 ## Implemented protections
 
 - **`machine`-scoped connection settings** (`utplsql.connection`, `utplsql.profiles`, `utplsql.activeProfile`, `utplsql.oracleClientLibDir`, `utplsql.oracleClientConfigDir`): a third-party `.vscode/settings.json` **cannot** override them.
@@ -66,6 +86,8 @@ instructions from a diff, report it through the private channel below.
 - **`utplsql.perf.reportFile` is `machine`-scoped and `.jsonl`-only**; relative paths must stay inside the workspace.
 - **No shell injection/eval in dev scripts**: `create-pr.cjs` validates `--base`/`--head` and uses `execFileSync`; `create-release.cjs` escapes the version in the CHANGELOG regex; `db-matrix/run.sh` runs the test command in an explicit subshell without `eval`.
 - **CI supply chain**: all actions are pinned by commit SHA; workflows declare least-privilege `permissions:`; Dependabot updates `npm`/`github-actions` weekly; CI gates production dependencies with `npm audit --omit=dev --audit-level=high`; published `.vsix` artifacts are attested with GitHub Artifact Attestations (PRD-146) (`gh attestation verify <file>.vsix --repo thepaneb/vscode-utplsql`); the wiki token is never in the clone URL (`BR-PLAT-002`).
+- **CI security gates**: Gitleaks (secret scanning, SARIF), Semgrep (SAST registry packs + project rules, SARIF), dependency-review (blocks high/critical and GPL/AGPL deps on PRs), a weekly fuzz job for `splitScript`, and a CycloneDX SBOM attested and attached to every release.
+- **Log redaction**: `redactLogContext` masks `connection` as `user@host` and redacts password/token/secret/wallet/credential/authorization keys before the `LogOutputChannel`; the console never receives the context (CodeQL `js/clear-text-logging`, issue #342).
 - **Verifiable governance**: the OSSF Scorecard is published weekly (`publish_results: true`); `main` is protected by a PR (0 approvals), required checks (`build (24)` + `build (26)` + `CodeQL`), signed commits, and no force-push/deletion (`BR-PLAT-003`/`BR-PLAT-004`). Linear history is not adopted because the project uses merge commits; `enforce_admins` is on.
 
 ## How to report a vulnerability
@@ -74,7 +96,10 @@ instructions from a diff, report it through the private channel below.
 
 Instead, report privately:
 
-- Preferably, use this repository's **[Security] Report a vulnerability** tab on GitHub (Security Advisories), if available; or
+- Preferably, use this repository's **[Security] Report a vulnerability** tab on
+  GitHub Security Advisories:
+  <https://github.com/thepaneb/vscode-utplsql/security/advisories/new>
+  (private by default; visible only to maintainers until fixed); or
 - Send an email to the maintainer with the details (see the [@thepaneb](https://github.com/thepaneb) profile for contact).
 
 When reporting, include whenever possible:
@@ -90,6 +115,14 @@ When reporting, include whenever possible:
 - **Initial assessment**: we will let you know whether the report was accepted as a vulnerability within 10 business days.
 - **Fix**: for confirmed vulnerabilities, the goal is to ship a fix to the Marketplace as soon as possible, depending on severity and complexity.
 - **Disclosure**: we ask that you do not disclose the issue publicly until a fix is available. After the release, we may publish a security advisory (GitHub Security Advisory) crediting the researcher, if desired.
+
+## OpenSSF Best Practices
+
+The project tracks the OpenSSF Best Practices badge (self-certified). The
+questionnaire is answered from the evidence in this policy, `SUPPORT.md`,
+`CONTRIBUTING.md`, the CI workflows and the published Scorecard results.
+Registering the project on <https://www.bestpractices.dev/> and adding the badge
+to the README is a maintainer action.
 
 ## Best practices for users
 

@@ -1,0 +1,78 @@
+name: Semgrep
+
+# SAST with Semgrep Community Edition (no account/token): registry packs plus
+# the custom project rules in .semgrep/ that lock the security invariants of
+# the extension (no eval, no shell exec, no disabled TLS validation).
+# Native CLI in a pinned container — not the deprecated semgrep-action wrapper.
+# SARIF uploads to code scanning under the `semgrep` category.
+on:
+  pull_request:
+    branches: [main, 'release/**']
+  push:
+    branches: [main, 'release/**']
+  schedule:
+    - cron: '41 4 * * 1' # weekly full scan, Mondays 04:41 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  semgrep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write # SARIF upload to code scanning
+    container:
+      image: semgrep/semgrep:1.186.0 # pin; weekly releases change rule behaviour
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0 # baseline diff needs the base commit in history
+          persist-credentials: false
+
+      - name: Test custom rules
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          semgrep --test --config .semgrep/rules/ .semgrep/targets/insecure.ts
+
+      - name: Semgrep scan
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          # .semgrep/targets/ holds intentionally insecure rule-test fixtures.
+          ARGS="--config p/typescript --config .semgrep/rules --exclude=.semgrep/targets --metrics=off --error"
+          if [ -n "$BASE_SHA" ]; then
+            # PR: report only findings introduced by this change
+            semgrep scan $ARGS --baseline-commit "$BASE_SHA" --sarif-output=semgrep.sarif
+          else
+            # push, schedule, or manual run: full scan
+            semgrep scan $ARGS --sarif-output=semgrep.sarif
+          fi
+
+      - name: Drop suppressed findings from SARIF
+        # Semgrep keeps `# nosemgrep` findings in the SARIF with a
+        # `suppressions` entry; GitHub code scanning leaves those alerts open.
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          path = Path("semgrep.sarif")
+          data = json.loads(path.read_text(encoding="utf-8"))
+          for run in data.get("runs", []):
+              run["results"] = [result for result in run.get("results", []) if not result.get("suppressions")]
+          path.write_text(json.dumps(data), encoding="utf-8")
+          PY
+
+      - name: Upload SARIF
+        # Fork and Dependabot PRs run with a read-only token: scan still gates
+        # via --error, but the upload would fail with "Resource not accessible".
+        if: always() && github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+        with:
+          sarif_file: semgrep.sarif
+          category: semgrep

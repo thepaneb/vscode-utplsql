@@ -35,6 +35,7 @@
       "!**/.agents",
       "!**/.kilo",
       "!**/.opencode",
+      "!**/.semgrep",
       "!**/package-lock.json",
       "!**/skills-lock.json"
     ]

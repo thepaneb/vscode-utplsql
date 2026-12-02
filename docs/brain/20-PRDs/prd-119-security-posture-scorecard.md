@@ -250,6 +250,28 @@ Nenhuma setting da extensão. Configuração no GitHub (workflow + *ruleset*).
   atualizados pelo Dependabot (PRD-104).
 - Regra **`BR-PLAT-004`** (o `BR-PLAT-002` já é da PRD-104).
 
+## Revisão da triagem (2026-12-02)
+
+O playbook de segurança do `isis-report-lib` foi adotado em fases. A triagem
+anterior muda nestes pontos:
+
+- **SAST**: Semgrep (registry + regras próprias) passa a rodar em PR/push/semanal,
+  além do CodeQL que permanece no **default setup** (um workflow explícito
+  conflita com o default setup; o SAST adicional cobre os commits que o Scorecard
+  não via).
+- **Fuzzing**: `fast-check` no `splitScript` (`fuzz.yml`, semanal + PR/push).
+  O check do Scorecard será reavaliado no próximo run; se não reconhecer o
+  harness, a decisão de baixo valor continua registrada.
+- **CII-Best-Practices**: o checklist/evidências está em `SECURITY.md`; o registro
+  no `bestpractices.dev` e o badge no README são ação do mantenedor.
+- **Code-Review**: mantém 0 aprovações (mantenedor único); o score baixo é
+  aceito por decisão, não por falta de configuração.
+- **Supply chain**: SBOM CycloneDX + attestation no `publish.yml`; Gitleaks,
+  dependency-review e Dependabot seguem o modelo do isis.
+
+Essa revisão não muda o status `completed` da PRD-119 (0.18.0); ela registra a
+evolução da postura para as próximas versões.
+
 ## 12. Impacto no cérebro
 
 

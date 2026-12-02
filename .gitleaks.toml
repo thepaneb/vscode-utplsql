@@ -1,0 +1,11 @@
+[extend]
+useDefault = true
+
+# Test fixtures, examples and docs may contain intentionally fake credentials.
+# Real secrets must never be added to these paths.
+[[allowlists]]
+description = "Fixtures and examples with fake credentials"
+paths = [
+  '''src/test/.*''',
+  '''\.env\.example''',
+]
