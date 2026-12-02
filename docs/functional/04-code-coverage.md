@@ -17,7 +17,7 @@ Oracle direto
             │       └─► file, lines[] (line, hits)
             │
             ├─► resolveSourceUri(file, workspaceRoot, sourcePath, folderRoot?)
-            │       └─► mapeia nome de objeto Oracle → arquivo .sql local
+            │       └─► mapeia nome de objeto Oracle → arquivo local (extensão pelo tipo)
             │
             └─► applyCoverageFromXml(covXml, sourcePath, run, state, folders)
                     │   (cada workspace folder é tentado como base — PRD-57)
@@ -59,12 +59,20 @@ function resolveSourceUri(
 
 ### Estratégia de resolução
 
-1. **Caminho absoluto**: se `file` é um caminho absoluto existente → retorna direto
-2. **Relativo ao workspace**: `workspaceRoot + '/' + file` → se existe, retorna
-3. **Relativo ao sourcePath**: `workspaceRoot + '/' + sourcePath + '/' + file`
-4. **Basename no sourcePath**: testa `sourcePath + '/' + basename(file)`
-   (**não** é busca recursiva — apenas um `path.join` direto)
-5. **Não encontrado**: retorna `undefined`
+Para a raiz do folder (quando fornecida) e depois para a raiz do workspace, testa
+nesta ordem:
+
+1. o caminho como veio (absoluto ou relativo);
+2. `root + '/' + file`;
+3. `root + '/' + sourcePath + '/' + file`;
+4. o **basename** dentro de `sourcePath` (`root + '/' + sourcePath + '/' + basename(file)`);
+5. para **cada** um desses caminhos, a extensão original e as variantes `.sql`,
+   `.pks`, `.pkb`, `.prc`, `.fnc`, `.trg`, `.tpb`, `.bdy`, `.typ`.
+
+O primeiro arquivo existente vence. As variantes são testadas por candidato, não
+como um passo final; por isso um `.sql` de caminho raso pode vencer um `.pkb` exato
+sob `sourcePath`. A resolução não é recursiva e nunca sai da raiz permitida.
+Sem arquivo local, `applyCoverageFromXml` usa o documento virtual do banco (PRD-80).
 
 ## `mapDbPathsToFiles` (src/oracleRunner.ts)
 
@@ -73,9 +81,13 @@ O XML de cobertura do buffer Oracle traz `filename="package body APP.CALC"`
 `mapDbPathsToFiles(xml)`:
 
 - regex `filename="(function|procedure|package body|package|type body|type|view|trigger)\s+[\w$#]+\.([\w$#]+)"`
-- converte para `filename="<tipo plural>/<nome>.sql"` (ex.: `packages/CALC.sql`,
-  `functions/FN1.sql`) — casando com a estrutura `sourcePath/<tipo>/<nome>.sql`
-  esperada pelo `resolveSourceUri`
+- converte para `filename="<pasta>/<nome><extensão>"` conforme o tipo:
+  `package body` → `packages/CALC.pkb`, `package` → `packages/CALC.pks`,
+  `function` → `functions/FN.fnc`, `procedure` → `procedures/PR.prc`,
+  `type body` → `types/TY.tpb`, `type` → `types/TY.typ`, `view` → `views/VW.sql`,
+  `trigger` → `triggers/TR.trg`.
+- a distinção spec/body é preservada; `resolveSourceUri` ainda testa as variantes
+  para layouts legados.
 
 ## `applyCoverageFromXml` (src/results.ts)
 
@@ -84,11 +96,15 @@ pipeline de resolução:
 
 1. `parseCobertura(xml)` → `FileLines[]`
 2. Para cada arquivo parseado:
-   - Resolve URI via `resolveSourceUri` (testa todos os workspace folders)
-   - Cria `vscode.StatementCoverage` para cada linha
+   - Resolve URI via `resolveSourceUri` (testa todos os workspace folders, na ordem)
+   - Sem arquivo local, usa o documento virtual do banco (`utplsql-source:`, PRD-80)
+   - Cria `vscode.StatementCoverage` para cada linha (e `DeclarationCoverage`
+     quando o fonte é legível)
    - `FileCoverage.fromDetails(uri, details)` → `run.addCoverage(fc)`
    - `state.setCoverage(uri.toString(), details)` para `loadDetailedCoverage`
-3. Se nenhum arquivo foi mapeado → aviso "nenhum arquivo mapeado"
+3. O aviso "nenhum arquivo mapeado" só aparece se nenhuma linha for publicável
+   (por exemplo, XML sem linhas); a cobertura no documento virtual conta como
+   publicada.
 
 ## Mapeamento de objetos Oracle → arquivos
 
@@ -96,11 +112,12 @@ pipeline de resolução:
 
 Sem `a_source_file_mappings`, o `ut_coverage_cobertura_reporter` emite
 `filename="<tipo> <schema>.<objeto>"` (ex.: `filename="package body UT3.CALC"`).
-O `mapDbPathsToFiles()` converte para o layout local (`packages/CALC.sql`,
-`functions/FN.sql`, `procedures/PR.sql`, `types/TY.sql`, `triggers/TR.sql`,
-`views/VW.sql`) e o `resolveSourceUri` localiza o arquivo físico, testando
-variantes de extensão (`.sql`, `.pks`, `.pkb`, `.prc`, `.fnc`, `.trg`, `.tpb`,
-`.bdy`) — o arquivo real pode não usar `.sql`.
+O `mapDbPathsToFiles()` converte para o layout local com a extensão do tipo
+(`packages/CALC.pkb`, `packages/CALC.pks`, `functions/FN.fnc`,
+`procedures/PR.prc`, `types/TY.tpb`, `types/TY.typ`, `triggers/TR.trg`,
+`views/VW.sql`) e o `resolveSourceUri` localiza o arquivo físico, testando as
+variantes (`.sql`, `.pks`, `.pkb`, `.prc`, `.fnc`, `.trg`, `.tpb`, `.bdy`, `.typ`)
+por candidato — o arquivo real pode não usar a extensão do mapa.
 
 > ⚠️ Passar o diretório `sourcePath` como `a_file_paths` de
 > `ut_file_mapper.build_file_mappings()` **zera o relatório**: a função espera
@@ -157,7 +174,7 @@ o alvo anterior é removido no início do run. `test-results/` está no
 | Setting | Default | Descrição |
 |---|---|---|
 | `utplsql.sourcePath` | `install` | Pasta do código fonte |
-| `utplsql.coverageOwner` | `""` | Schema owner (vazio = usuário conexão) |
+| `utplsql.coverageOwner` | `""` | Schema owner dos objetos PL/SQL (vazio = usuário conexão) |
 | `utplsql.coverage.schemes` | `[]` | Schemas cobertos (sobrepõe o owner) |
 | `utplsql.coverage.includeObjects` | `[]` | Objetos a incluir (`OWNER.NAME`) — objetos alcançados só dinamicamente |
 | `utplsql.coverage.excludeObjects` | `[]` | Objetos a excluir (`OWNER.NAME`) |
@@ -212,6 +229,8 @@ for (const d of declarations) {
 ```
 
 - Arquivo ilegível → fallback silencioso (só `StatementCoverage`)
+- Não há cobertura de branch: o reporter entrega linhas, e a extensão publica
+  `StatementCoverage`/`DeclarationCoverage`, não branches.
 
 ## Cobertura de views (PRD-12)
 
@@ -243,11 +262,14 @@ function discoverViewFiles(root: string, sourcePath: string): string[];
 - Descobre arquivos `views/*.sql` sob `<root>/<sourcePath>/views/` (recursivo) —
   chamado uma vez por raiz em execução no multi-root (PRD-57)
 - Consulta `V$SQL` (`command_type = 3 AND executions > 0 AND parsing_schema_name =
-  :owner`, restrito ao usuário da conexão) e faz match
+  :owner`, restrito ao **usuário da conexão**) e faz match
   word-boundary do nome da view em qualquer `SQL_TEXT`
+- `utplsql.coverageOwner`, `coverage.schemes` e include/exclude valem para os
+  objetos PL/SQL, **não** para as views
 - Executada = 100%, não executada = 0%
-- **Best-effort**: qualquer falha (sem oracledb, sem acesso a `V$SQL`,
-  timeout) silencia e mantém o comportamento atual
+- **Best-effort**: o run não é abortado; sem `oracledb`/conexão é silencioso,
+  mas acesso negado a `V$SQL` ou timeout emite `viewCoverage.vsqlDenied` com o
+  grant necessário
 - `callTimeout` de 5s durante a query; a conexão é devolvida ao pool no fim
 
 ### Grants

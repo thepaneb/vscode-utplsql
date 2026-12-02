@@ -29,6 +29,14 @@ respeitando source mapping e sem inflar o banco de dados com requisitos.
    de schema, `excludeObjects`) para remover ruído de framework (PRD-79).
 5. **Tratamento cross-platform** de caminhos (correção Windows, PRD-35).
 
+> **Nota de atualização (2026-12-02):** o mapeamento **não** usa
+> `ut_file_mapper.build_file_mappings()`: a extensão faz `mapDbPathsToFiles` +
+> `resolveSourceUri` no cliente (a função espera uma lista de arquivos e zera o
+> relatório quando recebe o diretório). A cobertura de views consulta `V$SQL` com
+> o **usuário da conexão** e não usa `utplsql.coverageOwner`; grant negado ou
+> timeout emite `viewCoverage.vsqlDenied`. Ver
+> [[04-code-coverage]] e [[Coverage]].
+
 ## Alternativas consideradas
 
 - **Só cobertura de linhas:** perde função/declaração e views.

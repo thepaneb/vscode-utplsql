@@ -4,7 +4,7 @@ status: ativo
 titulo: "Code Coverage"
 publicar: docs/wiki/Coverage.md
 origem: ["04-code-coverage","MOC - Regras"]
-verificado: 2026-09-23
+verificado: 2026-12-02
 regras: ["BR-COB-001", "BR-COB-002", "BR-COB-003", "BR-COB-004", "BR-COB-006", "BR-COB-007", "BR-COB-008", "BR-COB-009"]
 tags: [wiki]
 ---
@@ -28,7 +28,9 @@ Execution is performed directly on Oracle via `node-oracledb` — no external CL
 The `ut_coverage_cobertura_reporter` reporter generates the XML inside the database,
 identifying each covered object as `<type> <schema>.<object>`
 (e.g. `package body UT3.CALC`). The extension maps those names to local source files
-using the `utplsql.sourcePath` setting and the `utplsql.coverageOwner` schema.
+using the `utplsql.sourcePath` setting. The object scope follows
+`utplsql.coverageOwner` (or the connection user); the file mapping itself does not
+use the owner.
 
 ## HTML coverage report
 
@@ -78,13 +80,16 @@ to the Test Coverage API:
 ## Coverage-to-File Mapping
 
 The extension maps the Cobertura `filename` (e.g. `package body UT3.CALC`) to the
-local layout (`packages/CALC.sql`, `functions/FN.sql`, `procedures/PR.sql`,
-`types/TY.sql`, `triggers/TR.sql`, `views/VW.sql`) and resolves it with
-`resolveSourceUri`, trying **each workspace folder** in turn (multi-root, PRD-57:
-`sourcePath` is relative to the folder of the package) and then the variants
-`.sql`, `.pks`, `.pkb`, `.prc`, `.fnc`, `.trg`, `.tpb`, `.bdy` and `.typ`. It does **not**
-rely on `ut_file_mapper.build_file_mappings()` (which expects a list of **files**,
-not the `sourcePath` folder).
+local layout with the type extension (`packages/CALC.pkb`, `packages/CALC.pks`,
+`functions/FN.fnc`, `procedures/PR.prc`, `types/TY.tpb`, `types/TY.typ`,
+`triggers/TR.trg`, `views/VW.sql`) and resolves it with `resolveSourceUri`,
+trying **each workspace folder in workspace order** (multi-root) and, for **each**
+candidate path, the original extension and the variants `.sql`, `.pks`, `.pkb`,
+`.prc`, `.fnc`, `.trg`, `.tpb`, `.bdy` and `.typ`. The first existing file wins;
+there is no package-folder priority or schema disambiguation, so equal layouts can
+collide. Without a local file, coverage goes to the database virtual document
+(PRD-80). It does **not** rely on `ut_file_mapper.build_file_mappings()` (which
+expects a list of **files**, not the `sourcePath` folder).
 
 ## Important Notes
 
@@ -93,6 +98,8 @@ not the `sourcePath` folder).
 - **Dynamic validation**: before running coverage, the extension checks whether
   `UT_COVERAGE_COBERTURA_REPORTER` exists in the database. If not, coverage is
   skipped with a warning — execution is never blocked.
+- **No branch coverage**: the Cobertura reporter provides lines; the extension
+  emits `StatementCoverage` and `DeclarationCoverage`, not branches.
 
 ## View Coverage (SQL Objects)
 
@@ -100,19 +107,26 @@ not the `sourcePath` folder).
 no lines to profile and are not part of the Cobertura report. Options:
 
 1. **Tracking via `V$SQL`** (`utplsql.sqlCoverageEnabled: true`): after the run the
-   extension queries `V$SQL` and marks each view as **executed** (100%, green) or
-   **not executed** (0%, red). The file receives a gutter **per line**
-   (all green or all red — boolean coverage, no real per-line hits
-   in SQL). Requires `GRANT SELECT ON V$SQL`.
-   Best-effort: access failure/timeout does not break execution.
+   extension discovers `views/*.sql` under `sourcePath` and queries `V$SQL`
+   restricted to the **connection user** (`parsing_schema_name = :owner`), marking
+   each view as **executed** (100%, green) or **not executed** (0%, red). The file
+   receives a gutter **per line** (all green or all red — boolean coverage, no
+   real per-line hits in SQL). Requires `GRANT SELECT ON V$SQL`.
+   `utplsql.coverageOwner`, `coverage.schemes` and include/exclude settings apply
+   to PL/SQL objects, not to views.
+   Best-effort: the run is not aborted, but a denied grant or timeout emits
+   `viewCoverage.vsqlDenied` with the required grant; only missing
+   `oracledb`/connection is silent.
 2. **Manual instrumentation**: for line-by-line granularity, convert the
    query into a **package function** that returns the view/cursor — the body enters
    normal PL/SQL coverage.
 
 ## Debugging the Coverage Mapping
 
-There is no dedicated Output channel and no per-object log. The extension only
-appends a generic message to the run output when **no** file could be mapped:
+There is no dedicated Output channel and no per-object log. Without a local file,
+coverage is registered on the database **virtual document** (`utplsql-source:`,
+PRD-80), whose source is loaded from the database. The generic message appears
+only when **nothing** is publishable (for example, XML with no lines):
 
 ```
 [coverage] no file mapped. Adjust "utplsql.sourcePath" to the source code folder.
