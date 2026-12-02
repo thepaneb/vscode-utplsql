@@ -116,11 +116,59 @@ test('logger.trace/error: sem contexto não lançam', () => {
   }
 });
 
-test('logger: formatLogLine omite contexto inválido (circular) sem lançar', () => {
+test('logger: formatLogLine trata contexto circular sem lançar', () => {
   const circular: Record<string, unknown> = {};
   circular.self = circular;
-  assert.strictEqual(formatLogLine('msg', circular), 'msg');
+  assert.strictEqual(formatLogLine('msg', circular), 'msg {"self":"[Circular]"}');
   assert.strictEqual(formatLogLine('msg'), 'msg');
   assert.strictEqual(formatLogLine('msg', {}), 'msg');
   assert.match(formatLogLine('msg', { a: 1 }), /"a":1/);
+});
+
+test('logger: redige senha, token e connection no contexto', () => {
+  const line = formatLogLine('conn', {
+    connection: 'scott/tiger@localhost:1521/XE',
+    password: 'S3CR3T-DO-NOT-LOG',
+    nested: { token: 'tok-123', user: 'scott' },
+    items: [{ secret: 'shh' }],
+  });
+  assert.ok(!line.includes('tiger'));
+  assert.ok(!line.includes('S3CR3T-DO-NOT-LOG'));
+  assert.ok(!line.includes('tok-123'));
+  assert.ok(!line.includes('shh'));
+  assert.match(line, /"connection":"scott@localhost:1521\/XE"/);
+  assert.match(line, /"password":"\[REDACTED\]"/);
+  assert.match(line, /"user":"scott"/);
+});
+
+test('logger: console nunca recebe o contexto (CodeQL #5)', () => {
+  process.env.UTPLSQL_DEBUG = '1';
+  try {
+    const calls = capture(() => logger.debug('msg', { password: 'S3CR3T-DO-NOT-LOG' }));
+    assert.strictEqual(calls.length, 1);
+    assert.ok(!calls[0].includes('S3CR3T-DO-NOT-LOG'));
+    assert.ok(!calls[0].includes('password'));
+  } finally {
+    delete process.env.UTPLSQL_DEBUG;
+  }
+});
+
+test('logger: sink recebe contexto já redigido', () => {
+  const seen: Array<Record<string, unknown> | undefined> = [];
+  setLogSink((_level, _msg, ctx) => seen.push(ctx));
+  try {
+    logger.info('x', {
+      password: 'S3CR3T-DO-NOT-LOG',
+      connection: 'scott/tiger@host:1521/XE',
+      user: 'scott',
+    });
+  } finally {
+    setLogSink(undefined);
+  }
+  const ctx = seen[0];
+  assert.strictEqual(ctx?.password, '[REDACTED]');
+  assert.strictEqual(ctx?.connection, 'scott@host:1521/XE');
+  assert.strictEqual(ctx?.user, 'scott');
+  assert.ok(!JSON.stringify(ctx).includes('S3CR3T-DO-NOT-LOG'));
+  assert.ok(!JSON.stringify(ctx).includes('tiger'));
 });
