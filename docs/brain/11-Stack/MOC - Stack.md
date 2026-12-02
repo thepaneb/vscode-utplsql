@@ -36,7 +36,7 @@ e os riscos das dependências **diretas** relevantes.
 - `fast-xml-parser` `^5.12.1` — runtime
 - `oracledb` `^26.0.0` — runtime
 
-**Desenvolvimento (12)**
+**Desenvolvimento (13)**
 
 - `@biomejs/biome` `^2.5.15` — dev
 - `@resvg/resvg-js` `^2.6.2` — dev
@@ -49,6 +49,7 @@ e os riscos das dependências **diretas** relevantes.
 - `@vscode/vsce` `^4.1.1` — dev
 - `c8` `^12.0.0` — dev
 - `esbuild` `^0.28.2` — dev
+- `fast-check` `^4.11.0` — dev
 - `typescript` `^7.0.2` — dev
 <!-- brain:auto:end -->
 
@@ -87,6 +88,9 @@ SORT id ASC
 - [[Guia - ferramentas de agente (MCPs, skills e plugins)]]
 - [[PIPE-bing-index - Bing Index Check]] — `PIPE-bing-index`
 - [[PIPE-ci - CI]] — `PIPE-ci`
+- [[PIPE-dependency-review - Dependency review]] — `PIPE-dependency-review`
+- [[PIPE-fuzz - Fuzz]] — `PIPE-fuzz`
+- [[PIPE-gitleaks - Gitleaks]] — `PIPE-gitleaks`
 - [[PIPE-google-index - Google Index Check]] — `PIPE-google-index`
 - [[PIPE-integration - Integration (Oracle)]] — `PIPE-integration`
 - [[PIPE-jev-review - Jev Review]] — `PIPE-jev-review`
@@ -95,6 +99,7 @@ SORT id ASC
 - [[PIPE-performance - Performance]] — `PIPE-performance`
 - [[PIPE-publish - Publish Extension]] — `PIPE-publish`
 - [[PIPE-scorecard - Scorecard]] — `PIPE-scorecard`
+- [[PIPE-semgrep - Semgrep]] — `PIPE-semgrep`
 - [[PIPE-site-health - Site Health Check]] — `PIPE-site-health`
 - [[PIPE-wiki - Publish Wiki]] — `PIPE-wiki`
 <!-- brain:auto:end -->

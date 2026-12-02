@@ -175,6 +175,7 @@ SORT id ASC
 - [[COD - scrape-strings.cjs]] — `COD-scrape-strings.cjs`
 - [[COD - script.ts]] — `COD-script.ts`
 - [[COD - scriptRunner.ts]] — `COD-scriptRunner.ts`
+- [[COD - security.txt]] — `COD-security.txt`
 - [[COD - setup.sh]] — `COD-setup.sh`
 - [[COD - site-health.yml]] — `COD-site-health.yml`
 - [[COD - sitemap.xml]] — `COD-sitemap.xml`

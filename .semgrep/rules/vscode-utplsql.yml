@@ -1,0 +1,45 @@
+rules:
+  - id: vscode-utplsql-no-eval
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Avoid eval/new Function; user-controlled input could execute code.
+    metadata:
+      category: security
+      confidence: HIGH
+      impact: HIGH
+    patterns:
+      - pattern-either:
+          - pattern: eval(...)
+          - pattern: new Function(...)
+
+  - id: vscode-utplsql-no-shell-exec-import
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Use execFile/spawn with an argument array instead of shell-based exec/execSync.
+    metadata:
+      category: security
+      confidence: HIGH
+      impact: HIGH
+    patterns:
+      - pattern-either:
+          - pattern: import { ..., exec, ... } from 'node:child_process'
+          - pattern: import { ..., execSync, ... } from 'node:child_process'
+          - pattern: import { ..., exec, ... } from 'child_process'
+          - pattern: import { ..., execSync, ... } from 'child_process'
+          - pattern: const { ..., exec, ... } = require('node:child_process')
+          - pattern: const { ..., execSync, ... } = require('node:child_process')
+          - pattern: const { ..., exec, ... } = require('child_process')
+          - pattern: const { ..., execSync, ... } = require('child_process')
+
+  - id: vscode-utplsql-no-insecure-tls
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Do not disable TLS certificate validation (rejectUnauthorized false).
+    metadata:
+      category: security
+      confidence: HIGH
+      impact: HIGH
+    patterns:
+      - pattern-either:
+          - pattern: '$X({..., rejectUnauthorized: false, ...})'
+          - pattern: '$X.rejectUnauthorized = false'

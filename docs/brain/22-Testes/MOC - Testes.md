@@ -143,6 +143,7 @@ SORT id ASC
 - [[TST - scriptsHardening.test.ts]] — `TST-scriptsHardening.test.ts`
 - [[TST - selectReporterCommand.test.ts]] — `TST-selectReporterCommand.test.ts`
 - [[TST - snippets.test.ts]] — `TST-snippets.test.ts`
+- [[TST - splitScript.test.ts]] — `TST-splitScript.test.ts`
 - [[TST - state.test.ts]] — `TST-state.test.ts`
 - [[TST - stateStore.test.ts]] — `TST-stateStore.test.ts`
 - [[TST - statusBar.test.ts]] — `TST-statusBar.test.ts`

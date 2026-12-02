@@ -42,14 +42,18 @@ test('workflows: permissions no topo de todos os arquivos', () => {
   }
 });
 
-test('publish: contents: write só no job publish; verify fica read', () => {
+test('publish: contents: write só nos jobs sbom/publish; verify fica read', () => {
   const text = readWorkflow('publish.yml');
   const top = text.split(/^jobs:/m)[0];
   assert.match(top, /^permissions:/m);
   assert.match(top, /contents:\s*read/);
 
-  const verify = text.split(/^ {2}verify:/m)[1]?.split(/^ {2}publish:/m)[0] ?? '';
+  const verify = text.split(/^ {2}verify:/m)[1]?.split(/^ {2}(?:sbom|publish):/m)[0] ?? '';
   assert.doesNotMatch(verify, /contents:\s*write/, 'verify não pode ter contents: write');
+
+  const sbom = text.split(/^ {2}sbom:/m)[1]?.split(/^ {2}publish:/m)[0] ?? '';
+  assert.match(sbom, /permissions:/);
+  assert.match(sbom, /contents:\s*write/);
 
   const publish = text.split(/^ {2}publish:/m)[1] ?? '';
   assert.match(publish, /permissions:/);
