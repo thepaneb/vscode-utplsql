@@ -7,9 +7,9 @@ dominio: cobertura
 status: ativo
 severidade: media
 fonte: codigo
-verificado: 2026-10-14
-implementacao: ["src/matching.ts", "src/runner.ts", "src/viewCoverage.ts", "src/results.ts"]
-testes: ["src/test/unit/matching.test.ts", "src/test/integration/multiRootE2E.test.ts"]
+verificado: 2026-12-02
+implementacao: ["src/matching.ts", "src/runner.ts", "src/viewCoverage.ts", "src/results.ts", "src/coverage.ts"]
+testes: ["src/test/unit/matching.test.ts", "src/test/unit/coverage.test.ts", "src/test/unit/results.test.ts", "src/test/integration/multiRootE2E.test.ts"]
 prds: ["PRD-57"]
 requisitos: ["PRD-57/RF1", "PRD-57/RF2", "PRD-57/RF3", "PRD-57/RNF1", "PRD-57/RNF2"]
 tags: ["cobertura", "multi-root"]
@@ -19,18 +19,24 @@ tags: ["cobertura", "multi-root"]
 
 ## Enunciado
 
-A execução **não** assume o primeiro workspace folder. As raízes usadas pela
-cobertura saem dos itens realmente em execução (`resolveRunRoots`, a partir do
-`folder` do `TestItem`), e cada consumidor resolve por folder:
+A cobertura de **views** não assume o primeiro workspace folder. As raízes usadas
+por ela saem dos itens realmente em execução (`resolveRunRoots`, a partir do
+`folder` do `TestItem`); `applySqlCoverage` descobre as views em **cada** raiz do
+run (união sem repetição) e mantém apenas as views sob a pasta analisada.
 
-- `applySqlCoverage` descobre as views em **cada** raiz do run (união sem
-  repetição) e mantém apenas as views sob a pasta analisada;
-- a cobertura Cobertura (`applyCoverageFromXml` → `resolveSourceUri`) tenta cada
-  workspace folder como base, com o `sourcePath` relativo ao folder do pacote.
+O mapeamento **Cobertura** (`applyCoverageFromXml` → `resolveSourceUri`) segue
+outra regra: percorre os workspace folders **na ordem do workspace** e para no
+primeiro arquivo existente, testando as variantes de extensão por candidato. Não
+há prioridade pela pasta do pacote em execução nem desambiguação por schema; dois
+projetos com o mesmo layout podem colidir.
 
 Sem informação de folder (item sem meta, árvore por arquivo, folder desconhecido)
-a execução cai em **todos** os folders. Single-root tem comportamento idêntico ao
-anterior (a lista de raízes tem um elemento).
+a cobertura de views cai em **todos** os folders. Single-root tem comportamento
+idêntico ao anterior (a lista de raízes tem um elemento).
+
+> **Correção (2026-12-02):** o título histórico desta regra cobre o caso das
+> views. O mapeamento Cobertura não usa a pasta do pacote; a regra vale para a
+> descoberta de views e para a ordem de resolução dos folders.
 
 ## Pré-condições
 
@@ -56,7 +62,7 @@ real estava no `root` da cobertura por `V$SQL`.
 - 🗺️ [[MOC - Regras]]
 - 📄 PRDs: [[prd-57-multiroot-root-resolution|PRD-57]]
 - 🎯 Requisitos: [[prd-57-multiroot-root-resolution|PRD-57 RF1]] · [[prd-57-multiroot-root-resolution|PRD-57 RF2]] · [[prd-57-multiroot-root-resolution|PRD-57 RF3]] · [[prd-57-multiroot-root-resolution|PRD-57 RNF1]] · [[prd-57-multiroot-root-resolution|PRD-57 RNF2]]
-- 🧩 Código: [[COD - matching.ts]] · [[COD - runner.ts]] · [[COD - viewCoverage.ts]] · [[COD - results.ts]]
-- 🧪 Testes: [[TST - matching.test.ts]] · [[TST - multiRootE2E.test.ts]]
+- 🧩 Código: [[COD - matching.ts]] · [[COD - runner.ts]] · [[COD - viewCoverage.ts]] · [[COD - results.ts]] · [[COD - coverage.ts]]
+- 🧪 Testes: [[TST - matching.test.ts]] · [[TST - coverage.test.ts]] · [[TST - results.test.ts]] · [[TST - multiRootE2E.test.ts]]
 - ↩️ Referenciada por: [[Coverage]] · [[prd-57-multiroot-root-resolution|PRD-57]]
 <!-- brain:auto:end -->
