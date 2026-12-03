@@ -2,7 +2,7 @@
 tipo: prd
 id: PRD-149
 aliases: [PRD-149]
-status: approved
+status: in-progress
 titulo: "Performance mensurável e qualidade de engenharia"
 versao: "0.23.0"
 data: "2026-11-07"
