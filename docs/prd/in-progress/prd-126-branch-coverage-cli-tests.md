@@ -4,7 +4,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Aprovado |
+| Status | Em desenvolvimento |
 | Autor | Gil Cleber Barboza |
 | Data | 2026-10-29 |
 | Componente | Testes unitários + tochas de cobertura dos scripts de release |
@@ -203,9 +203,15 @@ Nenhuma setting/comando novo. Apenas `.c8rc` e testes.
 
 ## 12. Impacto no cérebro
 
-Atualizar **`BR-QUAL-001`** (thresholds do c8) com os novos valores. RNFs sem
-regra: RNF1 (comportamento dos CLIs), RNF2 (tempo), RNF3 (sem dep nova) e RNF4
-(cobertura sem ignore) — verificadas pelo CI e pelos testes de contrato.
+[[BR-QUAL-001 - Thresholds de cobertura (c8) sao globais e bloqueiam o CI|BR-QUAL-001]]
+atualizada: branches **94** (ratchet), linhas/statements mantidos em **97** (a
+margem para 98 era 0,25 p.p.) e exclusão explícita dos scripts de gate sem
+importação (`brain-gaps`, `docs-check`, `version-check`); `sync-prds` entra pela
+importação de `getRepo`.
+
+RNFs sem regra: RNF1 (comportamento dos CLIs), RNF2 (tempo da suíte), RNF3 (sem
+dependência nova) e RNF4 (cobertura sem `c8 ignore`) — verificados pelo CI e
+pelos testes de contrato.
 
 ## Impacto nas docs
 

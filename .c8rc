@@ -1,5 +1,11 @@
 {
-  "exclude": ["out/test/**", "src/test/**"],
+  "exclude": [
+    "out/test/**",
+    "src/test/**",
+    "scripts/brain-gaps.cjs",
+    "scripts/docs-check.cjs",
+    "scripts/version-check.cjs"
+  ],
   "reporter": ["text", "lcov", "html"],
   "check-coverage": true,
   "lines": 97,
