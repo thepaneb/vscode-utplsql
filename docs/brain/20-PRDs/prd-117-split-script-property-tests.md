@@ -2,7 +2,7 @@
 tipo: prd
 id: PRD-117
 aliases: [PRD-117]
-status: proposed
+status: approved
 titulo: "Testes de propriedade do parser de scripts (`splitScript`)"
 versao: "0.23.0"
 data: "2026-10-10"

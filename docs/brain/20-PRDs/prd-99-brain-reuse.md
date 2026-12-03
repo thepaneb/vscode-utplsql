@@ -2,7 +2,7 @@
 tipo: prd
 id: PRD-99
 aliases: [PRD-99]
-status: proposed
+status: approved
 titulo: "Cérebro reutilizável: guia de uso e reuso do knowledge base"
 versao: "0.23.0"
 data: "2026-10-09"

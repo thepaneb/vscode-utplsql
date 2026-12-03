@@ -2,7 +2,7 @@
 tipo: prd
 id: PRD-60
 aliases: [PRD-60]
-status: proposed
+status: approved
 titulo: "Cobertura de branch (investigação de viabilidade)"
 versao: "0.23.0"
 data: "2026-09-06"

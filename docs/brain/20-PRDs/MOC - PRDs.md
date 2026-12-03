@@ -37,14 +37,14 @@ npm run sync-prds
 - **0.20.1 — “Confiabilidade de execução e estado”** (publicada): [[Roadmap - 0.20.1 (execução)]]
 - **0.21.0 — “Arquitetura, configuração e resiliência”** (publicada): [[Roadmap - 0.21.0 (planejamento)]]
 - **0.22.0 — “Localização completa”** (publicada): [[Roadmap - 0.22.0 (execução)]]
-- **0.23.0 — “Docs e qualidade residual”**: [[Roadmap - 0.23.0 (planejamento)]]
+- **0.23.0 — “Docs e qualidade residual”** (em execução): [[Roadmap - 0.23.0 (planejamento)]]
 - **0.24.0 — “Segurança e distribuição”**: [[Roadmap - 0.24.0 (planejamento)]]
 
 ## Status (gerado)
 
 <!-- brain:auto:start:prd-summary -->
-- 📝 Propostos: **22**
-- 🔵 Aprovados: **0**
+- 📝 Propostos: **14**
+- 🔵 Aprovados: **8**
 - 🟡 Em desenvolvimento: **1**
 - 🟢 Concluídos: **128**
 

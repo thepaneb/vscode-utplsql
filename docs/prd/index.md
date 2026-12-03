@@ -207,6 +207,19 @@ notas `prd-*`. O índice navegável do vault é a [[MOC - PRDs]].
 | 148 | [Confiabilidade de execução e estado após a auditoria 0.20.0](completed/prd-148-execution-state-reliability.md) | 0.20.1 | 2026-11-07 |
 | 150 | [Thick-full verdadeiro: inicialização thick e recuperação do pool após break](completed/prd-150-thick-full-true-pool-recovery.md) | 0.20.1 | 2026-11-07 |
 
+### 🔵 Aprovados
+
+| # | PRD | Versão | Data |
+|---|---|---|---|
+| 60 | [Cobertura de branch (investigação de viabilidade)](approved/prd-60-branch-coverage-investigation.md) | 0.23.0 | 2026-09-06 |
+| 97 | [Documentação no site (Fase 2 da PRD-96)](approved/prd-97-doc-no-site.md) | 0.23.0 | 2026-10-07 |
+| 99 | [Cérebro reutilizável: guia de uso e reuso do knowledge base](approved/prd-99-brain-reuse.md) | 0.23.0 | 2026-10-09 |
+| 112 | [Auditoria de tratamento de erros: `catch` silenciosos e robustez](approved/prd-112-error-handling-audit.md) | 0.23.0 | 2026-10-10 |
+| 116 | [Testes diretos dos módulos sem cobertura dedicada](approved/prd-116-direct-module-tests.md) | 0.23.0 | 2026-10-10 |
+| 117 | [Testes de propriedade do parser de scripts (`splitScript`)](approved/prd-117-split-script-property-tests.md) | 0.23.0 | 2026-10-10 |
+| 126 | [Cobertura de branches nos módulos críticos e CLIs de release](approved/prd-126-branch-coverage-cli-tests.md) | 0.23.0 | 2026-10-29 |
+| 149 | [Performance mensurável e qualidade de engenharia](approved/prd-149-performance-engineering-quality.md) | 0.23.0 | 2026-11-07 |
+
 ### 🟡 Em desenvolvimento
 
 | # | PRD | Versão | Data |
@@ -217,16 +230,9 @@ notas `prd-*`. O índice navegável do vault é a [[MOC - PRDs]].
 
 | # | PRD | Versão | Data |
 |---|---|---|---|
-| 60 | [Cobertura de branch (investigação de viabilidade)](proposed/prd-60-branch-coverage-investigation.md) | 0.23.0 | 2026-09-06 |
 | 61 | [Auto-provisionamento do utPLSQL-cli](proposed/prd-61-cli-auto-provision.md) | Suspenso — a reavaliar (PRD-64 removeu o CLI) | 2026-09-06 |
-| 97 | [Documentação no site (Fase 2 da PRD-96)](proposed/prd-97-doc-no-site.md) | 0.23.0 | 2026-10-07 |
-| 99 | [Cérebro reutilizável: guia de uso e reuso do knowledge base](proposed/prd-99-brain-reuse.md) | 0.23.0 | 2026-10-09 |
-| 112 | [Auditoria de tratamento de erros: `catch` silenciosos e robustez](proposed/prd-112-error-handling-audit.md) | 0.23.0 | 2026-10-10 |
-| 116 | [Testes diretos dos módulos sem cobertura dedicada](proposed/prd-116-direct-module-tests.md) | 0.23.0 | 2026-10-10 |
-| 117 | [Testes de propriedade do parser de scripts (`splitScript`)](proposed/prd-117-split-script-property-tests.md) | 0.23.0 | 2026-10-10 |
 | 121 | [Pacote auditável: source map do bundle no VSIX](proposed/prd-121-auditable-package-sourcemap.md) | 0.24.0 | 2026-10-13 |
 | 122 | [Confiança na distribuição: publisher verificado e política de privacidade](proposed/prd-122-marketplace-trust-metadata.md) | 0.24.0 | 2026-10-13 |
-| 126 | [Cobertura de branches nos módulos críticos e CLIs de release](proposed/prd-126-branch-coverage-cli-tests.md) | 0.23.0 | 2026-10-29 |
 | 132 | [UX de execução: dry-run, perfil ativo e jump-to-failure](proposed/prd-132-ux-execution-dryrun-jump.md) | 0.25.0 | 2026-10-30 |
 | 133 | [Rate limiting e granularidade de atalhos](proposed/prd-133-rate-limiting-keybindings.md) | 0.25.0 | 2026-10-30 |
 | 140 | [Indicador de conexão/perfil no status bar e agrupamento de settings](proposed/prd-140-statusbar-settings-grouping.md) | 0.25.0 | 2026-10-30 |
@@ -235,7 +241,6 @@ notas `prd-*`. O índice navegável do vault é a [[MOC - PRDs]].
 | 143 | [Auditoria de ReDoS/regex e validação de entrada](proposed/prd-143-redos-regex-audit-input-validation.md) | 0.24.0 | 2026-10-30 |
 | 144 | [Hardening de segurança do runtime: parsers de relatório, path traversal em views e redação de credenciais](proposed/prd-144-security-runtime-hardening.md) | 0.24.0 | 2026-11-05 |
 | 145 | [Segurança do entregável: logging de credenciais, cadeia de build e triagem dos alertas do GitHub](proposed/prd-145-security-alerts-deliverable.md) | 0.24.0 | 2026-11-05 |
-| 149 | [Performance mensurável e qualidade de engenharia](proposed/prd-149-performance-engineering-quality.md) | 0.23.0 | 2026-11-07 |
 | 151 | [CodeLens de debug de teste e suíte](proposed/prd-151-codelens-debug-test.md) | 0.25.0 | 2026-11-07 |
 | 154 | [AI disclosure e proveniência no desenvolvimento](proposed/prd-154-ai-disclosure-provenance.md) | 0.24.0 | 2026-11-27 |
 | 155 | [Jev review: packs e profiles por domínio](proposed/prd-155-jev-review-packs-profiles.md) | 0.24.0 | 2026-11-27 |
@@ -379,19 +384,21 @@ docs/prd/
 │   ├── prd-147-marketplace-listing-page.md
 │   ├── prd-148-execution-state-reliability.md
 │   ├── prd-150-thick-full-true-pool-recovery.md
-├── in-progress/        ← sendo implementados agora
-│   ├── prd-153-ai-security-prompt-injection-data-egress.md
-├── proposed/        ← em avaliação
+├── approved/        ← aprovados, aguardando implementação
 │   ├── prd-60-branch-coverage-investigation.md
-│   ├── prd-61-cli-auto-provision.md
 │   ├── prd-97-doc-no-site.md
 │   ├── prd-99-brain-reuse.md
 │   ├── prd-112-error-handling-audit.md
 │   ├── prd-116-direct-module-tests.md
 │   ├── prd-117-split-script-property-tests.md
+│   ├── prd-126-branch-coverage-cli-tests.md
+│   ├── prd-149-performance-engineering-quality.md
+├── in-progress/        ← sendo implementados agora
+│   ├── prd-153-ai-security-prompt-injection-data-egress.md
+├── proposed/        ← em avaliação
+│   ├── prd-61-cli-auto-provision.md
 │   ├── prd-121-auditable-package-sourcemap.md
 │   ├── prd-122-marketplace-trust-metadata.md
-│   ├── prd-126-branch-coverage-cli-tests.md
 │   ├── prd-132-ux-execution-dryrun-jump.md
 │   ├── prd-133-rate-limiting-keybindings.md
 │   ├── prd-140-statusbar-settings-grouping.md
@@ -400,7 +407,6 @@ docs/prd/
 │   ├── prd-143-redos-regex-audit-input-validation.md
 │   ├── prd-144-security-runtime-hardening.md
 │   ├── prd-145-security-alerts-deliverable.md
-│   ├── prd-149-performance-engineering-quality.md
 │   ├── prd-151-codelens-debug-test.md
 │   ├── prd-154-ai-disclosure-provenance.md
 │   ├── prd-155-jev-review-packs-profiles.md
