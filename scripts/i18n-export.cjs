@@ -27,6 +27,47 @@ function loadCompiled(root = ROOT) {
   return require(file);
 }
 
+/** Parser mínimo do objeto TS gerado (chaves/valores string), sem eval. */
+function parseStringMap(body) {
+  const out = {};
+  let i = 0;
+  const n = body.length;
+  const skip = () => {
+    while (i < n && /[\s,]/.test(body[i])) i++;
+  };
+  const readString = () => {
+    if (body[i] !== "'") throw new Error(`overrides: esperava string em ${i}`);
+    i++;
+    let value = '';
+    while (i < n) {
+      const c = body[i++];
+      if (c === '\\') {
+        const e = body[i++];
+        if (e === 'n') value += '\n';
+        else if (e === 't') value += '\t';
+        else if (e === 'r') value += '\r';
+        else value += e;
+      } else if (c === "'") {
+        return value;
+      } else {
+        value += c;
+      }
+    }
+    throw new Error('overrides: string não terminada');
+  };
+  skip();
+  while (i < n && body[i] !== '}') {
+    const key = readString();
+    skip();
+    if (body[i] !== ':') throw new Error('overrides: esperava ":"');
+    i++;
+    skip();
+    out[key] = readString();
+    skip();
+  }
+  return out;
+}
+
 /** Overrides do overlay en-gb (`{ ...en, ...overrides }`) a partir da fonte. */
 function readEnGbOverrides(root = ROOT) {
   const file = path.join(root, 'src', 'i18n', 'locales', 'en-gb.ts');
@@ -34,7 +75,7 @@ function readEnGbOverrides(root = ROOT) {
   const match = text.match(/export const enGb:\s*Record<[^>]+>\s*=\s*\{([\s\S]*?)\n\};/);
   if (!match) throw new Error('não foi possível ler os overrides de en-gb.ts');
   const body = match[1].replace(/^\s*\.\.\.en,?\s*$/m, '');
-  return new Function(`return {${body}}`)();
+  return parseStringMap(body);
 }
 
 function exportCatalogs({ root = ROOT, outDir = DEFAULT_OUT } = {}) {
@@ -64,6 +105,14 @@ function main() {
   console.log(`Exportados ${written.length} locales em ${outDir}`);
 }
 
-module.exports = { exportCatalogs, loadCompiled, readEnGbOverrides, ROOT, DEFAULT_OUT, main };
+module.exports = {
+  exportCatalogs,
+  loadCompiled,
+  parseStringMap,
+  readEnGbOverrides,
+  ROOT,
+  DEFAULT_OUT,
+  main,
+};
 
 if (require.main === module) main();
