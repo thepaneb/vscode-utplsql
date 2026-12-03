@@ -1080,7 +1080,7 @@
     "@biomejs/biome": "^2.5.15",
     "@resvg/resvg-js": "^2.6.2",
     "@types/mocha": "^10.0.7",
-    "@types/node": "^24.19.0",
+    "@types/node": "^24.19.4",
     "@types/oracledb": "^26.0.1",
     "@types/vscode": "1.125.0",
     "@vscode/test-cli": "^0.0.15",
