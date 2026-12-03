@@ -273,7 +273,12 @@ async function sync() {
   }
 }
 
-sync().catch((err) => {
-  console.error('❌ Erro:', err.message);
-  process.exit(1);
-});
+/* c8 ignore next 6 — entrada CLI; o teste cobre getRepo, não a sincronização real */
+if (require.main === module) {
+  sync().catch((err) => {
+    console.error('❌ Erro:', err.message);
+    process.exit(1);
+  });
+}
+
+module.exports = { getRepo, sync };

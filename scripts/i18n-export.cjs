@@ -105,6 +105,14 @@ function main() {
   console.log(`Exportados ${written.length} locales em ${outDir}`);
 }
 
-module.exports = { exportCatalogs, loadCompiled, readEnGbOverrides, ROOT, DEFAULT_OUT, main };
+module.exports = {
+  exportCatalogs,
+  loadCompiled,
+  parseStringMap,
+  readEnGbOverrides,
+  ROOT,
+  DEFAULT_OUT,
+  main,
+};
 
 if (require.main === module) main();
