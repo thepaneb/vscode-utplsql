@@ -14,7 +14,7 @@ Implementa [`src/charset.ts`](../../../src/charset.ts) — **gerado** por `npm r
 
 ## Testes que cobrem
 
-_nenhum_
+- [[TST - charset.test.ts]]
 
 ## Onde aparece
 

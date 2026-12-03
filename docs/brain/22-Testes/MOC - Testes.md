@@ -25,12 +25,14 @@ SORT id ASC
 <!-- brain:auto:start:moc-index -->
 - [[Análise de cobertura - 0.20.0]]
 - [[Mapa - matriz de bancos]]
+- [[TST - annotation.test.ts]] — `TST-annotation.test.ts`
 - [[TST - anyBudget.test.ts]] — `TST-anyBudget.test.ts`
 - [[TST - autoRun.test.ts]] — `TST-autoRun.test.ts`
 - [[TST - brainBuild.test.ts]] — `TST-brainBuild.test.ts`
 - [[TST - brainRules.test.ts]] — `TST-brainRules.test.ts`
 - [[TST - brainScripts.test.ts]] — `TST-brainScripts.test.ts`
 - [[TST - catchConvention.test.ts]] — `TST-catchConvention.test.ts`
+- [[TST - charset.test.ts]] — `TST-charset.test.ts`
 - [[TST - charsetSupport.test.ts]] — `TST-charsetSupport.test.ts`
 - [[TST - cobertura.test.ts]] — `TST-cobertura.test.ts`
 - [[TST - codelens.test.ts]] — `TST-codelens.test.ts`
@@ -73,6 +75,7 @@ SORT id ASC
 - [[TST - fsErrorsCatch.test.ts]] — `TST-fsErrorsCatch.test.ts`
 - [[TST - githubAbout.test.ts]] — `TST-githubAbout.test.ts`
 - [[TST - i18n.test.ts]] — `TST-i18n.test.ts`
+- [[TST - i18nLocales.test.ts]] — `TST-i18nLocales.test.ts`
 - [[TST - i18nPipeline.test.ts]] — `TST-i18nPipeline.test.ts`
 - [[TST - i18nPseudo.test.ts]] — `TST-i18nPseudo.test.ts`
 - [[TST - integration-compileForDebug.test.ts]] — `TST-integration-compileForDebug.test.ts`

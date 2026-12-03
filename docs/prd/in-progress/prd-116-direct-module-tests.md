@@ -4,12 +4,12 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Aprovado |
+| Status | Em desenvolvimento |
 | Autor | Gil Cleber Barboza |
 | Data | 2026-10-10 |
 | Componente | Extensão `paneb.vscode-utplsql` (testes) |
 | Versão alvo | 0.23.0 |
-| Arquivos afetados | `src/test/unit/annotation.test.ts` (novo), `src/test/unit/charset.test.ts` (novo), `src/test/unit/i18nLocales.test.ts` (novo), `src/i18n/locales/index.ts` (barrel) |
+| Arquivos afetados | `src/test/unit/annotation.test.ts` (novo), `src/test/unit/charset.test.ts` (novo), `src/test/unit/i18nLocales.test.ts` (novo), `src/test/unit/debugger.test.ts`, `src/debugger.ts`, `src/dbmsDebug.ts`, `src/types.ts`, `src/i18n/locales/index.ts` (barrel) |
 | Esforço estimado | 0,5–1 dia |
 | Complexidade | Baixa |
 | Relaciona-se a | PRD-04 (expansão de testes), PRD-115 (split do i18n) |
@@ -130,6 +130,21 @@ Nenhuma.
 
 ## 12. Impacto no cérebro
 
-Ao concluir, avaliar se cabe uma regra `BR-TEST-*` ("módulos puros têm teste
-direto; isenções são documentadas"). Se não houver regra nova, declarar
-**nenhuma** em `## Impacto no cérebro`. Enquanto `proposed`, `regras: []`.
+Regras:
+
+- [[BR-TEST-006 - Modulos puros tem teste direto e isencoes sao documentadas|BR-TEST-006]]
+  — cobre RF1, RF2, RF5, RNF1 e RNF3 (`implementacao:` + `testes:`).
+- [[BR-QUAL-001 - Thresholds de cobertura (c8) sao globais e bloqueiam o CI|BR-QUAL-001]]
+  — RNF2 (thresholds globais) passa a citar a PRD-116.
+
+RF3 (`extractParamNames`) e RF4 (`checkDebugAccess`) são cobertos por testes em
+`debugger.test.ts`/`dbmsDebug.test.ts`, sem regra de comportamento nova.
+RNFs sem regra: nenhuma.
+
+## Impacto nas docs
+
+`functional/10-development-tooling.md` documenta a política de teste direto e a
+isenção de módulos type-only. A entrada do `CHANGELOG.md` entra no release da
+0.23.0, junto com o bump de versão.
+
+<!-- prd:PRD-116 -->
