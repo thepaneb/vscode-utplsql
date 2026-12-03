@@ -46,6 +46,21 @@ test('matchExecutedViews: nome com regex special e escapado', () => {
   assert.deepStrictEqual(executed, [true]);
 });
 
+test('matchExecutedViews: $ quebra o token como no word boundary original', () => {
+  const files = [{ uri: { fsPath: '/ws/install/views/vw_sales.sql' } }];
+  assert.deepStrictEqual(matchExecutedViews(['select * from vw_sales$tmp'], files as never), [
+    true,
+  ]);
+  assert.deepStrictEqual(matchExecutedViews(['select * from vw_sales2'], files as never), [false]);
+});
+
+test('matchExecutedViews: nome com $ usa o caminho de RegExp pré-compilado', () => {
+  const files = [{ uri: { fsPath: '/ws/install/views/vw$x.sql' } }];
+  assert.deepStrictEqual(matchExecutedViews(['select * from VW$X'], files as never), [true]);
+  assert.deepStrictEqual(matchExecutedViews(['select * from VW$XY'], files as never), [false]);
+  assert.deepStrictEqual(matchExecutedViews(['select * from VW$X'], files as never), [true]);
+});
+
 test('discoverViewFiles: encontra .sql sob views/ recursivamente', () => {
   const base = fs.mkdtempSync(path.join(os.tmpdir(), 'views-'));
   try {
