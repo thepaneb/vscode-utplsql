@@ -964,6 +964,23 @@ test('debugger: variables com erro no GET_VALUES retorna vazio', async () => {
   adapter.dispose();
 });
 
+test('debugger: erro ao instalar breakpoint pendente é ignorado', async () => {
+  const adapter = new UtplsqlDebugAdapter(makeRuntime(makeFakeConn()));
+  const internals = adapter as unknown as {
+    debuggerClient: object;
+    pendingBreakpoints: { id: number; target: { owner: string; unit: string; line: number } }[];
+    setAlignedBreakpoint: () => Promise<number>;
+    flushPendingBreakpoints: () => Promise<number>;
+  };
+  internals.debuggerClient = {};
+  internals.pendingBreakpoints = [{ id: 1, target: { owner: 'APP', unit: 'P', line: 3 } }];
+  internals.setAlignedBreakpoint = async () => {
+    throw new Error('boom');
+  };
+  assert.strictEqual(await internals.flushPendingBreakpoints(), 0);
+  adapter.dispose();
+});
+
 test('debugger: erro inesperado ao ler variáveis retorna vazio', async () => {
   const { setLogSink } = await import('../../logger.js');
   const logs: string[] = [];
