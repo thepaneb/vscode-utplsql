@@ -10,7 +10,8 @@ fonte: codigo
 verificado: 2026-09-29
 implementacao: ["src/cobertura.ts:18", "src/plsqlDeclarations.ts:86", "src/plsqlDeclarations.ts:101"]
 testes: ["src/test/unit/cobertura.test.ts", "src/test/unit/plsqlDeclarations.test.ts"]
-prds: ["PRD-12", "PRD-48"]
+prds: ["PRD-12", "PRD-48", "PRD-60"]
+requisitos: ["PRD-60/RF3"]
 interno: true
 tags: ["cobertura"]
 ---
@@ -29,7 +30,11 @@ XML de cobertura presente no buffer (`BR-EXEC-009`) e fonte resolvida
 ## Exceções
 
 XML ausente/malformado → nenhuma cobertura aplicada (best-effort, `PAT-005`); sem
-declarações reconhecidas, a cobertura por declaração fica vazia.
+declarações reconhecidas, a cobertura por declaração fica vazia. O reporter do
+utPLSQL pode emitir `branch="true"`/`condition-coverage` para **blocos
+parcialmente cobertos**, mas os totais de branch são hardcoded em zero e não há
+identidade por ramo; `parseCobertura` ignora os atributos e `BranchCoverage` não
+é publicado (decisão da PRD-60, registrada no README/wiki).
 
 ## Justificativa
 
@@ -40,8 +45,9 @@ declarações exibida no editor.
 
 <!-- brain:auto:start:conexoes -->
 - 🗺️ [[MOC - Regras]]
-- 📄 PRDs: [[prd-12-sql-coverage|PRD-12]] · [[prd-48-function-coverage|PRD-48]]
+- 📄 PRDs: [[prd-12-sql-coverage|PRD-12]] · [[prd-48-function-coverage|PRD-48]] · [[prd-60-branch-coverage-investigation|PRD-60]]
+- 🎯 Requisitos: [[prd-60-branch-coverage-investigation|PRD-60 RF3]]
 - 🧩 Código: [[COD - cobertura.ts]] · [[COD - plsqlDeclarations.ts]]
 - 🧪 Testes: [[TST - cobertura.test.ts]] · [[TST - plsqlDeclarations.test.ts]]
-- ↩️ Referenciada por: [[04-code-coverage]] · [[ADR-008 - Cobertura a partir do Cobertura XML e VSQL|ADR-008]] · [[DEP-fast-xml-parser]] · [[ENT-004 - Coverage|ENT-004]] · [[TPL-FASTXML - fast-xml-parser|TPL-FASTXML]] · [[prd-12-sql-coverage|PRD-12]] · [[prd-48-function-coverage|PRD-48]]
+- ↩️ Referenciada por: [[04-code-coverage]] · [[ADR-008 - Cobertura a partir do Cobertura XML e VSQL|ADR-008]] · [[DEP-fast-xml-parser]] · [[ENT-004 - Coverage|ENT-004]] · [[TPL-FASTXML - fast-xml-parser|TPL-FASTXML]] · [[prd-12-sql-coverage|PRD-12]] · [[prd-48-function-coverage|PRD-48]] · [[prd-60-branch-coverage-investigation|PRD-60]]
 <!-- brain:auto:end -->
