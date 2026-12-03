@@ -4,7 +4,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Aprovado |
+| Status | Em desenvolvimento |
 | Autor | Gil Cleber Barboza |
 | Data | 2026-10-10 |
 | Componente | Extensão `paneb.vscode-utplsql` |
@@ -127,11 +127,25 @@ Nenhuma setting. Opcional: `UTPLSQL_FUZZ_ITERS` para controlar iterações em CI
 
 ## 11. Questões em aberto
 
-- Adotar `fast-check` futuramente (dev-dependency) ou manter o gerador próprio?
-- Vale aplicar a mesma abordagem a `suiteParser.ts`/`tagFilter.ts`?
+- Adotar `fast-check` futuramente? **Não agora** — o gerador PRNG próprio
+  (`mulberry32`) mantém zero dependências e a seed/input na falha.
+- Aplicar a mesma abordagem a `suiteParser.ts`/`tagFilter.ts`? **Fora do
+  escopo** desta PRD; candidato a uma PRD futura se houver regressão.
 
 ## 12. Impacto no cérebro
 
-Ao concluir, avaliar uma regra `BR-TEST-*` ("o parser de scripts é validado por
-testes de propriedade"). Se não houver regra nova, declarar **nenhuma** em
-`## Impacto no cérebro`. Enquanto `proposed`, `regras: []`.
+Regras:
+
+- [[BR-TEST-007 - O parser de scripts e validado por testes de propriedade|BR-TEST-007]]
+  — cobre RF1, RF2, RF3, RNF1 e RNF3 (`implementacao:` + `testes:`).
+- [[BR-QUAL-001 - Thresholds de cobertura (c8) sao globais e bloqueiam o CI|BR-QUAL-001]]
+  — RNF2 (thresholds globais) passa a citar a PRD-117.
+
+RNFs sem regra: nenhuma.
+
+## Impacto nas docs
+
+`functional/10-development-tooling.md` documenta a camada de propriedades e a
+seed fixa. A entrada do `CHANGELOG.md` entra no release da 0.23.0.
+
+<!-- prd:PRD-117 -->

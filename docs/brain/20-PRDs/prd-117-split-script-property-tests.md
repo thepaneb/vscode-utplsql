@@ -2,14 +2,15 @@
 tipo: prd
 id: PRD-117
 aliases: [PRD-117]
-status: approved
+status: in-progress
 titulo: "Testes de propriedade do parser de scripts (`splitScript`)"
 versao: "0.23.0"
 data: "2026-10-10"
 autor: "Gil Cleber Barboza"
 versao_titulo: "0.23.0 — Docs e qualidade residual"
-verificado: 2026-10-10
-regras: []
+verificado: 2026-12-03
+regras: ["BR-QUAL-001", "BR-TEST-007"]
+docs: ["CHANGELOG", "functional/10-development-tooling.md"]
 tags: [prd]
 ---
 
@@ -139,20 +140,41 @@ Nenhuma setting. Opcional: `UTPLSQL_FUZZ_ITERS` para controlar iterações em CI
 
 ## 11. Questões em aberto
 
-- Adotar `fast-check` futuramente (dev-dependency) ou manter o gerador próprio?
-- Vale aplicar a mesma abordagem a `suiteParser.ts`/`tagFilter.ts`?
+- Adotar `fast-check` futuramente? **Não agora** — o gerador PRNG próprio
+  (`mulberry32`) mantém zero dependências e a seed/input na falha.
+- Aplicar a mesma abordagem a `suiteParser.ts`/`tagFilter.ts`? **Fora do
+  escopo** desta PRD; candidato a uma PRD futura se houver regressão.
 
 ## 12. Impacto no cérebro
 
-Ao concluir, avaliar uma regra `BR-TEST-*` ("o parser de scripts é validado por
-testes de propriedade"). Se não houver regra nova, declarar **nenhuma** em
-`## Impacto no cérebro`. Enquanto `proposed`, `regras: []`.
+Regras:
+
+- [[BR-TEST-007 - O parser de scripts e validado por testes de propriedade|BR-TEST-007]]
+  — cobre RF1, RF2, RF3, RNF1 e RNF3 (`implementacao:` + `testes:`).
+- [[BR-QUAL-001 - Thresholds de cobertura (c8) sao globais e bloqueiam o CI|BR-QUAL-001]]
+  — RNF2 (thresholds globais) passa a citar a PRD-117.
+
+RNFs sem regra: nenhuma.
+
+## Impacto nas docs
+
+`functional/10-development-tooling.md` documenta a camada de propriedades e a
+seed fixa. A entrada do `CHANGELOG.md` entra no release da 0.23.0.
+
+<!-- prd:PRD-117 -->
 
 ## Conexões
 
 <!-- brain:auto:start:conexoes -->
 - 🗺️ [[MOC - PRDs]]
+- 📐 Regras: [[BR-QUAL-001 - Thresholds de cobertura (c8) sao globais e bloqueiam o CI|BR-QUAL-001]] · [[BR-TEST-007 - O parser de scripts e validado por testes de propriedade|BR-TEST-007]]
 - 🔗 PRDs relacionados: [[prd-04-expand-tests|PRD-04]] · [[prd-62-run-scripts-against-profiles|PRD-62]]
 - 🔗 Mesma versão (0.23.0): [[prd-97-doc-no-site|PRD-97]] · [[prd-99-brain-reuse|PRD-99]] · [[prd-112-error-handling-audit|PRD-112]] · [[prd-116-direct-module-tests|PRD-116]] · [[prd-126-branch-coverage-cli-tests|PRD-126]]
+- 🎯 RF1 — Invariantes → [[BR-TEST-007 - O parser de scripts e validado por testes de propriedade|BR-TEST-007]]
+- 🎯 RF2 — Gerador e reprodutibilidade → [[BR-TEST-007 - O parser de scripts e validado por testes de propriedade|BR-TEST-007]]
+- 🎯 RF3 — Correções pontuais → [[BR-TEST-007 - O parser de scripts e validado por testes de propriedade|BR-TEST-007]]
+- 🎯 RNF1 — Sem dependência nova; testes puros e rápidos (limite de iterações → [[BR-TEST-007 - O parser de scripts e validado por testes de propriedade|BR-TEST-007]]
+- 🎯 RNF2 — Cobertura de `scriptRunner.ts` ≥ thresholds; branches do parser ≥ 95%. → [[BR-QUAL-001 - Thresholds de cobertura (c8) sao globais e bloqueiam o CI|BR-QUAL-001]]
+- 🎯 RNF3 — Determinismo: mesma seed → mesmo resultado (CI estável). → [[BR-TEST-007 - O parser de scripts e validado por testes de propriedade|BR-TEST-007]]
 - 🚀 ⬅️ release anterior: [[prd-115-split-i18n-locales|PRD-115 (0.22.0)]] · ➡️ próxima release: [[prd-121-auditable-package-sourcemap|PRD-121 (0.24.0)]]
 <!-- brain:auto:end -->

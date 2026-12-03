@@ -58,5 +58,5 @@ visível e mantêm o custo baixo (funções puras, sem fixtures de banco).
 - 🧩 Código: [[COD - annotation.ts]] · [[COD - charset.ts]] · [[COD - index.ts]] · [[COD - src-types.ts]]
 - 🧪 Testes: [[TST - annotation.test.ts]] · [[TST - charset.test.ts]] · [[TST - i18nLocales.test.ts]] · [[TST - debugger.test.ts]]
 - 🔗 BR-QUAL-001 · PAT-001
-- ↩️ Referenciada por: [[10-development-tooling]] · [[prd-116-direct-module-tests|PRD-116]]
+- ↩️ Referenciada por: [[10-development-tooling]] · [[BR-TEST-007 - O parser de scripts e validado por testes de propriedade|BR-TEST-007]] · [[prd-116-direct-module-tests|PRD-116]]
 <!-- brain:auto:end -->
