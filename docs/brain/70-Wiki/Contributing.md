@@ -5,7 +5,7 @@ titulo: "Contributing"
 publicar: docs/wiki/Contributing.md
 origem: ["MOC - Documentacao"]
 verificado: 2026-11-08
-regras: ["BR-PLAT-002", "BR-PLAT-003", "BR-PLAT-004", "BR-QUAL-002", "BR-TEST-003", "BR-DOC-001", "BR-DOC-002", "BR-CONN-024", "BR-I18N-003", "BR-I18N-005", "BR-I18N-007"]
+regras: ["BR-PLAT-002", "BR-PLAT-003", "BR-PLAT-004", "BR-QUAL-001", "BR-QUAL-002", "BR-TEST-003", "BR-DOC-001", "BR-DOC-002", "BR-CONN-024", "BR-I18N-003", "BR-I18N-005", "BR-I18N-007"]
 tags: [wiki]
 ---
 
@@ -16,7 +16,7 @@ tags: [wiki]
 <!-- prd:PRD-98 -->
 <!-- prd:PRD-104 -->
 <!-- prd:PRD-113 -->
-<!-- prd:PRD-114 -->
+<!-- prd:PRD-114 --> <!-- prd:PRD-126 -->
 <!-- prd:PRD-118 -->
 <!-- prd:PRD-119 -->
 
@@ -134,12 +134,17 @@ npm run lint:fix         # biome check --write src/
 npm run format           # biome format --write src/
 npm run test:unit        # pretest:unit (compile+lint) → node scripts/run-tests.cjs
 npm run test:integration # pretest:integration (compile+bundle) → vscode-test
-npm run test:coverage    # compile → c8 node --test (thresholds 97/93/97)
+npm run test:coverage    # compile → c8 node --test (thresholds 97/94/98)
 npm test                 # = test:unit
 npm run bundle           # esbuild → dist/ (actual extension main)
 npm run package          # compile + bundle + vsce package → .vsix
 npm run sync-prds        # sync PRDs with GitHub issues
 ```
+
+Coverage is a hard gate: **97% lines/statements, 94% branches, 98% functions**
+(PRD-126 ratchet). The release CLIs (`create-release`/`create-pr`) are tested
+through injected fixtures; gate scripts not imported by any test are explicitly
+listed in `.c8rc` so the gate is not falsely green.
 
 Run a single unit test:
 

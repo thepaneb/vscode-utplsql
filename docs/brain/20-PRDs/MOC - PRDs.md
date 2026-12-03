@@ -44,8 +44,8 @@ npm run sync-prds
 
 <!-- brain:auto:start:prd-summary -->
 - 📝 Propostos: **14**
-- 🔵 Aprovados: **5**
-- 🟡 Em desenvolvimento: **4**
+- 🔵 Aprovados: **4**
+- 🟡 Em desenvolvimento: **5**
 - 🟢 Concluídos: **128**
 
 Detalhe completo (fonte da verdade): [docs/prd/index.md](../../prd/index.md)

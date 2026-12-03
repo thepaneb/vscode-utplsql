@@ -26,6 +26,8 @@ const {
   prdNotes,
   genStack,
   genDeps,
+  genSettingsTable,
+  genCommandsTable,
   genConexoes,
   genMocIndex,
   pipelineNotes,
@@ -54,6 +56,8 @@ const {
   prdNotes: () => Record<string, string>[];
   genStack: () => string;
   genDeps: () => string;
+  genSettingsTable: () => string;
+  genCommandsTable: () => string;
   genConexoes: (notePath: string) => string;
   resetCaches: () => void;
   genMocIndex: (notePath: string) => string;
@@ -625,6 +629,69 @@ test('brain: notas PRD são cacheadas e roadmap ordena versões semanticamente',
   });
 });
 
+test('brain: tabelas de settings/comandos toleram sidecar inválido e NLS ausente', () => {
+  withBrainFixture(({ repo, vault }) => {
+    writeFixture(
+      path.join(repo, 'package.json'),
+      JSON.stringify({
+        contributes: {
+          configuration: {
+            properties: {
+              'utplsql.a': { default: '', markdownDescription: 'Primeira frase. resto' },
+              'utplsql.b': { default: { a: 1 }, description: 'sem ponto' },
+              'utplsql.c': {},
+            },
+          },
+          commands: [
+            { command: 'utplsql.x', title: '%nls.utplsql.x.title%' },
+            { command: 'utplsql.y', title: 'plain' },
+          ],
+        },
+      }),
+    );
+    writeFixture(
+      path.join(vault, '10-Projeto', 'Referencia - descricoes de settings.md'),
+      '```json\n{invalido}\n```',
+    );
+    const settings = genSettingsTable();
+    assert.match(settings, /utplsql\.a/);
+    assert.match(settings, /sem ponto/);
+    const commands = genCommandsTable();
+    assert.match(commands, /utplsql\.x/);
+    assert.doesNotMatch(commands, /utplsql\.y/);
+
+    writeFixture(
+      path.join(vault, '10-Projeto', 'Referencia - descricoes de settings.md'),
+      'sem bloco json\n',
+    );
+    assert.match(genSettingsTable(), /utplsql\.a/);
+    writeFixture(path.join(repo, 'package.json'), JSON.stringify({}));
+    assert.match(genSettingsTable(), /\| Setting \|/);
+    assert.match(genCommandsTable(), /\| Command \|/);
+  });
+});
+
+test('brain: genStack tolera opencode/skills ausentes e plugin objeto', () => {
+  withBrainFixture(({ repo }) => {
+    writeFixture(path.join(repo, '.nvmrc'), '24\n');
+    writeFixture(
+      path.join(repo, 'package.json'),
+      JSON.stringify({ main: './dist/extension.js', dependencies: {}, devDependencies: {} }),
+    );
+    writeFixture(
+      path.join(repo, 'opencode.json'),
+      JSON.stringify({ plugins: [{ package: 'p2' }] }),
+    );
+    writeFixture(path.join(repo, 'skills-lock.json'), JSON.stringify({}));
+    const stack = genStack();
+    assert.match(stack, /Agente \(plugins\):\*\* p2/);
+    assert.doesNotMatch(stack, /Agente \(MCPs\)/);
+    writeFixture(path.join(repo, 'opencode.json'), '{invalido');
+    writeFixture(path.join(repo, 'skills-lock.json'), '{invalido');
+    assert.doesNotMatch(genStack(), /Agente \(/);
+  });
+});
+
 test('brain: parseFm lê escalares entre aspas', () => {
   const fm = parseFm('---\nid: PRD-85\nstatus: in-progress\ntitulo: "Um: título"\n---\n');
   assert.strictEqual(fm.id, 'PRD-85');
@@ -974,6 +1041,14 @@ test('brain: check valida links, âncoras e ignora código', () => {
     assert.strictEqual(good.result, 0);
     assert.match(good.output, /todos os links resolvem/);
   });
+});
+
+test('brain.cjs: CLI real executa check no repositório', () => {
+  const { spawnSync } = require('node:child_process') as typeof import('node:child_process');
+  const script = path.resolve(__dirname, '../../../scripts/brain.cjs');
+  const result = spawnSync(process.execPath, [script, 'check'], { encoding: 'utf8' });
+  assert.strictEqual(result.status, 0, `${result.stdout}\n${result.stderr}`);
+  assert.match(result.stdout, /OK:/);
 });
 
 test('brain: runCli cobre vault ausente, default e comando inválido', () => {

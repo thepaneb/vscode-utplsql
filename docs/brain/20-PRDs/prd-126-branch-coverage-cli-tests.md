@@ -2,14 +2,14 @@
 tipo: prd
 id: PRD-126
 aliases: [PRD-126]
-status: approved
+status: in-progress
 titulo: "Cobertura de branches nos módulos críticos e CLIs de release"
 versao: "0.23.0"
 data: "2026-10-29"
 autor: "Gil Cleber Barboza"
 versao_titulo: "0.23.0 — Docs e qualidade residual"
 verificado: "2026-10-29"
-regras: []
+regras: ["BR-QUAL-001"]
 docs: ["CHANGELOG", "wiki/Contributing.md"]
 tags: [prd]
 ---
@@ -216,9 +216,15 @@ Nenhuma setting/comando novo. Apenas `.c8rc` e testes.
 
 ## 12. Impacto no cérebro
 
-Atualizar **`BR-QUAL-001`** (thresholds do c8) com os novos valores. RNFs sem
-regra: RNF1 (comportamento dos CLIs), RNF2 (tempo), RNF3 (sem dep nova) e RNF4
-(cobertura sem ignore) — verificadas pelo CI e pelos testes de contrato.
+[[BR-QUAL-001 - Thresholds de cobertura (c8) sao globais e bloqueiam o CI|BR-QUAL-001]]
+atualizada: branches **94** (ratchet), linhas/statements mantidos em **97** (a
+margem para 98 era 0,25 p.p.) e exclusão explícita dos scripts de gate sem
+importação (`brain-gaps`, `docs-check`, `version-check`); `sync-prds` entra pela
+importação de `getRepo`.
+
+RNFs sem regra: RNF1 (comportamento dos CLIs), RNF2 (tempo da suíte), RNF3 (sem
+dependência nova) e RNF4 (cobertura sem `c8 ignore`) — verificados pelo CI e
+pelos testes de contrato.
 
 ## Impacto nas docs
 
@@ -230,7 +236,9 @@ registra na 0.23.0. Na conclusão, cada superfície cita `PRD-126` ou
 
 <!-- brain:auto:start:conexoes -->
 - 🗺️ [[MOC - PRDs]]
+- 📐 Regras: [[BR-QUAL-001 - Thresholds de cobertura (c8) sao globais e bloqueiam o CI|BR-QUAL-001]]
 - 🔗 PRDs relacionados: [[prd-04-expand-tests|PRD-04]] · [[prd-113-lint-scope|PRD-113]] · [[prd-114-vscode-stub-modernization|PRD-114]] · [[prd-116-direct-module-tests|PRD-116]]
 - 🔗 Mesma versão (0.23.0): [[prd-97-doc-no-site|PRD-97]] · [[prd-99-brain-reuse|PRD-99]] · [[prd-112-error-handling-audit|PRD-112]] · [[prd-116-direct-module-tests|PRD-116]] · [[prd-117-split-script-property-tests|PRD-117]]
+- 🎯 RNF4 — Cobertura medida no c8 com source maps, sem `/* c8 ignore */` novo. → [[BR-QUAL-001 - Thresholds de cobertura (c8) sao globais e bloqueiam o CI|BR-QUAL-001]]
 - 🚀 ⬅️ release anterior: [[prd-115-split-i18n-locales|PRD-115 (0.22.0)]] · ➡️ próxima release: [[prd-121-auditable-package-sourcemap|PRD-121 (0.24.0)]]
 <!-- brain:auto:end -->

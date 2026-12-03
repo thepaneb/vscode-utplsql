@@ -7,7 +7,7 @@
 <!-- prd:PRD-98 -->
 <!-- prd:PRD-104 -->
 <!-- prd:PRD-113 -->
-<!-- prd:PRD-114 -->
+<!-- prd:PRD-114 --> <!-- prd:PRD-126 -->
 <!-- prd:PRD-118 -->
 <!-- prd:PRD-119 -->
 
@@ -125,12 +125,17 @@ npm run lint:fix         # biome check --write src/
 npm run format           # biome format --write src/
 npm run test:unit        # pretest:unit (compile+lint) → node scripts/run-tests.cjs
 npm run test:integration # pretest:integration (compile+bundle) → vscode-test
-npm run test:coverage    # compile → c8 node --test (thresholds 97/93/97)
+npm run test:coverage    # compile → c8 node --test (thresholds 97/94/98)
 npm test                 # = test:unit
 npm run bundle           # esbuild → dist/ (actual extension main)
 npm run package          # compile + bundle + vsce package → .vsix
 npm run sync-prds        # sync PRDs with GitHub issues
 ```
+
+Coverage is a hard gate: **97% lines/statements, 94% branches, 98% functions**
+(PRD-126 ratchet). The release CLIs (`create-release`/`create-pr`) are tested
+through injected fixtures; gate scripts not imported by any test are explicitly
+listed in `.c8rc` so the gate is not falsely green.
 
 Run a single unit test:
 
