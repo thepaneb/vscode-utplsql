@@ -76,6 +76,7 @@ async function fileExists(uri: vscode.Uri): Promise<boolean> {
     await vscode.workspace.fs.stat(uri);
     return true;
   } catch {
+    // `stat` falhou ⇒ o arquivo não existe (ou está inacessível): não sobrescreve.
     return false;
   }
 }

@@ -9,9 +9,11 @@ import {
   coverageHtmlReportPath,
   offerCoverageHtmlReport,
   prepareCoverageHtmlReport,
+  reportCoverageOfferFailure,
   writeCoverageHtmlReport,
   xmlRootTag,
 } from '../../coverage';
+import { setLogSink } from '../../logger';
 import {
   __getErrorMessages,
   __getOpenedExternal,
@@ -226,4 +228,18 @@ test('offerCoverageHtmlReport: erro ao salvar mostra erro', async () => {
     __setSaveDialogResult(undefined);
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('reportCoverageOfferFailure: registra a falha em debug', () => {
+  const logs: string[] = [];
+  setLogSink((_level, msg) => logs.push(msg));
+  try {
+    reportCoverageOfferFailure(new Error('boom'));
+  } finally {
+    setLogSink(undefined);
+  }
+  assert.ok(
+    logs.some((line) => line.includes('coverage.html')),
+    logs.join('\n'),
+  );
 });

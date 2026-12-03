@@ -137,6 +137,7 @@ export function registerScriptCommands(context: vscode.ExtensionContext): void {
           return;
         }
       } catch {
+        // `stat` falhou ⇒ não é uma pasta acessível; avisa o usuário abaixo.
         vscode.window.showWarningMessage(t(getExtensionLocale(), 'script.notFolder'));
         return;
       }

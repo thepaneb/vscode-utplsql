@@ -48,5 +48,5 @@ Permitir diagnóstico em produção (nível ajustável pela UI) sem depender de
 - 🧩 Código: [[COD - logger.ts]] · [[COD - extension.ts]] · [[COD - vscode-stub.ts]]
 - 🧪 Testes: [[TST - logger.test.ts]]
 - 🔗 BR-CONN-014 · PAT-001
-- ↩️ Referenciada por: [[Troubleshooting]]
+- ↩️ Referenciada por: [[BR-LOG-003 - Catch best-effort registra a causa ou justifica a supressao|BR-LOG-003]] · [[Troubleshooting]]
 <!-- brain:auto:end -->

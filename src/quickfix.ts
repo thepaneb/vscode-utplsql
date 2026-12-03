@@ -79,6 +79,7 @@ export class SetupValidator {
           ((mod as Record<string, unknown>).default as typeof import('oracledb')) ??
           (mod as typeof import('oracledb'));
       } catch {
+        logger.debug('validateOnActivation: oracledb indisponível');
         return diagnostics;
       }
 
@@ -192,6 +193,7 @@ export class SetupValidator {
         ((mod as Record<string, unknown>).default as typeof import('oracledb')) ??
         (mod as typeof import('oracledb'));
     } catch {
+      logger.debug('findInvalidUt3Objects: oracledb indisponível');
       return [];
     }
 
@@ -236,6 +238,7 @@ export class SetupValidator {
         ((mod as Record<string, unknown>).default as typeof import('oracledb')) ??
         (mod as typeof import('oracledb'));
     } catch {
+      // Driver ausente: reportado ao usuário; não há o que logar.
       vscode.window.showErrorMessage(t(locale, 'quickfix.oracledbMissing'));
       return;
     }

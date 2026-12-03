@@ -768,3 +768,37 @@ test('applySqlCoverage: sem views em nenhuma raiz sai sem tocar o banco', async 
     fs.rmSync(empty, { recursive: true, force: true });
   }
 });
+
+test('applySqlCoverage: falha de conexão registra debug e não lança', async () => {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'vsql-conn-'));
+  try {
+    const viewsDir = path.join(base, 'install', 'views');
+    fs.mkdirSync(viewsDir, { recursive: true });
+    fs.writeFileSync(path.join(viewsDir, 'vw_a.sql'), 'CREATE VIEW vw_a AS\nSELECT 1\n');
+    const fakeOracledb = {
+      OUT_FORMAT_OBJECT: {},
+      createPool: async () => {
+        throw new Error('pool down');
+      },
+      getConnection: async () => {
+        throw new Error('conn down');
+      },
+    };
+    const run = makeRun() as never;
+    const state = { setCoverage: () => {}, clearCoverage: () => {} } as never;
+    await applySqlCoverage(
+      {
+        connection: 'u/p@//h:1521/s',
+        roots: [base],
+        sourcePath: 'install',
+        run,
+        state,
+        folders: [{ uri: { fsPath: base }, name: 'r', index: 0 }] as never,
+      },
+      async () => fakeOracledb as never,
+    );
+    assert.strictEqual((run as unknown as { coverageList: unknown[] }).coverageList.length, 0);
+  } finally {
+    fs.rmSync(base, { recursive: true, force: true });
+  }
+});

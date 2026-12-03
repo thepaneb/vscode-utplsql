@@ -5,6 +5,8 @@
 // concorrência: se já há execução em andamento, aplica a política de fila
 // (`skip` ignora; `replace` agenda a próxima).
 
+import { logger } from './logger';
+
 export type AutoRunQueuePolicy = 'skip' | 'replace';
 
 export interface AutoRunOptions {
@@ -52,7 +54,13 @@ export function createAutoRunner(getOptions: () => AutoRunOptions, deps: AutoRun
       return;
     }
     deferred.delete(uri);
-    void deps.run(uri);
+    void (async () => {
+      try {
+        await deps.run(uri);
+      } catch (e) {
+        logger.debug('autoRun: falha ao executar o arquivo', { error: String(e) });
+      }
+    })();
   };
 
   /** PRD-148 RF2: flush FIFO, um run por vez, sem reagendar em loop. */

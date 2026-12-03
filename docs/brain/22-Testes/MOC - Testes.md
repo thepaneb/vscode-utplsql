@@ -30,6 +30,7 @@ SORT id ASC
 - [[TST - brainBuild.test.ts]] — `TST-brainBuild.test.ts`
 - [[TST - brainRules.test.ts]] — `TST-brainRules.test.ts`
 - [[TST - brainScripts.test.ts]] — `TST-brainScripts.test.ts`
+- [[TST - catchConvention.test.ts]] — `TST-catchConvention.test.ts`
 - [[TST - charsetSupport.test.ts]] — `TST-charsetSupport.test.ts`
 - [[TST - cobertura.test.ts]] — `TST-cobertura.test.ts`
 - [[TST - codelens.test.ts]] — `TST-codelens.test.ts`

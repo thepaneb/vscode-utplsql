@@ -11,6 +11,7 @@
 //     CONTINUE com breakflags e variáveis são lidas via GET_VALUE(name).
 
 import { logger } from './logger';
+import { redactConnection } from './redact';
 
 export interface DebugConnection {
   execute(
@@ -121,7 +122,13 @@ export class DbmsDebugClient {
   constructor(
     private conn: DebugConnection,
     private codes: DebugBindCodes = DEFAULT_CODES,
+    private connection = '',
   ) {}
+
+  /** Mensagem de erro sem a connection (pode vir ecoada pelo driver). */
+  private errorText(e: unknown): string {
+    return redactConnection(e instanceof Error ? e.message : String(e), this.connection);
+  }
 
   /** Debuggee: INITIALIZE + DEBUG_ON; retorna o debug session id. */
   async debugOn(): Promise<string> {
@@ -147,7 +154,7 @@ export class DbmsDebugClient {
       );
       return true;
     } catch (e) {
-      logger.debug('attachSession falhou', { error: String(e) });
+      logger.debug('attachSession falhou', { error: this.errorText(e) });
       return false;
     }
   }
@@ -201,7 +208,7 @@ export class DbmsDebugClient {
         const id = num(out.brkpt);
         if (id > 0) return id;
       } catch (e) {
-        logger.debug('setBreakpoint: namespace falhou', { ns, error: String(e) });
+        logger.debug('setBreakpoint: namespace falhou', { ns, error: this.errorText(e) });
       }
     }
     return -1;
@@ -305,7 +312,7 @@ export class DbmsDebugClient {
       if (line > 0 && unit) this.lastFrame = { name: unit, line };
       return num(out.status) === 0 ? 'no_break' : 'unknown';
     } catch (e) {
-      logger.debug('synchronize falhou', { error: String(e) });
+      logger.debug('synchronize falhou', { error: this.errorText(e) });
       return 'unknown';
     }
   }
@@ -348,7 +355,7 @@ export class DbmsDebugClient {
         frameId,
       };
     } catch (e) {
-      logger.debug('getRuntimeFrame falhou', { error: String(e) });
+      logger.debug('getRuntimeFrame falhou', { error: this.errorText(e) });
       return { name: 'anonymous', line: 1, frameId };
     }
   }
@@ -383,7 +390,7 @@ export class DbmsDebugClient {
 }
 
 /** Pré-checagem de grants: true se o usuário consegue usar DBMS_DEBUG. */
-export async function checkDebugAccess(conn: DebugConnection): Promise<boolean> {
+export async function checkDebugAccess(conn: DebugConnection, connection = ''): Promise<boolean> {
   try {
     const result = await conn.execute(
       `SELECT
@@ -411,7 +418,9 @@ export async function checkDebugAccess(conn: DebugConnection): Promise<boolean> 
       : Number((rrow as Record<string, unknown> | undefined)?.N ?? 0);
     return rn > 0;
   } catch (e) {
-    logger.debug('checkDebugAccess: falha ao verificar grants', { error: String(e) });
+    logger.debug('checkDebugAccess: falha ao verificar grants', {
+      error: redactConnection(e instanceof Error ? e.message : String(e), connection),
+    });
     return false;
   }
 }

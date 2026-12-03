@@ -33,6 +33,7 @@ SORT id ASC
 - [[COD - 404.html]] — `COD-404.html`
 - [[COD - annotation.ts]] — `COD-annotation.ts`
 - [[COD - ar.ts]] — `COD-ar.ts`
+- [[COD - audit-catches.cjs]] — `COD-audit-catches.cjs`
 - [[COD - autoRun.ts]] — `COD-autoRun.ts`
 - [[COD - bg.ts]] — `COD-bg.ts`
 - [[COD - bing-index.yml]] — `COD-bing-index.yml`
