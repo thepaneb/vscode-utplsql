@@ -118,11 +118,10 @@ When reporting, include whenever possible:
 
 ## OpenSSF Best Practices
 
-The project tracks the OpenSSF Best Practices badge (self-certified). The
-questionnaire is answered from the evidence in this policy, `SUPPORT.md`,
-`CONTRIBUTING.md`, the CI workflows and the published Scorecard results.
-Registering the project on <https://www.bestpractices.dev/> and adding the badge
-to the README is a maintainer action.
+The project earned the OpenSSF Best Practices **passing** badge (self-certified,
+project 17423): <https://www.bestpractices.dev/projects/17423>. The criteria are
+answered from the evidence in this policy, `SUPPORT.md`, `CONTRIBUTING.md`, the
+CI workflows and the published Scorecard results.
 
 ## Best practices for users
 
