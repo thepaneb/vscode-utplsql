@@ -2,7 +2,7 @@
 tipo: prd
 id: PRD-116
 aliases: [PRD-116]
-status: proposed
+status: approved
 titulo: "Testes diretos dos módulos sem cobertura dedicada"
 versao: "0.23.0"
 data: "2026-10-10"

@@ -2,7 +2,7 @@
 tipo: prd
 id: PRD-97
 aliases: [PRD-97]
-status: proposed
+status: approved
 titulo: "Documentação no site (Fase 2 da PRD-96)"
 versao: "0.23.0"
 data: "2026-10-07"

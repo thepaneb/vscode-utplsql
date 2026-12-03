@@ -2,7 +2,7 @@
 tipo: prd
 id: PRD-112
 aliases: [PRD-112]
-status: proposed
+status: approved
 titulo: "Auditoria de tratamento de erros: `catch` silenciosos e robustez"
 versao: "0.23.0"
 data: "2026-10-10"

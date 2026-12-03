@@ -2,7 +2,7 @@
 tipo: prd
 id: PRD-126
 aliases: [PRD-126]
-status: proposed
+status: approved
 titulo: "Cobertura de branches nos módulos críticos e CLIs de release"
 versao: "0.23.0"
 data: "2026-10-29"
