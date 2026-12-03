@@ -177,6 +177,13 @@ Modules that import `vscode` (right column) use a two-layer stub system:
 `npm run test:integration` launches a VSCode instance via `@vscode/test-cli`.
 Requires a real Oracle database + `UTPLSQL_CONN` defined in `.env`.
 
+### CI
+
+`ci.yml` runs the unit build on Ubuntu with Node **24/26** (docs/brain/audit
+gates only on 24) and a `unit-windows` job (Node 24) covering
+`compile`/`lint`/`typecheck`/`test:unit`, so path and CRLF behavior is exercised
+on Windows too (PRD-149 RF5). <!-- prd:PRD-149 -->
+
 ## Result → test mapping
 
 `applyResultsFromCases` in `results.ts` (canonical function, v0.11.0) uses
