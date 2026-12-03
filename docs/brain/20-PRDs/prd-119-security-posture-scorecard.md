@@ -258,7 +258,10 @@ anterior muda nestes pontos:
 - **SAST**: Semgrep (registry + regras próprias) passa a rodar em PR/push/semanal,
   além do CodeQL que permanece no **default setup** (um workflow explícito
   conflita com o default setup; o SAST adicional cobre os commits que o Scorecard
-  não via).
+  não via). O run de 2026-12-03 marcou **27/30**: os PRs #327–#334 e #340
+  (25–27/11) não têm o check `github-advanced-security` no head SHA, anteriores à
+  cobertura do CodeQL; os PRs novos têm CodeQL + Semgrep. Não há correção
+  retroativa de configuração — a nota sobe quando esses PRs saírem da janela de 30.
 - **Fuzzing**: `fast-check` no `splitScript` (`fuzz/splitScript.fuzz.js`); o
   Scorecard reconheceu a integração (`JavaScriptPropertyBasedTesting`, 10/10) e o
   alerta #16 foi fechado.
