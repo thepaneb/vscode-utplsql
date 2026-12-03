@@ -22,9 +22,13 @@ function escapeRegExp(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-function hasWord(text: string, word: string): boolean {
-  const e = escapeRegExp(word);
-  return new RegExp(`(?:^|[^A-Z0-9_])${e}(?:[^A-Z0-9_]|$)`).test(text);
+/** Nome sem metacaracteres: pode ser comparado por token (`[A-Z0-9_]+`). */
+function isSimpleName(name: string): boolean {
+  return /^[A-Z0-9_]+$/.test(name);
+}
+
+function wordPattern(name: string): RegExp {
+  return new RegExp(`(?:^|[^A-Z0-9_])${escapeRegExp(name)}(?:[^A-Z0-9_]|$)`);
 }
 
 /**
@@ -33,9 +37,19 @@ function hasWord(text: string, word: string): boolean {
  */
 export function matchExecutedViews(sqlTexts: string[], viewFiles: ViewFile[]): boolean[] {
   const normalized = sqlTexts.map((s) => s.toUpperCase());
+  // Nomes simples viram tokens uma única vez; nomes com metacaracteres usam um
+  // RegExp pré-compilado por nome (nunca por par view × SQL).
+  const tokenSets = normalized.map((text) => new Set(text.match(/[A-Z0-9_]+/g) ?? []));
+  const patterns = new Map<string, RegExp>();
   return viewFiles.map((vf) => {
     const name = viewNameFromPath(vf.uri.fsPath);
-    return normalized.some((t) => hasWord(t, name));
+    if (isSimpleName(name)) return tokenSets.some((tokens) => tokens.has(name));
+    let pattern = patterns.get(name);
+    if (!pattern) {
+      pattern = wordPattern(name);
+      patterns.set(name, pattern);
+    }
+    return normalized.some((text) => pattern.test(text));
   });
 }
 
