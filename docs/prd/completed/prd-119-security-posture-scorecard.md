@@ -246,13 +246,14 @@ anterior muda nestes pontos:
   além do CodeQL que permanece no **default setup** (um workflow explícito
   conflita com o default setup; o SAST adicional cobre os commits que o Scorecard
   não via).
-- **Fuzzing**: `fast-check` no `splitScript` (`fuzz.yml`, semanal + PR/push).
-  O check do Scorecard será reavaliado no próximo run; se não reconhecer o
-  harness, a decisão de baixo valor continua registrada.
-- **CII-Best-Practices**: o checklist/evidências está em `SECURITY.md`; o registro
-  no `bestpractices.dev` e o badge no README são ação do mantenedor.
-- **Code-Review**: mantém 0 aprovações (mantenedor único); o score baixo é
-  aceito por decisão, não por falta de configuração.
+- **Fuzzing**: `fast-check` no `splitScript` (`fuzz/splitScript.fuzz.js`); o
+  Scorecard reconheceu a integração (`JavaScriptPropertyBasedTesting`, 10/10) e o
+  alerta #16 foi fechado.
+- **CII-Best-Practices**: badge **passing** conquistado (projeto 17423); badge no
+  README e link no `SECURITY.md`.
+- **Code-Review**: não há um segundo colaborador ainda; mantém 0 aprovações. O
+  score baixo é aceito por decisão (documentado em `SECURITY.md` e
+  `CONTRIBUTING.md`), não por falta de configuração.
 - **Supply chain**: SBOM CycloneDX + attestation no `publish.yml`; Gitleaks,
   dependency-review e Dependabot seguem o modelo do isis.
 

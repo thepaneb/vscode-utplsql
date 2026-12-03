@@ -90,6 +90,16 @@ chapters map to:
 - **Log redaction**: `redactLogContext` masks `connection` as `user@host` and redacts password/token/secret/wallet/credential/authorization keys before the `LogOutputChannel`; the console never receives the context (CodeQL `js/clear-text-logging`, issue #342).
 - **Verifiable governance**: the OSSF Scorecard is published weekly (`publish_results: true`); `main` is protected by a PR (0 approvals), required checks (`build (24)` + `build (26)` + `CodeQL`), signed commits, and no force-push/deletion (`BR-PLAT-003`/`BR-PLAT-004`). Linear history is not adopted because the project uses merge commits; `enforce_admins` is on.
 
+## Code review and maintainers
+
+The project currently has a **single maintainer** and no second collaborator
+able to approve changesets. The OpenSSF Scorecard `Code-Review` check is
+therefore 0 by design, not by missing configuration. Every change still lands
+via a pull request with signed commits, required CI/CodeQL checks,
+Semgrep/Gitleaks, the PR checklist and the advisory Jev review. A second
+maintainer/reviewer is welcome — when one joins, require 1 approval and the check
+will reflect it.
+
 ## How to report a vulnerability
 
 **Do not open a public issue** for security vulnerabilities.

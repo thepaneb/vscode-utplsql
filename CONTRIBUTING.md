@@ -4,6 +4,15 @@ Thank you for considering contributing to **utPLSQL Test Runner**! This document
 
 This project follows the [Code of Conduct](CODE_OF_CONDUCT.md). By participating, you are expected to uphold it.
 
+## Maintainers and review
+
+The project currently has a **single maintainer** and no second collaborator
+able to approve changesets. Changes still land via a pull request with signed
+commits, required CI/CodeQL checks, Semgrep/Gitleaks and the PR checklist; the
+OpenSSF Scorecard `Code-Review` check is therefore 0 by design. A second
+maintainer/reviewer is welcome — when one joins, enable 1 required approval and
+the check will reflect it.
+
 ## AI-assisted contributions
 
 AI coding assistants are welcome for code, tests, documentation, issues and
