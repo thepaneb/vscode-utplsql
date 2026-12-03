@@ -89,8 +89,11 @@ expects a list of **files**, not the `sourcePath` folder).
 - **Dynamic validation**: before running coverage, the extension checks whether
   `UT_COVERAGE_COBERTURA_REPORTER` exists in the database. If not, coverage is
   skipped with a warning — execution is never blocked.
-- **No branch coverage**: the Cobertura reporter provides lines; the extension
-  emits `StatementCoverage` and `DeclarationCoverage`, not branches.
+- **Block, not control-flow branch coverage**: the Cobertura reporter can emit
+  `branch="true"`/`condition-coverage` for partially covered blocks, but branch
+  totals are hardcoded to zero and there is no per-branch identity. The
+  extension emits `StatementCoverage` and `DeclarationCoverage` only (PRD-60).
+  <!-- prd:PRD-60 -->
 
 ## View Coverage (SQL Objects)
 

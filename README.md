@@ -496,6 +496,11 @@ GRANT SELECT ON SYS.DBA_PROCEDURES TO <ut3_owner>;
   identical descriptions in different packages can create ambiguity (the index is
   scoped by package to minimize this).
 - Discovery reads the `.pks` (specs); keep the `%suite`/`%test` annotations in the spec.
+- **Branch/block coverage**: the utPLSQL Cobertura reporter can emit
+  `branch="true"`/`condition-coverage` for **partially covered blocks**, not
+  control-flow branches; the branch totals are hardcoded to zero. The extension
+  publishes only `StatementCoverage`/`DeclarationCoverage` and does not map
+  block data to `BranchCoverage` (see PRD-60). <!-- prd:PRD-60 -->
 
 ## Troubleshooting
 
