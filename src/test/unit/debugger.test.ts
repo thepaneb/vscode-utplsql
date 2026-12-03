@@ -322,6 +322,31 @@ test('liveRuntime.acquireConnection: sem conexão configurada retorna undefined'
   assert.strictEqual(conn, undefined);
 });
 
+test('UtplsqlDebugAdapter: falha de conexão não vaza a senha no output', async () => {
+  const runtime: DebuggerRuntime = {
+    acquireConnection: async () => {
+      throw new Error('falha ao conectar scott/tiger@//host:1521/svc');
+    },
+    runTest: async () => {},
+  };
+  const adapter = new UtplsqlDebugAdapter(runtime);
+  const messages: unknown[] = [];
+  adapter.onDidSendMessage((message) => messages.push(message));
+  adapter.handleMessage({
+    type: 'request',
+    seq: 1,
+    command: 'launch',
+    arguments: {
+      packageName: 'test_app',
+      connection: 'scott/tiger@//host:1521/svc',
+    },
+  } as never);
+  await flushN(10);
+  const text = JSON.stringify(messages);
+  assert.ok(text.includes('scott@//host:1521/svc'), text);
+  assert.ok(!text.includes('tiger'), text);
+});
+
 test('liveRuntime.runTest: executa ut_runner.run no conn com bind', async () => {
   const calls: { sql: string; binds?: Record<string, unknown> }[] = [];
   const conn = {
@@ -899,7 +924,7 @@ test('debugger: variables com erro no GET_VALUES retorna vazio', async () => {
   const conn = makeFakeConn();
   const origExecute = conn.execute.bind(conn);
   conn.execute = async (sql: string) => {
-    if (/GET_VALUES/.test(sql)) throw new Error('values negado');
+    if (/GET_VALUE/.test(sql)) throw new Error('values negado');
     return origExecute(sql);
   };
   const adapter = new UtplsqlDebugAdapter(makeRuntime(conn));
@@ -918,6 +943,46 @@ test('debugger: variables com erro no GET_VALUES retorna vazio', async () => {
   const resp = sent.find((m) => m.command === 'variables') as any;
   assert.deepStrictEqual(resp.body.variables, []);
   adapter.dispose();
+});
+
+test('debugger: erro inesperado ao ler variáveis retorna vazio', async () => {
+  const { setLogSink } = await import('../../logger.js');
+  const logs: string[] = [];
+  setLogSink((_level, msg) => logs.push(msg));
+  try {
+    const conn = makeFakeConn();
+    const adapter = new UtplsqlDebugAdapter(makeRuntime(conn));
+    const sent: Msg[] = [];
+    adapter.onDidSendMessage((m) => sent.push(m));
+    adapter.handleMessage({ type: 'request', seq: 1, command: 'initialize' });
+    adapter.handleMessage({
+      type: 'request',
+      seq: 2,
+      command: 'launch',
+      arguments: { packageName: 'test_app', connection: 'APP/pass@//h:1521/svc' },
+    });
+    await waitAttached(conn);
+    (
+      adapter as unknown as { debuggerClient: { getVariables: () => Promise<never> } }
+    ).debuggerClient = {
+      getVariables: async () => {
+        throw new Error('variables boom');
+      },
+    };
+    adapter.handleMessage({ type: 'request', seq: 3, command: 'variables' });
+    await flushN(2);
+    const resp = sent.find((m) => m.command === 'variables') as
+      | { body?: { variables?: unknown[] } }
+      | undefined;
+    assert.deepStrictEqual(resp?.body?.variables, []);
+    assert.ok(
+      logs.some((line) => line.includes('readVariables')),
+      logs.join('\n'),
+    );
+    adapter.dispose();
+  } finally {
+    setLogSink(undefined);
+  }
 });
 
 test('debugger: teardown ignora erros de detach/debugOff/close', async () => {
@@ -942,6 +1007,59 @@ test('debugger: teardown ignora erros de detach/debugOff/close', async () => {
   adapter.handleMessage({ type: 'request', seq: 3, command: 'disconnect' });
   await flushN(4);
   adapter.dispose();
+});
+
+test('debugger: erro inesperado no alinhamento do breakpoint marca verified=false', async () => {
+  const conn = makeFakeConn();
+  const adapter = new UtplsqlDebugAdapter(makeRuntime(conn));
+  (adapter as unknown as { setAlignedBreakpoint: () => Promise<number> }).setAlignedBreakpoint =
+    async () => {
+      throw new Error('align boom');
+    };
+  const sent: Msg[] = [];
+  adapter.onDidSendMessage((m) => sent.push(m));
+  adapter.handleMessage({ type: 'request', seq: 1, command: 'initialize' });
+  adapter.handleMessage({
+    type: 'request',
+    seq: 2,
+    command: 'launch',
+    arguments: { packageName: 'test_app', connection: 'APP/pass@//h:1521/svc' },
+  });
+  await waitAttached(conn);
+  adapter.handleMessage({
+    type: 'request',
+    seq: 3,
+    command: 'setBreakpoints',
+    arguments: { source: { path: '/ws/test_app.pks' }, breakpoints: [{ line: 7 }] },
+  });
+  await flushN(2);
+  const resp = sent.find((m) => m.command === 'setBreakpoints') as
+    | { body?: { breakpoints?: { verified?: boolean }[] } }
+    | undefined;
+  assert.strictEqual(resp?.body?.breakpoints?.[0]?.verified, false);
+  adapter.dispose();
+});
+
+test('debugger: falha na compilação para debug não impede a sessão', async () => {
+  __setConfigValue('debugger.compileOnDebug', true);
+  compileShouldThrow = true;
+  try {
+    const conn = makeFakeConn();
+    const adapter = new UtplsqlDebugAdapter(makeRuntime(conn));
+    adapter.handleMessage({ type: 'request', seq: 1, command: 'initialize' });
+    adapter.handleMessage({
+      type: 'request',
+      seq: 2,
+      command: 'launch',
+      arguments: { packageName: 'test_app', connection: 'APP/pass@//h:1521/svc' },
+    });
+    await waitAttached(conn);
+    assert.ok(conn.calls.some((sql) => /ATTACH_SESSION/.test(sql)));
+    adapter.dispose();
+  } finally {
+    compileShouldThrow = false;
+    __resetConfigValues();
+  }
 });
 
 test('startDebugSession: sem testName monta config sem sufixo', async () => {

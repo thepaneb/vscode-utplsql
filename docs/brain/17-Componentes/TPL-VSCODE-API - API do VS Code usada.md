@@ -59,7 +59,7 @@ host — o `docs-fidelity` cobra essa coerência.
 ## Inventário (gerado)
 
 <!-- brain:auto:start:vscode-api -->
-**`engines.vscode`:** `^1.125.0` · **`@types/vscode`:** `1.125.0` · **107 símbolos · 650 referências**
+**`engines.vscode`:** `^1.125.0` · **`@types/vscode`:** `1.125.0` · **106 símbolos · 649 referências**
 
 | Símbolo | Refs | Arquivos |
 |---|---|---|
@@ -152,7 +152,6 @@ host — o `docs-fidelity` cobra essa coerência.
 | `vscode.extensions.all` | 1 | `src/languageIdentity.ts` |
 | `vscode.FileStat` | 1 | `src/commands/debug.ts` |
 | `vscode.languages.registerCodeLensProvider` | 1 | `src/extension.ts` |
-| `vscode.MarkdownString` | 1 | `src/decorations.ts` |
 | `vscode.open` | 1 | `src/quickfix.ts` |
 | `vscode.StatusBarAlignment.Left` | 1 | `src/statusBar.ts` |
 | `vscode.StatusBarAlignment.Right` | 1 | `src/statusBar.ts` |

@@ -2,14 +2,15 @@
 tipo: prd
 id: PRD-112
 aliases: [PRD-112]
-status: approved
+status: in-progress
 titulo: "Auditoria de tratamento de erros: `catch` silenciosos e robustez"
 versao: "0.23.0"
 data: "2026-10-10"
 autor: "Gil Cleber Barboza"
 versao_titulo: "0.23.0 — Docs e qualidade residual"
-verificado: 2026-10-10
-regras: []
+verificado: 2026-12-03
+regras: ["BR-CONN-020", "BR-LOG-003"]
+docs: ["CHANGELOG", "wiki/Troubleshooting.md"]
 tags: [prd]
 ---
 
@@ -157,20 +158,66 @@ Nenhuma setting nova. O log segue gateado por `UTPLSQL_DEBUG=1` (PRD-66/102).
 
 ## 11. Questões em aberto
 
-- Adotar o teste de convenção ou apenas a revisão humana?
-- Centralizar o log de erro no wrapper de conexão (relaciona-se à PRD-110)?
+- Adotar o teste de convenção? **Sim** — `src/test/unit/catchConvention.test.ts`
+  varre `src/**` e falha em `catch` sem binding, log, `throw` ou comentário.
+- Centralizar o log de erro no wrapper de conexão? **Fora do escopo** — a
+  redaction continua nos call sites (`redactConnection`), coberta por
+  [[BR-CONN-020 - Credencial é redigida em todo log do ciclo de conexão|BR-CONN-020]].
+
+## Anexo A — Inventário e decisões (2026-12-03)
+
+O inventário é vivo: `node scripts/audit-catches.cjs` percorre `src/**` (sem
+`src/test`) e lista arquivo:linha, função, binding, uso, log/throw/comentário e
+a decisão. `--json` devolve os dados e `--out <arquivo>` grava o relatório.
+
+| Decisão | Qtde | Critério |
+|---|---:|---|
+| logado | 56 | `catch (e)` com `logger.*` ou `throw` |
+| justificado | 56 | sem binding, mas com `logger.*`, `throw` ou comentário |
+| propagado | 25 | binding usado em retorno/output/DAP/stderr (não é descartado) |
+| faltando | 0 | `catch` mudo sem justificativa |
+| **Total** | **137** | |
+
+Os 32 `catch {}` silenciosos foram tratados: falhas de driver/conexão/leitura
+ganharam `logger.debug` com contexto (e `redactConnection` quando há connection);
+fallbacks esperados (`stat` de arquivo inexistente, `realpath` que falha
+fechado, entidade XML inválida) ganharam comentário explícito. O teste de
+convenção (`catchConvention.test.ts`) impede regressão.
 
 ## 12. Impacto no cérebro
 
-Ao concluir, criar a regra `BR-LOG-*` ("`catch` best-effort registra a causa ou
-justifica a supressão") com `prds: ["PRD-112"]`, `implementacao:` e `testes:`.
-Enquanto `proposed`, `regras: []`.
+Regras criadas/atualizadas:
+
+- [[BR-LOG-003 - Catch best-effort registra a causa ou justifica a supressao|BR-LOG-003]]
+  — `prds: ["PRD-112"]`, `implementacao:` e `testes:`.
+- [[BR-CONN-020 - Credencial é redigida em todo log do ciclo de conexão|BR-CONN-020]]
+  — agora cobre `debugger.ts`, `dbmsDebug.ts`, `dbSourceProvider.ts` e
+  `viewCoverage.ts`, com testes de mascaramento no log/output.
+
+RNFs sem regra: RNF2 (thresholds de cobertura são gate do CI, sem regra de
+comportamento).
+
+## Impacto nas docs
+
+`wiki/Troubleshooting.md` documenta o critério de supressão de `catch` e como
+obter o diagnóstico no canal `utPLSQL`. A entrada do `CHANGELOG.md` entra no
+commit de release da 0.23.0 (a seção é criada no bump de versão, conforme a
+skill `release`).
+
+<!-- prd:PRD-112 -->
 
 ## Conexões
 
 <!-- brain:auto:start:conexoes -->
 - 🗺️ [[MOC - PRDs]]
-- 🔗 PRDs relacionados: [[prd-66-connection-robustness-logging|PRD-66]] · [[prd-102-trace-and-perf-instrumentation|PRD-102]] · [[prd-110-defensive-hardening|PRD-110]]
+- 📐 Regras: [[BR-CONN-020 - Credencial é redigida em todo log do ciclo de conexão|BR-CONN-020]] · [[BR-LOG-003 - Catch best-effort registra a causa ou justifica a supressao|BR-LOG-003]]
+- 🔗 PRDs relacionados: [[prd-66-connection-robustness-logging|PRD-66]] · [[prd-102-trace-and-perf-instrumentation|PRD-102]]
 - 🔗 Mesma versão (0.23.0): [[prd-97-doc-no-site|PRD-97]] · [[prd-99-brain-reuse|PRD-99]] · [[prd-116-direct-module-tests|PRD-116]] · [[prd-117-split-script-property-tests|PRD-117]] · [[prd-126-branch-coverage-cli-tests|PRD-126]]
+- 🎯 RF1 — Inventário e classificação → [[BR-LOG-003 - Catch best-effort registra a causa ou justifica a supressao|BR-LOG-003]]
+- 🎯 RF2 — Padronização → [[BR-LOG-003 - Catch best-effort registra a causa ou justifica a supressao|BR-LOG-003]]
+- 🎯 RF3 — Critério documentado → [[BR-LOG-003 - Catch best-effort registra a causa ou justifica a supressao|BR-LOG-003]]
+- 🎯 RF4 — Redaction em `scriptRunner` e `debugger` → [[BR-CONN-020 - Credencial é redigida em todo log do ciclo de conexão|BR-CONN-020]]
+- 🎯 RNF1 — Nenhuma mensagem de log expõe connection/credencial (SEC-002). → [[BR-CONN-020 - Credencial é redigida em todo log do ciclo de conexão|BR-CONN-020]]
+- 🎯 RNF3 — Nenhum `catch {}` sem comentário ou log passa em revisão (verificável → [[BR-LOG-003 - Catch best-effort registra a causa ou justifica a supressao|BR-LOG-003]]
 - 🚀 ⬅️ release anterior: [[prd-115-split-i18n-locales|PRD-115 (0.22.0)]] · ➡️ próxima release: [[prd-121-auditable-package-sourcemap|PRD-121 (0.24.0)]]
 <!-- brain:auto:end -->

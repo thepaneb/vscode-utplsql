@@ -8,6 +8,7 @@ import {
   namespacesForExt,
   parseBreakpointTarget,
 } from '../../dbmsDebug';
+import { setLogSink } from '../../logger';
 
 function makeConn(
   executeImpl: (
@@ -309,4 +310,39 @@ test('parseBreakpointTarget: caminho sem extensão usa o nome completo', () => {
   const t = parseBreakpointTarget('/x/foo', 'S');
   assert.strictEqual(t.unit, 'FOO');
   assert.deepStrictEqual(t.namespaces, ['toplevel', 'pkg_body', 'trigger']);
+});
+
+test('dbmsDebugClient: attachSession redige a connection no log', async () => {
+  const conn = 'scott/tiger@//host:1521/svc';
+  const logs: string[] = [];
+  setLogSink((_level, msg, ctx) => logs.push(`${msg} ${JSON.stringify(ctx ?? {})}`));
+  try {
+    const err = makeConn(async () => {
+      throw new Error(`ORA-12541 para ${conn}`);
+    });
+    const client = new DbmsDebugClient(err.conn, undefined, conn);
+    assert.strictEqual(await client.attachSession('S'), false);
+    const text = logs.join('\n');
+    assert.ok(text.includes('scott@//host:1521/svc'), text);
+    assert.ok(!text.includes('tiger'), text);
+  } finally {
+    setLogSink(undefined);
+  }
+});
+
+test('checkDebugAccess: redige a connection no log de falha', async () => {
+  const conn = 'scott/tiger@//host:1521/svc';
+  const logs: string[] = [];
+  setLogSink((_level, msg, ctx) => logs.push(`${msg} ${JSON.stringify(ctx ?? {})}`));
+  try {
+    const err = makeConn(async () => {
+      throw new Error(`ORA-12541 para ${conn}`);
+    });
+    assert.strictEqual(await checkDebugAccess(err.conn, conn), false);
+    const text = logs.join('\n');
+    assert.ok(text.includes('scott@//host:1521/svc'), text);
+    assert.ok(!text.includes('tiger'), text);
+  } finally {
+    setLogSink(undefined);
+  }
 });

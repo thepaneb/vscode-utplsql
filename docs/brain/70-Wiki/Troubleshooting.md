@@ -5,7 +5,7 @@ titulo: "Troubleshooting"
 publicar: docs/wiki/Troubleshooting.md
 origem: ["MOC - Erros","07-diagnostics-and-validation"]
 verificado: 2026-11-08
-regras: ["BR-LOG-001", "BR-CONN-014", "BR-LOG-002", "BR-EXEC-016", "BR-UI-008"]
+regras: ["BR-LOG-001", "BR-CONN-014", "BR-LOG-002", "BR-LOG-003", "BR-EXEC-016", "BR-UI-008"]
 tags: [wiki]
 ---
 
@@ -395,3 +395,22 @@ breakpoints are **silently ignored** and the test runs to completion.
 Set `UTPLSQL_DEBUG=1` before launching VSCode to enable diagnostic logs in the
 Extension Host console (connection, discovery and coverage failures with
 context). Unset = silent. Credentials are never logged.
+
+<!-- prd:PRD-112 -->
+
+### Suppressed failures (`catch`) and the log channel
+
+**Symptom:** something “does nothing” (cache, watcher, coverage, SQL source)
+without an error in the UI.
+
+**Cause:** a best-effort operation failed and was suppressed. Since PRD-112
+every `catch` that does not rethrow must either log (`debug` for best-effort,
+`warn` for perceptible degradation) or carry a comment explaining why the
+failure is irrelevant. A `catch {}` without a log or justification fails the
+`catchConvention` unit test.
+
+**Solution:** open **Output → utPLSQL** and raise the level to **Debug** (or set
+`UTPLSQL_DEBUG=1` for the Extension Host console). Connection strings are
+masked by `redactConnection`; a password never reaches the log. The inventory of
+every `catch` and its decision can be regenerated with
+`node scripts/audit-catches.cjs`.

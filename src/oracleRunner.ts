@@ -85,6 +85,7 @@ export function connectionUser(connection: string): string | undefined {
   try {
     return parseConnString(connection).user.toUpperCase() || undefined;
   } catch {
+    // Formato inválido: o chamador decide como reportar (não há usuário).
     return undefined;
   }
 }

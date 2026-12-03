@@ -73,6 +73,7 @@ export function formatLogLine(msg: string, ctx?: Record<string, unknown>): strin
   try {
     return `${msg} ${JSON.stringify(safe)}`;
   } catch {
+    // Contexto não serializável (circular): mantém só a mensagem.
     return msg;
   }
 }

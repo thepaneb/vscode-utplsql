@@ -102,7 +102,8 @@ export class DecorationManager implements vscode.Disposable {
 
     for (const e of entries) {
       const range = new vscode.Range(e.line, 0, e.line, 0);
-      const hoverMessage = e.message ? new vscode.MarkdownString(e.message) : undefined;
+      // RF7 (PRD-112): texto puro — a mensagem do banco não é Markdown confiável.
+      const hoverMessage = e.message ? e.message : undefined;
       const options: vscode.DecorationOptions = { range, hoverMessage };
 
       switch (e.status) {
