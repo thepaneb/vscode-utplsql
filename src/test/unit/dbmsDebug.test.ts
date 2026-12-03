@@ -240,6 +240,21 @@ test('checkDebugAccess: reflete os grants reais', async () => {
   assert.strictEqual(denied, false);
 });
 
+test('checkDebugAccess: reconhece grants de role custom (object e system)', async () => {
+  const sqls: string[] = [];
+  const granted = await checkDebugAccess({
+    execute: async (sql: string) => {
+      sqls.push(sql);
+      return { rows: [{ N: 1 }] };
+    },
+    close: async () => {},
+  });
+  assert.strictEqual(granted, true);
+  assert.match(sqls[0], /role_tab_privs/i);
+  assert.match(sqls[0], /role_sys_privs/i);
+  assert.match(sqls[0], /session_privs/i);
+});
+
 test('checkDebugAccess: suporta linhas em array (OUT_FORMAT_ARRAY)', async () => {
   let call = 0;
   const granted = await checkDebugAccess({

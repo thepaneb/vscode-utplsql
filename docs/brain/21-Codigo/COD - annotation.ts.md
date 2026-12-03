@@ -14,7 +14,7 @@ Implementa [`src/annotation.ts`](../../../src/annotation.ts) — **gerado** por 
 
 ## Testes que cobrem
 
-_nenhum_
+- [[TST - annotation.test.ts]]
 
 ## Onde aparece
 

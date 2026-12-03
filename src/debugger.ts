@@ -99,13 +99,61 @@ export const liveRuntime: DebuggerRuntime = {
 export function extractParamNames(text: string, procName: string): string[] {
   if (!procName) return [];
   const esc = procName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const re = new RegExp(`\\b(?:PROCEDURE|FUNCTION)\\s+"?${esc}"?\\s*\\(([^)]*)\\)`, 'i');
-  const m = re.exec(text);
-  if (!m) return [];
-  return m[1]
-    .split(',')
+  const decl = new RegExp(`\\b(?:PROCEDURE|FUNCTION)\\s+"?${esc}"?\\s*\\(`, 'i').exec(text);
+  if (!decl) return [];
+  const open = decl.index + decl[0].length - 1;
+  const close = matchingParen(text, open);
+  if (close < 0) return [];
+  return splitTopLevel(text.slice(open + 1, close))
     .map((p) => p.trim().split(/\s+/)[0].replace(/^"|"$/g, ''))
     .filter((n) => n && !/^(IN|OUT|IN\s+OUT|NOCOPY)$/i.test(n));
+}
+
+/** Índice do `)` que fecha o `(` em `open`, respeitando strings e aninhamento. */
+function matchingParen(text: string, open: number): number {
+  let depth = 0;
+  let quote: string | null = null;
+  for (let i = open; i < text.length; i++) {
+    const c = text[i];
+    if (quote) {
+      if (c === quote) {
+        if (text[i + 1] === quote) i++;
+        else quote = null;
+      }
+      continue;
+    }
+    if (c === "'" || c === '"') quote = c;
+    else if (c === '(') depth++;
+    else if (c === ')' && --depth === 0) return i;
+  }
+  return -1;
+}
+
+/** Divide a lista de parâmetros só nas vírgulas de nível 0. */
+function splitTopLevel(params: string): string[] {
+  const out: string[] = [];
+  let depth = 0;
+  let quote: string | null = null;
+  let start = 0;
+  for (let i = 0; i < params.length; i++) {
+    const c = params[i];
+    if (quote) {
+      if (c === quote) {
+        if (params[i + 1] === quote) i++;
+        else quote = null;
+      }
+      continue;
+    }
+    if (c === "'" || c === '"') quote = c;
+    else if (c === '(') depth++;
+    else if (c === ')') depth--;
+    else if (c === ',' && depth === 0) {
+      out.push(params.slice(start, i));
+      start = i + 1;
+    }
+  }
+  out.push(params.slice(start));
+  return out;
 }
 
 // ---------------------------------------------------------------------------

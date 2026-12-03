@@ -5,6 +5,13 @@
 
 Ferramentas e infraestrutura de desenvolvimento do projeto.
 
+<!-- prd:PRD-116 -->
+
+Módulos puros com lógica têm teste unitário direto (bordas de annotation,
+charset e forma dos catálogos); módulos type-only, como `src/types.ts`, são
+isentos com a justificativa registrada no próprio arquivo.
+
+
 O gate `npm run marketplace:check` (`scripts/marketplace-images.cjs`) valida o manifesto/dimensões/tamanhos das imagens do Marketplace (PRD-147).
 
 ## Scripts npm

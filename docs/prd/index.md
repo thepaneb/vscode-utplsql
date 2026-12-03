@@ -214,7 +214,6 @@ notas `prd-*`. O índice navegável do vault é a [[MOC - PRDs]].
 | 60 | [Cobertura de branch (investigação de viabilidade)](approved/prd-60-branch-coverage-investigation.md) | 0.23.0 | 2026-09-06 |
 | 97 | [Documentação no site (Fase 2 da PRD-96)](approved/prd-97-doc-no-site.md) | 0.23.0 | 2026-10-07 |
 | 99 | [Cérebro reutilizável: guia de uso e reuso do knowledge base](approved/prd-99-brain-reuse.md) | 0.23.0 | 2026-10-09 |
-| 116 | [Testes diretos dos módulos sem cobertura dedicada](approved/prd-116-direct-module-tests.md) | 0.23.0 | 2026-10-10 |
 | 117 | [Testes de propriedade do parser de scripts (`splitScript`)](approved/prd-117-split-script-property-tests.md) | 0.23.0 | 2026-10-10 |
 | 126 | [Cobertura de branches nos módulos críticos e CLIs de release](approved/prd-126-branch-coverage-cli-tests.md) | 0.23.0 | 2026-10-29 |
 | 149 | [Performance mensurável e qualidade de engenharia](approved/prd-149-performance-engineering-quality.md) | 0.23.0 | 2026-11-07 |
@@ -224,6 +223,7 @@ notas `prd-*`. O índice navegável do vault é a [[MOC - PRDs]].
 | # | PRD | Versão | Data |
 |---|---|---|---|
 | 112 | [Auditoria de tratamento de erros: `catch` silenciosos e robustez](in-progress/prd-112-error-handling-audit.md) | 0.23.0 | 2026-10-10 |
+| 116 | [Testes diretos dos módulos sem cobertura dedicada](in-progress/prd-116-direct-module-tests.md) | 0.23.0 | 2026-10-10 |
 | 153 | [Segurança de IA: injeção de prompt e vazamento de dados](in-progress/prd-153-ai-security-prompt-injection-data-egress.md) | 0.24.0 | 2026-11-27 |
 
 ### ⚪ Propostos
@@ -388,12 +388,12 @@ docs/prd/
 │   ├── prd-60-branch-coverage-investigation.md
 │   ├── prd-97-doc-no-site.md
 │   ├── prd-99-brain-reuse.md
-│   ├── prd-116-direct-module-tests.md
 │   ├── prd-117-split-script-property-tests.md
 │   ├── prd-126-branch-coverage-cli-tests.md
 │   ├── prd-149-performance-engineering-quality.md
 ├── in-progress/        ← sendo implementados agora
 │   ├── prd-112-error-handling-audit.md
+│   ├── prd-116-direct-module-tests.md
 │   ├── prd-153-ai-security-prompt-injection-data-egress.md
 ├── proposed/        ← em avaliação
 │   ├── prd-61-cli-auto-provision.md
