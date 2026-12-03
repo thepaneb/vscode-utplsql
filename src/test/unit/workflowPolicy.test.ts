@@ -114,6 +114,24 @@ test('ci: roda em push e PR da branch de integração release/**', () => {
   assert.match(text, /pull_request:\s*\n\s*branches:\s*\[main, 'release\/\*\*'\]/);
 });
 
+test('ci: job Windows (Node 24) roda compile, lint, typecheck e test:unit', () => {
+  const text = readWorkflow('ci.yml');
+  const job = text.split(/^  unit-windows:/m)[1] ?? '';
+  assert.ok(job, 'job unit-windows ausente');
+  assert.match(job, /runs-on:\s*windows-latest/);
+  assert.match(job, /node-version:\s*24/);
+  assert.match(job, /git config --global core\.autocrlf false/);
+  for (const command of [
+    'npm ci',
+    'npm run compile',
+    'npm run lint',
+    'npm run typecheck',
+    'npm run test:unit',
+  ]) {
+    assert.ok(job.includes(command), `unit-windows: comando ausente: ${command}`);
+  }
+});
+
 test('dependabot: npm + github-actions semanal, com grupos minor/patch', () => {
   const file = path.join(ROOT, '.github', 'dependabot.yml');
   assert.ok(fs.existsSync(file), 'dependabot.yml ausente');
