@@ -397,6 +397,12 @@ export async function checkDebugAccess(conn: DebugConnection, connection = ''): 
          (SELECT COUNT(*) FROM user_tab_privs
            WHERE table_name = 'DBMS_DEBUG' AND privilege = 'EXECUTE') +
          (SELECT COUNT(*) FROM user_sys_privs
+           WHERE privilege = 'DEBUG CONNECT SESSION') +
+         (SELECT COUNT(*) FROM role_tab_privs
+           WHERE table_name = 'DBMS_DEBUG' AND privilege = 'EXECUTE') +
+         (SELECT COUNT(*) FROM role_sys_privs
+           WHERE privilege = 'DEBUG CONNECT SESSION') +
+         (SELECT COUNT(*) FROM session_privs
            WHERE privilege = 'DEBUG CONNECT SESSION') AS n
        FROM dual`,
       {},

@@ -173,6 +173,7 @@ SORT id ASC
 - [[BR-TEST-003 - Stub de vscode é tipado e coberto pelo inventário de APIs]] — `BR-TEST-003`
 - [[BR-TEST-004 - Fixture de privilegio e sessao usa usuario restrito e skip quando ausente]] — `BR-TEST-004`
 - [[BR-TEST-005 - Harness de perf usa fixture por seed e fica fora do caminho critico]] — `BR-TEST-005`
+- [[BR-TEST-006 - Modulos puros tem teste direto e isencoes sao documentadas]] — `BR-TEST-006`
 - [[BR-UI-001 - Context key utplsql-activated é setado na ativação]] — `BR-UI-001`
 - [[BR-UI-002 - utplsql-running liga no início e desliga em todos os caminhos de saída]] — `BR-UI-002`
 - [[BR-UI-003 - utplsql-connected reflete a resolução de conexão sem prompt]] — `BR-UI-003`

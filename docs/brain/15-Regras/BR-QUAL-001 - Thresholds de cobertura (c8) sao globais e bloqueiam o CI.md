@@ -12,7 +12,8 @@ verificado: 2026-11-04
 implementacao: [".c8rc"]
 testes: []
 relacionado: ["[[NFR-007 - Cobertura de testes TypeScript]]", "[[TPL-C8 - c8 (cobertura TypeScript)]]", "[[DEP-c8]]"]
-requisitos: ["PRD-110/RNF2", "PRD-114/RNF2"]
+requisitos: ["PRD-110/RNF2", "PRD-114/RNF2", "PRD-116/RNF2"]
+prds: ["PRD-116"]
 tags: ["qualidade"]
 ---
 ## Enunciado
@@ -40,8 +41,9 @@ acompanha o alvo de projeto (97%).
 
 <!-- brain:auto:start:conexoes -->
 - 🗺️ [[MOC - Regras]]
-- 🎯 Requisitos: [[prd-110-defensive-hardening|PRD-110 RNF2]] · [[prd-114-vscode-stub-modernization|PRD-114 RNF2]]
+- 📄 PRDs: [[prd-116-direct-module-tests|PRD-116]]
+- 🎯 Requisitos: [[prd-110-defensive-hardening|PRD-110 RNF2]] · [[prd-114-vscode-stub-modernization|PRD-114 RNF2]] · [[prd-116-direct-module-tests|PRD-116 RNF2]]
 - 🧩 Código: [[COD - .c8rc]]
 - 🔗 [[NFR-007 - Cobertura de testes TypeScript]] · [[TPL-C8 - c8 (cobertura TypeScript)]] · [[DEP-c8]]
-- ↩️ Referenciada por: [[10-development-tooling]] · [[DEP-c8]] · [[TPL-C8 - c8 (cobertura TypeScript)|TPL-C8]]
+- ↩️ Referenciada por: [[10-development-tooling]] · [[BR-TEST-006 - Modulos puros tem teste direto e isencoes sao documentadas|BR-TEST-006]] · [[DEP-c8]] · [[TPL-C8 - c8 (cobertura TypeScript)|TPL-C8]] · [[prd-116-direct-module-tests|PRD-116]]
 <!-- brain:auto:end -->

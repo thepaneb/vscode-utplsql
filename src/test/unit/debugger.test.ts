@@ -266,6 +266,25 @@ test('extractParamNames: sem parênteses ou proc inexistente retorna vazio', () 
   assert.deepStrictEqual(extractParamNames('PROCEDURE p IS BEGIN NULL; END;', 'p'), []);
   assert.deepStrictEqual(extractParamNames('PROCEDURE x(a NUMBER)', 'y'), []);
   assert.deepStrictEqual(extractParamNames('PROCEDURE x(a NUMBER)', ''), []);
+  assert.deepStrictEqual(
+    extractParamNames('FUNCTION f RETURN NUMBER IS BEGIN RETURN 1; END;', 'f'),
+    [],
+  );
+});
+
+test('extractParamNames: vírgulas em tipos/defaults aninhados não quebram a lista', () => {
+  const src =
+    'PROCEDURE calc(a NUMBER(10,2), b VARCHAR2 DEFAULT fn(1, 2), "c" DATE) IS BEGIN NULL; END;';
+  assert.deepStrictEqual(extractParamNames(src, 'calc'), ['a', 'b', 'c']);
+});
+
+test('extractParamNames: vírgula/parêntese em literal default é preservada', () => {
+  const src = "PROCEDURE p(a VARCHAR2 DEFAULT 'x,y(z)', b NUMBER) IS BEGIN NULL; END;";
+  assert.deepStrictEqual(extractParamNames(src, 'p'), ['a', 'b']);
+});
+
+test('extractParamNames: parêntese não fechado retorna vazio', () => {
+  assert.deepStrictEqual(extractParamNames('PROCEDURE p(a NUMBER', 'p'), []);
 });
 
 // ── registros do debugger (factory / config provider / startDebugSession) ──
