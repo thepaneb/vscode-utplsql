@@ -31,7 +31,7 @@ Workflow [`fuzz.yml`](../../../.github/workflows/fuzz.yml) — **gerado** por `n
 - `uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7`
 - `run: npm ci`
 - `run: npm run compile`
-- `run: node --experimental-test-module-mocks --require ./scripts/test-setup.cjs --test out/test/fuzz/splitScript.test.js`
+- `run: node --experimental-test-module-mocks --require ./scripts/test-setup.cjs fuzz/splitScript.fuzz.js`
 
 ## Conexões
 
