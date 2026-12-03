@@ -54,7 +54,9 @@ e a **145** endurecem entrada, runtime e entregável; a **142**, a **121** e a
 **122** fecham a cadeia de distribuição (proveniência, pacote auditável e
 política de privacidade). A **153** e a **154** fecham a transparência e a
 segurança do uso de IA no desenvolvimento; a **155** aplica o mesmo modelo de
-packs do Jev aos domínios de segurança, docs e release. Ordem sugerida:
+packs do Jev aos domínios de segurança, docs e release. A investigação PRD-60
+concluiu que a cobertura de blocos do Cobertura não é branch de fluxo e não será
+mapeada para `BranchCoverage`; a limitação fica documentada. Ordem sugerida:
 **143 → 144 → 145 → 142 → 121 → 122 → 153 → 154 → 155**.
 
 **Dependências:** a 142 depois da 125 (matriz de CI, 0.19.0–0.20.0); a fase de

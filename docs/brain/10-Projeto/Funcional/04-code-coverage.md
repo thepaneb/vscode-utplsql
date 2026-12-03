@@ -239,8 +239,12 @@ for (const d of declarations) {
 ```
 
 - Arquivo ilegível → fallback silencioso (só `StatementCoverage`)
-- Não há cobertura de branch: o reporter entrega linhas, e a extensão publica
-  `StatementCoverage`/`DeclarationCoverage`, não branches.
+- Não há cobertura de branch de fluxo: o reporter pode emitir `branch="true"` e
+  `condition-coverage="N% (cobertos/total)"` para **blocos parcialmente
+  cobertos**, mas os totais de branch são hardcoded em zero e não há identidade
+  por ramo. A extensão publica `StatementCoverage`/`DeclarationCoverage` e não
+  mapeia esses dados para `BranchCoverage` (limitação da PRD-60).
+  <!-- prd:PRD-60 -->
 
 ## Cobertura de views (PRD-12)
 
