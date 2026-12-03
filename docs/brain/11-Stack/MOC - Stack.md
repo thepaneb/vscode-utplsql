@@ -41,7 +41,7 @@ e os riscos das dependências **diretas** relevantes.
 - `@biomejs/biome` `^2.5.15` — dev
 - `@resvg/resvg-js` `^2.6.2` — dev
 - `@types/mocha` `^10.0.7` — dev
-- `@types/node` `^24.19.0` — dev
+- `@types/node` `^24.19.4` — dev
 - `@types/oracledb` `^26.0.1` — dev
 - `@types/vscode` `1.125.0` — dev
 - `@vscode/test-cli` `^0.0.15` — dev
