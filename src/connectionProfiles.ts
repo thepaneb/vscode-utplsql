@@ -49,6 +49,7 @@ function decodeXmlEntities(value: string): string {
       try {
         return Number.isFinite(code) ? String.fromCodePoint(code) : match;
       } catch {
+        // Code point inválido: preserva a entidade crua.
         return match;
       }
     }

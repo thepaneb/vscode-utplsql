@@ -34,6 +34,7 @@ export function readTnsnamesFile(file: string): string | undefined {
     tnsFileCache.set(file, { mtimeMs: stat.mtimeMs, size: stat.size, content });
     return content;
   } catch {
+    // Arquivo ausente/ilegível é esperado (não há TNS configurado): invalida o cache.
     tnsFileCache.delete(file);
     return undefined;
   }

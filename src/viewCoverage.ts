@@ -3,8 +3,10 @@ import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { getExtensionLocale, readConfig } from './config';
 import { t } from './i18n';
+import { logger } from './logger';
 import { beginOracleActivity, ensurePool, parseConnString } from './oracleRunner';
 import { isInside, isReallyInside } from './pathContainment';
+import { redactConnection } from './redact';
 import type { TestStateManager } from './state';
 
 export interface ViewFile {
@@ -44,6 +46,7 @@ function walk(dir: string, ext: string, acc: string[]): void {
     // ANTES de segui-los (um link dentro de `views/` poderia apontar para fora).
     entries = fs.readdirSync(dir, { withFileTypes: true });
   } catch {
+    // Diretório inacessível: não há views a cobrir nesta raiz.
     return;
   }
   for (const entry of entries) {
@@ -75,6 +78,8 @@ async function loadOracledb(): Promise<LoadedOracledb | undefined> {
     const mod = await import('oracledb');
     return ((mod as Record<string, unknown>).default as LoadedOracledb) ?? (mod as LoadedOracledb);
   } catch {
+    // Driver ausente: a cobertura de views é opcional e fica desligada.
+    logger.debug('viewCoverage: oracledb indisponível');
     return undefined;
   }
 }
@@ -126,7 +131,10 @@ async function applySqlCoverageCore(
     conn = pool
       ? await pool.getConnection()
       : await oracledb.getConnection(parseConnString(connection));
-  } catch {
+  } catch (e) {
+    logger.debug('viewCoverage: falha ao conectar', {
+      error: redactConnection(e instanceof Error ? e.message : String(e), connection),
+    });
     return;
   }
 
@@ -144,6 +152,7 @@ async function applySqlCoverageCore(
       );
       rows = result.rows ?? [];
     } catch {
+      // Sem acesso a V$SQL: avisa no output do run e mantém a cobertura atual.
       run.appendOutput(`${t(getExtensionLocale(), 'viewCoverage.vsqlDenied')}\r\n`);
       return;
     }
@@ -198,6 +207,7 @@ function readLines(filePath: string): string[] {
     const text = fs.readFileSync(filePath, 'utf-8');
     return text.split(/\r?\n/);
   } catch {
+    // Arquivo removido/ilegível desde a descoberta: ignora esta view.
     return [];
   }
 }

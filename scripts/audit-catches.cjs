@@ -9,6 +9,16 @@ const path = require('node:path');
 const ROOT = path.resolve(__dirname, '..');
 const SRC = path.join(ROOT, 'src');
 
+/** Decisão da PRD-112 para cada tipo detectado. */
+const DECISION = {
+  silent: 'faltando',
+  'silent-justified': 'justificado',
+  'binding-logged': 'logado',
+  'binding-unlogged': 'propagado',
+  discard: 'faltando',
+  'discard-justified': 'justificado',
+};
+
 function listTsFiles(dir) {
   const out = [];
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -135,8 +145,10 @@ function scanFile(file) {
   const text = fs.readFileSync(file, 'utf8');
   const masked = maskSource(text);
   const rows = [];
-  const re = /\bcatch\b/g;
+  // `(?<![\w$.])` evita casar `promise.catch(...)`.
+  const re = /(?<![\w$.])catch\b/g;
   let m;
+  // biome-ignore lint/suspicious/noAssignInExpressions: leitura sequencial do regex
   while ((m = re.exec(masked))) {
     let i = m.index + m[0].length;
     const skipWs = () => {
@@ -182,6 +194,7 @@ function scanFile(file) {
       hasThrow,
       hasComment,
       kind,
+      decision: DECISION[kind] ?? kind,
     });
   }
   return rows;
@@ -203,11 +216,11 @@ function render(rows, counts) {
       .sort()
       .map(([k, v]) => `| \`${k}\` | ${v} |`),
     '',
-    '| Arquivo:linha | Função | Binding | Usado | Log | Throw | Comentário | Tipo |',
-    '|---|---|---|---|---|---|---|---|',
+    '| Arquivo:linha | Função | Binding | Usado | Log | Throw | Comentário | Tipo | Decisão |',
+    '|---|---|---|---|---|---|---|---|---|',
     ...rows.map(
       (r) =>
-        `| \`${r.file}:${r.line}\` | \`${r.fn}\` | ${r.binding ? `\`${r.binding}\`` : '—'} | ${r.used ? 'sim' : 'não'} | ${r.hasLog ? 'sim' : 'não'} | ${r.hasThrow ? 'sim' : 'não'} | ${r.hasComment ? 'sim' : 'não'} | \`${r.kind}\` |`,
+        `| \`${r.file}:${r.line}\` | \`${r.fn}\` | ${r.binding ? `\`${r.binding}\`` : '—'} | ${r.used ? 'sim' : 'não'} | ${r.hasLog ? 'sim' : 'não'} | ${r.hasThrow ? 'sim' : 'não'} | ${r.hasComment ? 'sim' : 'não'} | \`${r.kind}\` | ${r.decision} |`,
     ),
     '',
   ];

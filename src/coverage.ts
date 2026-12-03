@@ -4,6 +4,7 @@ import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { getExtensionLocale } from './config';
 import { t } from './i18n';
+import { logger } from './logger';
 import { isInside, isReallyInside } from './pathContainment';
 
 /** Extensões de código-fonte PL/SQL consideradas na resolução de cobertura. */
@@ -165,6 +166,11 @@ export async function writeCoverageHtmlReport(
   const tmp = `${filePath}.tmp`;
   await fs.promises.writeFile(tmp, html, 'utf8');
   await fs.promises.rename(tmp, filePath);
+}
+
+/** RF6 (PRD-112): falha da oferta pós-run é best-effort e registrada em debug. */
+export function reportCoverageOfferFailure(e: unknown): void {
+  logger.debug('coverage.html: falha ao oferecer o relatório', { error: String(e) });
 }
 
 /**

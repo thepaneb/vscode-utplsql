@@ -164,6 +164,16 @@ test('autoRun: erro em um deferred não impede o próximo', async () => {
   assert.deepStrictEqual(h.runs, ['/ws/ut_a.pks', '/ws/ut_b.pks']);
 });
 
+test('autoRun: erro no run imediato é capturado (sem unhandled rejection)', async () => {
+  const h = harness({}, false, undefined, async (uri) => {
+    throw new Error(`falhou ${uri}`);
+  });
+  h.runner.schedule('/ws/ut_a.pks');
+  h.flush();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.deepStrictEqual(h.runs, ['/ws/ut_a.pks']);
+});
+
 test('autoRun: cancel(uri) remove o deferred do arquivo', () => {
   const h = harness({ queue: 'replace' }, true);
   h.runner.schedule('/ws/ut_a.pks');

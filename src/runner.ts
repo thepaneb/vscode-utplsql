@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { getExtensionLocale, readConfig, resolveConnection } from './config';
-import { offerCoverageHtmlReport } from './coverage';
+import { offerCoverageHtmlReport, reportCoverageOfferFailure } from './coverage';
 import { formatUserError } from './errors';
 import { t } from './i18n';
 import { logger } from './logger';
@@ -315,7 +315,7 @@ export async function executeRun(
     // run.end(), então nunca segura o spinner do Test Explorer.
     if (htmlReportPath) {
       bus?.emit({ type: 'coverage:html:written', path: htmlReportPath });
-      void offerCoverageHtmlReport(htmlReportPath);
+      void offerCoverageHtmlReport(htmlReportPath).catch(reportCoverageOfferFailure);
     }
     // PRD-101: run/cobertura/export cobrem a atividade; fecha o pool ocioso.
     await activity.end();

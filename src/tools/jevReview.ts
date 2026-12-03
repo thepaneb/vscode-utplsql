@@ -285,6 +285,7 @@ export function isHttpsEndpoint(endpoint: string): boolean {
   try {
     return new URL(endpoint).protocol === 'https:';
   } catch {
+    // URL inválida não é HTTPS: o validador reporta o formato adiante.
     return false;
   }
 }
@@ -460,6 +461,7 @@ export function loadApiKey(options: {
     const contents = (options.readFile ?? defaultReadFile)(options.envFile);
     return parseEnvValue(contents, 'OPENCODE_API_KEY');
   } catch {
+    // `.env` ausente/ilegível ⇒ sem chave; o chamador reporta o SKIP.
     return undefined;
   }
 }
