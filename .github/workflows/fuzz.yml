@@ -40,4 +40,4 @@ jobs:
         run: npm run compile
 
       - name: Fuzz splitScript
-        run: node --experimental-test-module-mocks --require ./scripts/test-setup.cjs --test out/test/fuzz/splitScript.test.js
+        run: node --experimental-test-module-mocks --require ./scripts/test-setup.cjs fuzz/splitScript.fuzz.js
