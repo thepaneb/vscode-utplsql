@@ -19,6 +19,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { readPackage } = require('./lib/pkg.cjs');
 
 const DEFAULT_ROOT = path.resolve(__dirname, '..');
 const REGISTRY_REL = path.join('docs', 'brain', '10-Projeto', 'Registro de features.md');
@@ -104,8 +105,7 @@ function wikiPath(root, wiki) {
  */
 function checkFeatures(options = {}) {
   const root = options.root ?? DEFAULT_ROOT;
-  const version =
-    options.version ?? JSON.parse(read(path.join(root, 'package.json')) || '{}').version;
+  const version = options.version ?? readPackage(root).version;
   const problems = [];
   if (!version) return ['versão ausente (package.json)'];
   const registry = options.registry ?? loadRegistry(root);

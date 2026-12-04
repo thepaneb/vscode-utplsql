@@ -5,12 +5,8 @@ import { formatUserError } from './errors';
 import { t } from './i18n';
 import { logger } from './logger';
 import { resolveRunRoots } from './matching';
-import {
-  beginOracleActivity,
-  executeRunOracle,
-  type OracleRunOptions,
-  RunAbortedError,
-} from './oracleRunner';
+import { beginOracleActivity } from './oraclePool';
+import { executeRunOracle, type OracleRunOptions, RunAbortedError } from './oracleRunner';
 import { setupValidator } from './quickfix';
 import type { RunEventBus } from './runEvents';
 import { selectRunStrategy } from './runStrategy';

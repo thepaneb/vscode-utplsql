@@ -104,7 +104,8 @@ bundled.
 | | `viewCoverage.ts` — DeclarationCoverage + V$SQL view tracking |
 | | `dbmsDebug.ts`, `debugger.ts` — PL/SQL debugging via DBMS_DEBUG |
 | `tnsnames.ts` — `tnsnames.ora` alias resolution (thin driver) | `oracleClient.ts` — thin/thick mode init |
-| `debugTargets.ts` — alvo das variações de debug; `coverageDecision.ts` — cobertura efetiva (explícito ?? `coverageAlways`); `tagFilter.ts` — filtro por `%tags` (inclusão/exclusão); `autoRun.ts` — debounce por arquivo + guarda de concorrência do auto-run (watch) | `annotation.ts` — `findAnnotationAtLine` (run/debug at cursor); `virtualSource.ts` — URIs virtuais `utplsql-source:`; `oracleRunner.ts` — pool, `executeRunOracle`, discovery helpers |
+| | `oracleConnection.ts` — connection string, TNS resolution and connection user; `oraclePool.ts` — pool lifecycle/activity; `oracleSchema.ts` — schema discovery, reporters and annotation cache; `oracleRunner.ts` — orchestrator + re-exports |
+| | `debugTargets.ts` — alvo das variações de debug; `coverageDecision.ts` — cobertura efetiva (explícito ?? `coverageAlways`); `tagFilter.ts` — filtro por `%tags` (inclusão/exclusão); `autoRun.ts` — debounce por arquivo + guarda de concorrência do auto-run (watch) | `annotation.ts` — `findAnnotationAtLine` (run/debug at cursor); `virtualSource.ts` — URIs virtuais `utplsql-source:`; `oracleRunner.ts` — pool, `executeRunOracle`, discovery helpers |
 
 Modules in the left column **do not import `vscode`** (at runtime) and are
 testable with `node --test` without any setup. Full list: `src/*.ts`.
