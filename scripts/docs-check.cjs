@@ -278,6 +278,43 @@ function checkSite() {
     problems.push('sitemap.xml não lista a URL canônica');
   }
 
+  // Documentação pública (PRD-97): site/docs/** com SEO mínimo, links locais e
+  // presença no sitemap.
+  const docsDir = path.join(SITE_DIR, 'docs');
+  const docsIndex = path.join(docsDir, 'index.html');
+  if (!fs.existsSync(docsIndex)) {
+    problems.push('site/docs/index.html ausente');
+  } else {
+    const sitemapText = fs.existsSync(sitemap) ? fs.readFileSync(sitemap, 'utf8') : '';
+    const docsPages = readdirSafe(docsDir).filter((name) => name.endsWith('.html'));
+    for (const file of docsPages) {
+      const page = path.join(docsDir, file);
+      const text = fs.readFileSync(page, 'utf8');
+      const expected = file === 'index.html' ? `${SITE_URL}docs/` : `${SITE_URL}docs/${file}`;
+      if (!new RegExp(`<title>[^<]{3,}</title>`, 'i').test(text)) {
+        problems.push(`docs/${file} sem title`);
+      }
+      if (!/<meta\s+name="description"\s+content="[^"]{20,}"/i.test(text)) {
+        problems.push(`docs/${file} sem meta description`);
+      }
+      if (!/<h1[\s>]/i.test(text)) problems.push(`docs/${file} sem h1`);
+      if (!text.includes(`<link rel="canonical" href="${expected}"`)) {
+        problems.push(`docs/${file} sem canonical ${expected}`);
+      }
+      if (!sitemapText.includes(`<loc>${expected}</loc>`)) {
+        problems.push(`docs/${file} ausente no sitemap.xml`);
+      }
+      const siteRoot = path.resolve(SITE_DIR);
+      for (const rel of localLinks(text)) {
+        const target = path.resolve(path.dirname(page), rel);
+        const inside = target === siteRoot || target.startsWith(`${siteRoot}${path.sep}`);
+        if (!inside || !fs.existsSync(target)) {
+          problems.push(`docs/${file}: link local quebrado "${rel}"`);
+        }
+      }
+    }
+  }
+
   // Arquivos de verificação do Google Search Console (`google<token>.html`).
   for (const f of readdirSafe(SITE_DIR).filter((n) => /^google[0-9a-f]+\.html$/i.test(n))) {
     const text = fs.readFileSync(path.join(SITE_DIR, f), 'utf8').trim();
@@ -287,7 +324,7 @@ function checkSite() {
   }
 
   if (problems.length) for (const p of problems) fail(p);
-  else ok('landing page indexável, robots.txt e sitemap.xml coerentes');
+  else ok('landing page indexável, robots.txt, sitemap.xml e site/docs coerentes');
 }
 
 // ── Strings de UI hardcoded (aviso, PRD-89) ────────────────────────────

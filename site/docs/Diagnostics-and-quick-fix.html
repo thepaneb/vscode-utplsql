@@ -1,0 +1,229 @@
+<!doctype html>
+<!-- GENERATED FROM docs/wiki — DO NOT EDIT -->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Diagnostics and quick-fix — utPLSQL Test Runner</title>
+  <meta name="description" content="The extension provides automatic diagnostics to reduce setup friction and accelerate the TDD cycle:" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://thepaneb.github.io/vscode-utplsql/docs/Diagnostics-and-quick-fix.html" />
+  <link rel="icon" href="../favicon.png" sizes="128x128" type="image/png" />
+  <link rel="stylesheet" href="docs.css" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="../">utPLSQL Test Runner</a>
+    <a class="muted" href="https://github.com/thepaneb/vscode-utplsql">GitHub</a>
+  </header>
+  <div class="shell">
+    <aside class="nav"><p><a href="index.html">Documentation home</a></p><ul>
+<li><strong>Getting Started</strong>
+<ul>
+<li><a href="Installation-and-requirements.html">Installation and Requirements</a></li>
+<li><a href="Connection.html">Connection Setup</a></li>
+</ul>
+</li>
+<li><strong>Usage</strong>
+<ul>
+<li><a href="Quick-start.html">Quick Start Guide</a></li>
+<li><a href="Test-explorer.html">Test Explorer</a></li>
+<li><a href="Editor-integration.html">Editor Integration</a></li>
+<li><a href="Coverage.html">Code Coverage</a></li>
+<li><a href="SQL-scripts.html">SQL Scripts</a></li>
+<li><a href="Reporters.html">Custom Reporters</a></li>
+</ul>
+</li>
+<li><strong>Advanced Tools</strong>
+<ul>
+<li><a href="Oracle-direct-execution.html">Direct Oracle Execution</a></li>
+<li><a href="Debugger.html">PL/SQL Debugger</a></li>
+<li><a href="Connection-profiles.html">Connection Profiles</a></li>
+<li><a href="Diagnostics-and-quick-fix.html">Diagnostics and Quick-fix</a></li>
+<li><a href="Tree-organization.html">Tree Organization</a></li>
+</ul>
+</li>
+<li><strong>Reference</strong>
+<ul>
+<li><a href="Configuration.html">Settings</a></li>
+<li><a href="Configuration-examples.html">Configuration Examples</a></li>
+<li><a href="Commands.html">Commands</a></li>
+<li><a href="Internationalization.html">Internationalization (i18n)</a></li>
+<li><a href="Database-requirements.html">Database Requirements (Grants)</a></li>
+</ul>
+</li>
+<li><strong>Development</strong>
+<ul>
+<li><a href="Architecture.html">Architecture</a></li>
+<li><a href="Contributing.html">Contributing</a></li>
+<li><a href="Tests.html">Tests</a></li>
+<li><a href="PRDs.html">PRDs and Roadmap</a></li>
+</ul>
+</li>
+<li><strong>Help</strong>
+<ul>
+<li><a href="Troubleshooting.html">Troubleshooting</a></li>
+<li><a href="FAQ.html">FAQ</a></li>
+</ul>
+</li>
+</ul>
+</aside>
+    <main class="doc"><!-- GENERATED FROM docs/brain/70-Wiki/Diagnostics-and-quick-fix.md — DO NOT EDIT -->
+<h1 id="diagnostics-and-quick-fix">Diagnostics and quick-fix</h1>
+<!-- prd:PRD-120 -->
+<p>The extension provides automatic diagnostics to reduce setup friction and
+accelerate the TDD cycle:</p>
+<ol>
+<li><strong>Setup diagnostics</strong> — proactive validation of connection, grants, and
+utPLSQL version, with <strong>quick-fix actions</strong> in the Problems Panel.</li>
+<li><strong>Compilation diagnostics</strong> — PL/SQL compilation errors displayed as
+underlines in the editor and in the Problems Panel.</li>
+</ol>
+<hr>
+<h2 id="compilation-diagnostics">Compilation diagnostics</h2>
+<p>After a test run, the extension queries <code>ALL_ERRORS</code> for the connection schema
+and publishes the compilation errors with the source <strong>&quot;utPLSQL Compilation&quot;</strong>,
+mapping each error to the discovered suite (<code>file:line</code>). Errors in packages
+that were not discovered in the workspace are skipped.</p>
+<pre><code>executeRunOracle() → checkCompilationErrors(ALL_ERRORS) → Problems Panel
+  → editor shows underlines
+</code></pre>
+<h3 id="configuration">Configuration</h3>
+<pre><code class="language-jsonc">{
+  &quot;utplsql.compilationDiagnostics.enabled&quot;: true
+}
+</code></pre>
+<hr>
+<h2 id="setup-diagnostics">Setup diagnostics</h2>
+<p>On extension activation, the <code>SetupValidator</code> proactively checks for
+common setup issues:</p>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Diagnostic</th>
+<th>Severity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Connection failure (<code>resolveConnectionNoPrompt</code> + pool)</td>
+<td><code>UTPLSQL_BAD_CONN</code></td>
+<td>Error</td>
+</tr>
+<tr>
+<td>thick client (<code>oracleClientMode: &quot;thick&quot;</code>) fails to init</td>
+<td><code>UTPLSQL_THICK_MODE</code></td>
+<td>Error</td>
+</tr>
+<tr>
+<td>utPLSQL older than <code>UTPLSQL_MIN_VERSION</code> (3.1.0)</td>
+<td><code>UTPLSQL_OLD_VERSION</code></td>
+<td>Warning</td>
+</tr>
+<tr>
+<td>Invalid objects in the utPLSQL schema</td>
+<td><code>UTPLSQL_INVALID_OBJECTS</code></td>
+<td>Warning</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><code>UTPLSQL_NO_COVERAGE</code> is emitted when coverage was requested but the Cobertura
+XML was not generated (including a missing reporter). It is cleared on the next
+successful coverage run.</p>
+</blockquote>
+<p>The invalid objects check (<code>ALL_OBJECTS</code> for <code>PACKAGE</code>/<code>TYPE</code>/
+<code>PACKAGE BODY</code> in the utPLSQL schema) is best-effort: asynchronous, no
+connection prompt, 5s timeout, and silent on failure. The
+<code>setupDiagnostics.enabled: false</code> setting disables the check.</p>
+<p>Results appear in the <strong>Problems Panel</strong> with source &quot;utPLSQL Setup&quot;.</p>
+<h3 id="quick-fix-actions">Quick-fix actions</h3>
+<p>Each diagnostic provides a <strong>Code Action</strong> (lightbulb icon or <code>Ctrl+.</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Diagnostic</th>
+<th>Quick-fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Invalid connection (<code>UTPLSQL_BAD_CONN</code>)</td>
+<td><strong>Reconfigure connection</strong> → opens settings at <code>utplsql.connection</code></td>
+</tr>
+<tr>
+<td>Coverage grants (<code>UTPLSQL_NO_COVERAGE</code>)</td>
+<td><strong>Copy coverage grants to clipboard</strong> → copies ready-to-paste SQL</td>
+</tr>
+<tr>
+<td>Invalid objects in utPLSQL (<code>UTPLSQL_INVALID_OBJECTS</code>)</td>
+<td><strong>Recompile UT3</strong> → <code>DBMS_UTILITY.COMPILE_SCHEMA</code> and re-checks</td>
+</tr>
+</tbody>
+</table>
+<h3 id="commands">Commands</h3>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>utPLSQL: Validate configuration</code></td>
+<td>Runs full validation (setup + utPLSQL installation integrity) and shows result in Problems Panel</td>
+</tr>
+<tr>
+<td><code>utPLSQL: Configure connection</code></td>
+<td>Opens settings at <code>utplsql.connection</code></td>
+</tr>
+<tr>
+<td><code>utPLSQL: Copy coverage grants to clipboard</code></td>
+<td>Copies <code>GRANT EXECUTE ON SYS.DBMS_PROFILER</code> <strong>and</strong> <code>GRANT EXECUTE ON SYS.DBMS_PLSQL_CODE_COVERAGE</code> to clipboard</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Recompile UT3</strong> is not a palette command — it is a quick-fix
+(<code>utplsql.recompileUt3</code>, internal) available only in the
+<code>UTPLSQL_INVALID_OBJECTS</code> diagnostic.</p>
+</blockquote>
+<h3 id="configuration">Configuration</h3>
+<pre><code class="language-jsonc">{
+  // Enabled by default. Disable to remove diagnostics:
+  &quot;utplsql.setupDiagnostics.enabled&quot;: false
+}
+</code></pre>
+<hr>
+<h2 id="lazy-setup-validation">Lazy setup validation</h2>
+<p>Setup diagnostics do not run during activation (PRD-120). The extension activates
+only for PL/SQL workspaces (<code>workspaceContains:**/*.pks</code>) or on <code>onLanguage:plsql</code>
+and validates the setup on the first relevant interaction: opening a PL/SQL
+editor, refreshing the tree, expanding a node or running tests.</p>
+<p>The result is memoized per session and invalidated by <code>utplsql</code> configuration
+changes, so the Oracle connection is not opened on every event. The explicit
+<code>utPLSQL: Validate setup</code> command always re-runs the checks, including the UT3
+installation integrity.</p>
+<h2 id="interaction-between-diagnostics">Interaction between diagnostics</h2>
+<p>The full diagnostic flow covers the entire lifecycle:</p>
+<p><img src="images/diagram-diagnosticos.png" alt=""></p>
+<pre><code>Open workspace
+  → Setup diagnostics: Connection OK? Version OK? utPLSQL installation intact?
+  → If issues: Problems Panel + quick-fix actions
+
+Run tests
+  → Compilation diagnostics: after the run, PL/SQL errors from `ALL_ERRORS`
+    are published in the Problems Panel (source &quot;utPLSQL Compilation&quot;)
+
+After execution
+  → Coverage failures are reported in the run output, not as a diagnostic
+</code></pre>
+<p>All diagnostics are <strong>non-blocking</strong> — tests run even with warnings.
+Only critical errors (no connection) prevent execution.</p>
+</main>
+  </div>
+  <footer class="foot">Generated from the project vault · <a href="../">home</a></footer>
+</body>
+</html>

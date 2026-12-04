@@ -1,0 +1,239 @@
+<!doctype html>
+<!-- GENERATED FROM docs/wiki — DO NOT EDIT -->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Test tree organization — utPLSQL Test Runner</title>
+  <meta name="description" content="The extension offers three modes for organizing the tree in the Test Explorer: by file (default), by Oracle schema or by %tags. Each mode is an OrganizationStra" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://thepaneb.github.io/vscode-utplsql/docs/Tree-organization.html" />
+  <link rel="icon" href="../favicon.png" sizes="128x128" type="image/png" />
+  <link rel="stylesheet" href="docs.css" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="../">utPLSQL Test Runner</a>
+    <a class="muted" href="https://github.com/thepaneb/vscode-utplsql">GitHub</a>
+  </header>
+  <div class="shell">
+    <aside class="nav"><p><a href="index.html">Documentation home</a></p><ul>
+<li><strong>Getting Started</strong>
+<ul>
+<li><a href="Installation-and-requirements.html">Installation and Requirements</a></li>
+<li><a href="Connection.html">Connection Setup</a></li>
+</ul>
+</li>
+<li><strong>Usage</strong>
+<ul>
+<li><a href="Quick-start.html">Quick Start Guide</a></li>
+<li><a href="Test-explorer.html">Test Explorer</a></li>
+<li><a href="Editor-integration.html">Editor Integration</a></li>
+<li><a href="Coverage.html">Code Coverage</a></li>
+<li><a href="SQL-scripts.html">SQL Scripts</a></li>
+<li><a href="Reporters.html">Custom Reporters</a></li>
+</ul>
+</li>
+<li><strong>Advanced Tools</strong>
+<ul>
+<li><a href="Oracle-direct-execution.html">Direct Oracle Execution</a></li>
+<li><a href="Debugger.html">PL/SQL Debugger</a></li>
+<li><a href="Connection-profiles.html">Connection Profiles</a></li>
+<li><a href="Diagnostics-and-quick-fix.html">Diagnostics and Quick-fix</a></li>
+<li><a href="Tree-organization.html">Tree Organization</a></li>
+</ul>
+</li>
+<li><strong>Reference</strong>
+<ul>
+<li><a href="Configuration.html">Settings</a></li>
+<li><a href="Configuration-examples.html">Configuration Examples</a></li>
+<li><a href="Commands.html">Commands</a></li>
+<li><a href="Internationalization.html">Internationalization (i18n)</a></li>
+<li><a href="Database-requirements.html">Database Requirements (Grants)</a></li>
+</ul>
+</li>
+<li><strong>Development</strong>
+<ul>
+<li><a href="Architecture.html">Architecture</a></li>
+<li><a href="Contributing.html">Contributing</a></li>
+<li><a href="Tests.html">Tests</a></li>
+<li><a href="PRDs.html">PRDs and Roadmap</a></li>
+</ul>
+</li>
+<li><strong>Help</strong>
+<ul>
+<li><a href="Troubleshooting.html">Troubleshooting</a></li>
+<li><a href="FAQ.html">FAQ</a></li>
+</ul>
+</li>
+</ul>
+</aside>
+    <main class="doc"><!-- GENERATED FROM docs/brain/70-Wiki/Tree-organization.md — DO NOT EDIT -->
+<h1 id="test-tree-organization">Test tree organization</h1>
+<!-- prd:PRD-138 -->
+<p>The extension offers three modes for organizing the tree in the Test Explorer:
+by <strong>file</strong> (default), by <strong>Oracle schema</strong> or by <strong><code>%tags</code></strong>. Each mode is an
+<code>OrganizationStrategy</code> (<code>src/organization/strategy.ts</code>); <code>testTree.ts</code> is the
+facade used by the refresher and the commands.</p>
+<h2 id="file-mode-default"><code>file</code> mode (default)</h2>
+<p>Traditional organization, based on the file path in the workspace:</p>
+<pre><code>TestController
+  └── WorkspaceFolder
+      └── tests/
+          └── ut_my_tests.pks
+              ├── Suite: My Feature Tests
+              │   ├── test_case_1
+              │   └── test_case_2
+              └── Suite: Another Suite
+                  └── test_case_3
+</code></pre>
+<h2 id="schema-mode"><code>schema</code> mode</h2>
+<p>Groups tests by Oracle schema, extracted from the file path via regex:</p>
+<pre><code>TestController
+  ├── Schema: APP
+  │   └── Package: UT_MY_TESTS
+  │       └── Suite: My Feature Tests
+  │           ├── test_case_1
+  │           └── test_case_2
+  └── Schema: LOGIC
+      └── Package: UT_BUSINESS_RULES
+          └── Suite: Business Rules
+              └── test_case_3
+</code></pre>
+<p><span class="missing-image">[Schema-mode tree]</span></p>
+<h2 id="tag-mode"><code>tag</code> mode</h2>
+<p>Groups tests by the <code>%tags</code> declared in each suite/test:</p>
+<pre><code>TestController
+  ├── #fast
+  │   └── Suite: My Feature Tests  (UT_MY_TESTS)
+  │       ├── test_case_1
+  │       └── test_case_2
+  ├── #smoke
+  │   └── Suite: My Feature Tests  (UT_MY_TESTS)
+  │       └── test_case_2
+  └── #(sem tag)
+      └── Suite: Untagged  (UT_OTHER)
+</code></pre>
+<ul>
+<li>A <strong>suite</strong> with several tags appears under each tag (intentional duplication,
+like the C# Dev Kit &quot;Tests by Category&quot; view); its tests follow the suite.</li>
+<li>Untagged suites go to the <strong><code>(sem tag)</code></strong> group, which appears last.</li>
+<li>Suite/test <strong>ids stay canonical</strong> (<code>suite:&lt;pkg&gt;</code> / <code>test:&lt;pkg&gt;.&lt;proc&gt;</code>) for the
+first occurrence, so results, <code>suiteMap</code> and <em>jump to failure</em> keep working;
+duplicated occurrences get a tag-scoped id (<code>suite:&lt;pkg&gt;#&lt;tag&gt;</code>).</li>
+<li>Set <code>utplsql.showTagsInTree</code> to <code>true</code> to also show <code>[tag1, tag2]</code> on labels.</li>
+</ul>
+<h2 id="configuration">Configuration</h2>
+<pre><code class="language-jsonc">{
+  // Enable schema mode
+  &quot;utplsql.organization&quot;: &quot;schema&quot;,
+
+  // Glob pattern to extract the schema name
+  // {schema} is the placeholder — the extension captures whatever is in this position
+  &quot;utplsql.organization.schemaPattern&quot;: &quot;db/{schema}/**&quot;
+}
+</code></pre>
+<h3 id="how-the-schema-is-extracted">How the schema is extracted</h3>
+<p>The <code>schemaPattern</code> is applied to the <strong>relative</strong> file path within the
+workspace. The <code>{schema}</code> placeholder is replaced by a capture group.</p>
+<table>
+<thead>
+<tr>
+<th>Project structure</th>
+<th>schemaPattern</th>
+<th>File</th>
+<th>Extracted schema</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>db/APP/tests/ut_foo.pks</code></td>
+<td><code>db/{schema}/**</code></td>
+<td>→</td>
+<td><code>APP</code></td>
+</tr>
+<tr>
+<td><code>db/LOGIC/tests/ut_bar.pks</code></td>
+<td><code>db/{schema}/**</code></td>
+<td>→</td>
+<td><code>LOGIC</code></td>
+</tr>
+<tr>
+<td><code>src/HR/tests/ut_hr.pks</code></td>
+<td><code>src/{schema}/tests/**</code></td>
+<td>→</td>
+<td><code>HR</code></td>
+</tr>
+<tr>
+<td><code>tests/ut_baz.pks</code></td>
+<td><code>db/{schema}/**</code></td>
+<td>→</td>
+<td><code>UNKNOWN</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="unknown-schema">&quot;UNKNOWN&quot; schema</h3>
+<p>Files that do not match the <code>schemaPattern</code> are grouped under the
+<strong>&quot;UNKNOWN&quot;</strong> schema, which appears last in the tree. This makes it easy to
+quickly identify files outside the expected convention.</p>
+<p>Always include the <code>{schema}</code> placeholder in the pattern — without it there is
+no capture group, so no schema can be extracted and every file ends up under
+<code>UNKNOWN</code>.</p>
+<h3 id="multi-schema-tips">Multi-schema tips</h3>
+<ul>
+<li>Use a consistent directory structure: <code>db/{schema}/tests/packages/</code></li>
+<li><code>schemaPattern</code> supports <code>**</code> (any depth) and <code>*</code> (single level)</li>
+<li>Schema names are converted to <strong>uppercase</strong> (case-insensitive like Oracle)</li>
+<li>Switching between <code>file</code>, <code>schema</code> and <code>tag</code> automatically rebuilds the tree</li>
+<li>Works with <strong>multi-root</strong>: each workspace folder maintains its own schemas</li>
+</ul>
+<h2 id="behavior">Behavior</h2>
+<ul>
+<li><strong>Run all tests in a schema:</strong> click the <code>Schema: APP</code> node and run</li>
+<li><strong>Run a specific package:</strong> click the <code>Package: UT_MY_TESTS</code> node</li>
+<li><strong>Toggle between modes:</strong> change <code>organization</code> and the tree is rebuilt on
+the next refresh</li>
+<li><strong>Always include <code>{schema}</code>:</strong> without the placeholder there is no capture
+group, so no schema is extracted and every file is grouped under <code>UNKNOWN</code>
+— there is no fallback to <code>file</code> mode</li>
+</ul>
+<h2 id="database-discovery-from-0-11-0-db-first-since-0-13-0">Database discovery (from 0.11.0, DB-first since 0.13.0)</h2>
+<p>When there is a configured connection (without prompt), the refresh
+<strong>supplements</strong> file-based suites with suites discovered directly from the
+database — useful for shared installs and CI where the <code>.pks</code> files are not in
+the workspace.</p>
+<ul>
+<li><strong>DB-first (0.13.0 / PRD-74)</strong>: the canonical source is
+<code>ut_runner.get_suites_info</code> (utPLSQL ≥ 3.1.3); when the API is unavailable the
+extension falls back to <code>ALL_OBJECTS</code>/<code>ALL_SOURCE</code> (PRD-43). Controlled by the
+<code>utplsql.discovery.source</code> setting (<code>auto</code> | <code>file</code> | <code>database</code>).</li>
+<li>The annotation cache behind <code>get_suites_info</code> can be rebuilt with the
+<strong><code>utPLSQL: Rebuild Annotation Cache</code></strong> command (PRD-77).</li>
+<li>Schemas queried: union of schemas extracted from local suites with the
+directories immediately below the <code>schemaPattern</code> base (e.g., <code>db/*</code>)</li>
+<li><strong>File takes priority</strong> in the merge (match by <code>packageName</code>, case-insensitive):
+it keeps the local <code>uri</code>/line, while the database wins on description/tags</li>
+<li><code>UT_*</code> packages (utPLSQL framework) are ignored</li>
+<li>Suites from the database use the virtual URI <code>utplsql-db:/SCHEMA/PKG.pks</code>,
+<strong>open read-only</strong> (source from <code>ALL_SOURCE</code>): they support execution <strong>and
+jump to failure</strong> (<code>dbSourceProvider</code> serves the virtual document for &quot;Go to
+Error&quot;); they have <strong>no CodeLens and no inline decorations</strong></li>
+<li>Silent fallback: <code>ALL_SOURCE</code> inaccessible or Oracle unavailable
+→ file-based discovery only</li>
+<li><strong>Lazy resolution (0.14.0 / PRD-75)</strong>: the refresh materializes only the
+<strong>schema</strong> nodes; package/suite/test are resolved on demand when you expand a
+node (<code>resolveHandler</code>). Opening a schema with many packages does not query the
+database for the levels you don't open. <code>Run All</code>/<code>Run Failed</code> resolve the
+needed subtrees before running.</li>
+<li><strong>Virtual source for failures and coverage (0.14.0 / PRD-80)</strong>: when there is
+no local file, <em>jump to failure</em> and coverage open a <strong>read-only</strong> virtual
+document resolved from <code>ALL_SOURCE</code> —
+<code>utplsql-source:/&lt;SCHEMA&gt;/&lt;OBJ&gt;.&lt;ext&gt;?line=N</code> — for any object type
+(package/body, procedure, function, trigger, type/body, view). The legacy
+<code>utplsql-db:</code> scheme remains an alias.</li>
+</ul>
+</main>
+  </div>
+  <footer class="foot">Generated from the project vault · <a href="../">home</a></footer>
+</body>
+</html>

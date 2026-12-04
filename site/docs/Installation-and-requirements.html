@@ -1,0 +1,146 @@
+<!doctype html>
+<!-- GENERATED FROM docs/wiki — DO NOT EDIT -->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Installation and Requirements — utPLSQL Test Runner</title>
+  <meta name="description" content="The extension can be installed in two ways:" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://thepaneb.github.io/vscode-utplsql/docs/Installation-and-requirements.html" />
+  <link rel="icon" href="../favicon.png" sizes="128x128" type="image/png" />
+  <link rel="stylesheet" href="docs.css" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="../">utPLSQL Test Runner</a>
+    <a class="muted" href="https://github.com/thepaneb/vscode-utplsql">GitHub</a>
+  </header>
+  <div class="shell">
+    <aside class="nav"><p><a href="index.html">Documentation home</a></p><ul>
+<li><strong>Getting Started</strong>
+<ul>
+<li><a href="Installation-and-requirements.html">Installation and Requirements</a></li>
+<li><a href="Connection.html">Connection Setup</a></li>
+</ul>
+</li>
+<li><strong>Usage</strong>
+<ul>
+<li><a href="Quick-start.html">Quick Start Guide</a></li>
+<li><a href="Test-explorer.html">Test Explorer</a></li>
+<li><a href="Editor-integration.html">Editor Integration</a></li>
+<li><a href="Coverage.html">Code Coverage</a></li>
+<li><a href="SQL-scripts.html">SQL Scripts</a></li>
+<li><a href="Reporters.html">Custom Reporters</a></li>
+</ul>
+</li>
+<li><strong>Advanced Tools</strong>
+<ul>
+<li><a href="Oracle-direct-execution.html">Direct Oracle Execution</a></li>
+<li><a href="Debugger.html">PL/SQL Debugger</a></li>
+<li><a href="Connection-profiles.html">Connection Profiles</a></li>
+<li><a href="Diagnostics-and-quick-fix.html">Diagnostics and Quick-fix</a></li>
+<li><a href="Tree-organization.html">Tree Organization</a></li>
+</ul>
+</li>
+<li><strong>Reference</strong>
+<ul>
+<li><a href="Configuration.html">Settings</a></li>
+<li><a href="Configuration-examples.html">Configuration Examples</a></li>
+<li><a href="Commands.html">Commands</a></li>
+<li><a href="Internationalization.html">Internationalization (i18n)</a></li>
+<li><a href="Database-requirements.html">Database Requirements (Grants)</a></li>
+</ul>
+</li>
+<li><strong>Development</strong>
+<ul>
+<li><a href="Architecture.html">Architecture</a></li>
+<li><a href="Contributing.html">Contributing</a></li>
+<li><a href="Tests.html">Tests</a></li>
+<li><a href="PRDs.html">PRDs and Roadmap</a></li>
+</ul>
+</li>
+<li><strong>Help</strong>
+<ul>
+<li><a href="Troubleshooting.html">Troubleshooting</a></li>
+<li><a href="FAQ.html">FAQ</a></li>
+</ul>
+</li>
+</ul>
+</aside>
+    <main class="doc"><!-- GENERATED FROM docs/brain/70-Wiki/Installation-and-requirements.md — DO NOT EDIT -->
+<h1 id="installation-and-requirements">Installation and Requirements</h1>
+<!-- prd:PRD-127 -->
+<h2 id="installation">Installation</h2>
+<p>The extension can be installed in two ways:</p>
+<h3 id="1-from-the-marketplace">1. From the Marketplace</h3>
+<p>Search for <strong>utPLSQL Test Runner</strong> in the VSCode Extensions panel
+(<code>Ctrl+Shift+X</code>) and click <strong>Install</strong>.</p>
+<p><img src="images/marketplace-card.png" alt=""></p>
+<h3 id="2-manually-vsix">2. Manually (.vsix)</h3>
+<p>Download the <code>.vsix</code> file from the <a href="https://github.com/thepaneb/vscode-utplsql/releases">releases page</a>
+and install:</p>
+<p><strong>Command line:</strong></p>
+<pre><code class="language-bash">code --install-extension vscode-utplsql-*.vsix
+</code></pre>
+<p><strong>UI:</strong> Extensions Panel (<code>Ctrl+Shift+X</code>) → <code>...</code> (top-right corner)
+→ <strong>Install from VSIX...</strong></p>
+<p><img src="images/install-from-vsix.png" alt=""></p>
+<h2 id="requirements">Requirements</h2>
+<h3 id="database">Database</h3>
+<ul>
+<li><a href="https://github.com/utPLSQL/utPLSQL"><strong>utPLSQL</strong></a> <strong>(UT3)</strong> installed on the Oracle database.</li>
+</ul>
+<p>To verify whether utPLSQL is installed:</p>
+<pre><code class="language-sql">SELECT ut_runner.version() FROM dual;
+-- should return something like: v3.2.3
+</code></pre>
+<p>For a <strong>shared install</strong> (owner <code>UT3</code>), the test schema also needs grants on
+the runner buffer and the <code>DBMSPCC_*</code> tables, plus the <code>UT</code>/<code>DBMSPCC_*</code>
+synonyms used by the test code and coverage. Grants do not create synonyms.
+See <a href="Database-requirements.html#shared-install--runner-coverage-and-synonyms">Database requirements</a>.</p>
+<h3 id="local-machine">Local machine</h3>
+<ul>
+<li><strong>VSCode 1.125+</strong> (required by the Test Coverage API).</li>
+<li>Nothing else — the VSIX already includes the <code>oracledb</code> thin driver (no Instant Client needed). For databases with <strong>NNE</strong> or legacy <strong>11.2 (11g)</strong>, opt into thick mode with a local Oracle Instant Client <strong>19c+</strong> via <code>utplsql.oracleClientMode</code>/<code>utplsql.oracleClientLibDir</code> (or the <code>ORACLE_CLIENT_LIB_DIR</code> env fallback).</li>
+</ul>
+<h3 id="compatibility">Compatibility</h3>
+<table>
+<thead>
+<tr>
+<th>Oracle</th>
+<th>utPLSQL</th>
+<th>VSCode</th>
+<th>Extension</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>18c+</td>
+<td>v3.1.x / v3.2.0+</td>
+<td>1.125+</td>
+<td>0.3.0+</td>
+</tr>
+<tr>
+<td>12.2</td>
+<td>v3.1.x only</td>
+<td>1.125+</td>
+<td>0.13.0+</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Oracle 12.2:</strong> utPLSQL <strong>v3.2.x does not compile</strong> on 12.2
+(<code>PLS-00222</code> in <code>UT_ANNOTATION_MANAGER</code>; it requires an 18c+ feature). Use
+<strong>v3.1.x</strong>. Also, the 12.2 image ships a <code>WE8DEC</code> database character set,
+which loses characters outside it (e.g. <code>€</code> → <code>¿</code>); prefer <code>AL32UTF8</code>.</p>
+</blockquote>
+<blockquote>
+<p>The extension is just the GUI client — tests are executed by the Oracle
+database, via node-oracledb (thin driver, or thick when configured).</p>
+</blockquote>
+</main>
+  </div>
+  <footer class="foot">Generated from the project vault · <a href="../">home</a></footer>
+</body>
+</html>

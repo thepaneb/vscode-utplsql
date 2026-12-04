@@ -36,7 +36,7 @@ e os riscos das dependências **diretas** relevantes.
 - `fast-xml-parser` `^5.12.1` — runtime
 - `oracledb` `^26.0.0` — runtime
 
-**Desenvolvimento (13)**
+**Desenvolvimento (14)**
 
 - `@biomejs/biome` `^2.5.15` — dev
 - `@resvg/resvg-js` `^2.6.2` — dev
@@ -50,6 +50,7 @@ e os riscos das dependências **diretas** relevantes.
 - `c8` `^12.0.0` — dev
 - `esbuild` `^0.28.2` — dev
 - `fast-check` `^4.11.0` — dev
+- `markdown-it` `^14.3.3` — dev
 - `typescript` `^7.0.2` — dev
 <!-- brain:auto:end -->
 

@@ -1,0 +1,172 @@
+<!doctype html>
+<!-- GENERATED FROM docs/wiki — DO NOT EDIT -->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Running SQL Scripts — utPLSQL Test Runner</title>
+  <meta name="description" content="Run arbitrary SQL/PL/SQL scripts (migrations, seeds, setup) against an Oracle connection profile — without leaving VSCode. Output goes to the &quot;utPLSQL Script&quot; O" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://thepaneb.github.io/vscode-utplsql/docs/SQL-scripts.html" />
+  <link rel="icon" href="../favicon.png" sizes="128x128" type="image/png" />
+  <link rel="stylesheet" href="docs.css" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="../">utPLSQL Test Runner</a>
+    <a class="muted" href="https://github.com/thepaneb/vscode-utplsql">GitHub</a>
+  </header>
+  <div class="shell">
+    <aside class="nav"><p><a href="index.html">Documentation home</a></p><ul>
+<li><strong>Getting Started</strong>
+<ul>
+<li><a href="Installation-and-requirements.html">Installation and Requirements</a></li>
+<li><a href="Connection.html">Connection Setup</a></li>
+</ul>
+</li>
+<li><strong>Usage</strong>
+<ul>
+<li><a href="Quick-start.html">Quick Start Guide</a></li>
+<li><a href="Test-explorer.html">Test Explorer</a></li>
+<li><a href="Editor-integration.html">Editor Integration</a></li>
+<li><a href="Coverage.html">Code Coverage</a></li>
+<li><a href="SQL-scripts.html">SQL Scripts</a></li>
+<li><a href="Reporters.html">Custom Reporters</a></li>
+</ul>
+</li>
+<li><strong>Advanced Tools</strong>
+<ul>
+<li><a href="Oracle-direct-execution.html">Direct Oracle Execution</a></li>
+<li><a href="Debugger.html">PL/SQL Debugger</a></li>
+<li><a href="Connection-profiles.html">Connection Profiles</a></li>
+<li><a href="Diagnostics-and-quick-fix.html">Diagnostics and Quick-fix</a></li>
+<li><a href="Tree-organization.html">Tree Organization</a></li>
+</ul>
+</li>
+<li><strong>Reference</strong>
+<ul>
+<li><a href="Configuration.html">Settings</a></li>
+<li><a href="Configuration-examples.html">Configuration Examples</a></li>
+<li><a href="Commands.html">Commands</a></li>
+<li><a href="Internationalization.html">Internationalization (i18n)</a></li>
+<li><a href="Database-requirements.html">Database Requirements (Grants)</a></li>
+</ul>
+</li>
+<li><strong>Development</strong>
+<ul>
+<li><a href="Architecture.html">Architecture</a></li>
+<li><a href="Contributing.html">Contributing</a></li>
+<li><a href="Tests.html">Tests</a></li>
+<li><a href="PRDs.html">PRDs and Roadmap</a></li>
+</ul>
+</li>
+<li><strong>Help</strong>
+<ul>
+<li><a href="Troubleshooting.html">Troubleshooting</a></li>
+<li><a href="FAQ.html">FAQ</a></li>
+</ul>
+</li>
+</ul>
+</aside>
+    <main class="doc"><!-- GENERATED FROM docs/brain/70-Wiki/SQL-scripts.md — DO NOT EDIT -->
+<h1 id="running-sql-scripts">Running SQL Scripts</h1>
+<p>Run arbitrary SQL/PL/SQL scripts (migrations, seeds, setup) against an Oracle
+connection profile — without leaving VSCode. Output goes to the <strong>&quot;utPLSQL
+Script&quot;</strong> Output channel, one line per statement.</p>
+<p>Error and UX messages are localized. The per-statement technical output
+(<code>[n] ok</code>, affected rows, <code>[dbms]</code> lines) stays in English as diagnostic data.</p>
+<blockquote>
+<p>Introduced in PRD-62.</p>
+</blockquote>
+<h2 id="commands">Commands</h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it runs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>utPLSQL: Run script</code> (<code>utplsql.runScript</code>)</td>
+<td>The script open in the editor</td>
+</tr>
+<tr>
+<td><code>utPLSQL: Run script file</code> (<code>utplsql.runScriptFile</code>)</td>
+<td>An Explorer script file (decoded with the profile <code>charset</code>)</td>
+</tr>
+<tr>
+<td><code>utPLSQL: Run script folder</code> (<code>utplsql.runScriptFolder</code>)</td>
+<td>Every matching file in a folder, in alphabetical order</td>
+</tr>
+</tbody>
+</table>
+<p>All three ask for a connection <strong>profile</strong> in a QuickPick after invocation. The
+right-click context menu exposes them on <code>.sql</code>/<code>.pks</code>/<code>.pkb</code>/<code>.fnc</code>/<code>.prc</code>/<code>.trg</code>
+files and folders.</p>
+<h2 id="statement-splitting">Statement splitting</h2>
+<ul>
+<li><strong>PL/SQL blocks</strong> (<code>BEGIN</code>/<code>DECLARE</code>/<code>CREATE … FUNCTION, PROCEDURE, PACKAGE, TRIGGER, TYPE</code>) are terminated by <code>/</code> on its own line.</li>
+<li><strong>Other statements</strong> are terminated by <code>;</code>.</li>
+<li>Comments and string literals never break the split.</li>
+<li>Setup is lazy at the first <code>;</code>/<code>/</code>, so a header may span several lines.</li>
+</ul>
+<p>The trailing <code>;</code> (client terminator) is stripped from SQL statements before
+sending: Oracle 19c/21c reject it (<code>ORA-00933</code>/<code>ORA-00922</code>), even though 23ai
+tolerates it. PL/SQL blocks keep the <code>;</code> of <code>END;</code>.</p>
+<p>SQL*Plus client directives at the start of a statement (<code>PROMPT</code>, <code>SHOW ERRORS</code>,
+<code>SET</code>, <code>SPOOL</code>, <code>@file</code>, …) are ignored. <code>SET</code> is only skipped when it starts a
+statement, so <code>UPDATE … SET …</code> keeps working.</p>
+<h2 id="charset">Charset</h2>
+<p>The profile <code>charset</code> (<code>utf8</code>, <code>latin1</code>, <code>win1252</code>) applies to
+<code>runScriptFile</code>/<code>runScriptFolder</code> — files are read as bytes and decoded.
+For <code>runScript</code> (editor) the text is already decoded by VSCode, so the charset
+does not apply.</p>
+<h2 id="settings">Settings</h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>utplsql.scriptRunner.stopOnError</code></td>
+<td><code>true</code></td>
+<td>Stop on the first failure (<code>false</code> = keep logging the rest)</td>
+</tr>
+<tr>
+<td><code>utplsql.scriptRunner.autoCommit</code></td>
+<td><code>true</code></td>
+<td><code>autoCommit</code> on each statement</td>
+</tr>
+<tr>
+<td><code>utplsql.scriptRunner.filePattern</code></td>
+<td><code>**/*.{sql,pks,pkb,fnc,prc,trg}</code></td>
+<td>Globs to list files when running a folder</td>
+</tr>
+<tr>
+<td><code>utplsql.scriptRunner.dbmsOutput</code></td>
+<td><code>false</code></td>
+<td>Capture and display <code>DBMS_OUTPUT</code></td>
+</tr>
+<tr>
+<td><code>utplsql.scriptRunner.timeoutSeconds</code></td>
+<td><code>300</code></td>
+<td>Per-statement timeout (<code>callTimeout</code>)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="output">Output</h2>
+<p>Each statement is logged as:</p>
+<pre><code>[N] (ok|erro) &lt;ms&gt; — &lt;summary&gt;
+</code></pre>
+<p>Cancellation is supported (the current statement is interrupted via
+<code>conn.break()</code>), and the connection password is always masked in logs/output.</p>
+</main>
+  </div>
+  <footer class="foot">Generated from the project vault · <a href="../">home</a></footer>
+</body>
+</html>

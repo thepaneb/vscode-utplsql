@@ -1,0 +1,125 @@
+<!doctype html>
+<!-- GENERATED FROM docs/wiki — DO NOT EDIT -->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Performance and tracing — utPLSQL Test Runner</title>
+  <meta name="description" content="The extension keeps tracing and performance measurement opt-in. Both are off by default and have negligible overhead when disabled." />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://thepaneb.github.io/vscode-utplsql/docs/Performance.html" />
+  <link rel="icon" href="../favicon.png" sizes="128x128" type="image/png" />
+  <link rel="stylesheet" href="docs.css" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="../">utPLSQL Test Runner</a>
+    <a class="muted" href="https://github.com/thepaneb/vscode-utplsql">GitHub</a>
+  </header>
+  <div class="shell">
+    <aside class="nav"><p><a href="index.html">Documentation home</a></p><ul>
+<li><strong>Getting Started</strong>
+<ul>
+<li><a href="Installation-and-requirements.html">Installation and Requirements</a></li>
+<li><a href="Connection.html">Connection Setup</a></li>
+</ul>
+</li>
+<li><strong>Usage</strong>
+<ul>
+<li><a href="Quick-start.html">Quick Start Guide</a></li>
+<li><a href="Test-explorer.html">Test Explorer</a></li>
+<li><a href="Editor-integration.html">Editor Integration</a></li>
+<li><a href="Coverage.html">Code Coverage</a></li>
+<li><a href="SQL-scripts.html">SQL Scripts</a></li>
+<li><a href="Reporters.html">Custom Reporters</a></li>
+</ul>
+</li>
+<li><strong>Advanced Tools</strong>
+<ul>
+<li><a href="Oracle-direct-execution.html">Direct Oracle Execution</a></li>
+<li><a href="Debugger.html">PL/SQL Debugger</a></li>
+<li><a href="Connection-profiles.html">Connection Profiles</a></li>
+<li><a href="Diagnostics-and-quick-fix.html">Diagnostics and Quick-fix</a></li>
+<li><a href="Tree-organization.html">Tree Organization</a></li>
+</ul>
+</li>
+<li><strong>Reference</strong>
+<ul>
+<li><a href="Configuration.html">Settings</a></li>
+<li><a href="Configuration-examples.html">Configuration Examples</a></li>
+<li><a href="Commands.html">Commands</a></li>
+<li><a href="Internationalization.html">Internationalization (i18n)</a></li>
+<li><a href="Database-requirements.html">Database Requirements (Grants)</a></li>
+</ul>
+</li>
+<li><strong>Development</strong>
+<ul>
+<li><a href="Architecture.html">Architecture</a></li>
+<li><a href="Contributing.html">Contributing</a></li>
+<li><a href="Tests.html">Tests</a></li>
+<li><a href="PRDs.html">PRDs and Roadmap</a></li>
+</ul>
+</li>
+<li><strong>Help</strong>
+<ul>
+<li><a href="Troubleshooting.html">Troubleshooting</a></li>
+<li><a href="FAQ.html">FAQ</a></li>
+</ul>
+</li>
+</ul>
+</aside>
+    <main class="doc"><!-- GENERATED FROM docs/brain/70-Wiki/Performance.md — DO NOT EDIT -->
+<h1 id="performance-and-tracing">Performance and tracing</h1>
+<!-- prd:PRD-102 -->
+<p>The extension keeps tracing and performance measurement <strong>opt-in</strong>. Both are
+off by default and have negligible overhead when disabled.</p>
+<h2 id="trace">Trace</h2>
+<p><code>utplsql.trace</code> (boolean, default <code>false</code>) emits verbose per-event lines in the
+<strong>utPLSQL</strong> output channel: the run targets, generated SQL and per-event test
+information. Use it only while diagnosing a problem; it is intentionally not
+enabled by <code>UTPLSQL_DEBUG=1</code>.</p>
+<h2 id="performance-phases">Performance phases</h2>
+<p><code>utplsql.perf.enabled</code> (boolean, default <code>false</code>) measures five phases:</p>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>What it covers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>discovery</code></td>
+<td>workspace/DB discovery of suites</td>
+</tr>
+<tr>
+<td><code>buildTree</code></td>
+<td>Test Explorer tree construction</td>
+</tr>
+<tr>
+<td><code>run</code></td>
+<td><code>ut_runner.run</code> (blocking)</td>
+</tr>
+<tr>
+<td><code>poll</code></td>
+<td>200 ms buffer polling (documentation/JUnit/Cobertura/HTML)</td>
+</tr>
+<tr>
+<td><code>parseXml</code></td>
+<td>JUnit/Cobertura parsing and result/coverage application</td>
+</tr>
+</tbody>
+</table>
+<p>When <code>utplsql.perf.reportFile</code> is set, each measurement is appended as <strong>one
+JSON line</strong> to that file (absolute, or relative to the first workspace folder).
+The file is created on demand; <code>test-results/perf-report.jsonl</code> is
+git-ignored and used by the performance harness.</p>
+<h2 id="safety">Safety</h2>
+<p>Tracing and performance samples never include passwords or unmasked connection
+strings (<code>SEC-002</code>, <code>BR-CONN-020</code>). A write failure in the report file becomes a
+warning and never interrupts a test run.</p>
+</main>
+  </div>
+  <footer class="foot">Generated from the project vault · <a href="../">home</a></footer>
+</body>
+</html>

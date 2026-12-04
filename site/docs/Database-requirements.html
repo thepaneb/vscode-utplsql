@@ -1,0 +1,250 @@
+<!doctype html>
+<!-- GENERATED FROM docs/wiki — DO NOT EDIT -->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Database requirements — utPLSQL Test Runner</title>
+  <meta name="description" content="Grants and configurations required on the Oracle database to use the extension with all features." />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://thepaneb.github.io/vscode-utplsql/docs/Database-requirements.html" />
+  <link rel="icon" href="../favicon.png" sizes="128x128" type="image/png" />
+  <link rel="stylesheet" href="docs.css" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="../">utPLSQL Test Runner</a>
+    <a class="muted" href="https://github.com/thepaneb/vscode-utplsql">GitHub</a>
+  </header>
+  <div class="shell">
+    <aside class="nav"><p><a href="index.html">Documentation home</a></p><ul>
+<li><strong>Getting Started</strong>
+<ul>
+<li><a href="Installation-and-requirements.html">Installation and Requirements</a></li>
+<li><a href="Connection.html">Connection Setup</a></li>
+</ul>
+</li>
+<li><strong>Usage</strong>
+<ul>
+<li><a href="Quick-start.html">Quick Start Guide</a></li>
+<li><a href="Test-explorer.html">Test Explorer</a></li>
+<li><a href="Editor-integration.html">Editor Integration</a></li>
+<li><a href="Coverage.html">Code Coverage</a></li>
+<li><a href="SQL-scripts.html">SQL Scripts</a></li>
+<li><a href="Reporters.html">Custom Reporters</a></li>
+</ul>
+</li>
+<li><strong>Advanced Tools</strong>
+<ul>
+<li><a href="Oracle-direct-execution.html">Direct Oracle Execution</a></li>
+<li><a href="Debugger.html">PL/SQL Debugger</a></li>
+<li><a href="Connection-profiles.html">Connection Profiles</a></li>
+<li><a href="Diagnostics-and-quick-fix.html">Diagnostics and Quick-fix</a></li>
+<li><a href="Tree-organization.html">Tree Organization</a></li>
+</ul>
+</li>
+<li><strong>Reference</strong>
+<ul>
+<li><a href="Configuration.html">Settings</a></li>
+<li><a href="Configuration-examples.html">Configuration Examples</a></li>
+<li><a href="Commands.html">Commands</a></li>
+<li><a href="Internationalization.html">Internationalization (i18n)</a></li>
+<li><a href="Database-requirements.html">Database Requirements (Grants)</a></li>
+</ul>
+</li>
+<li><strong>Development</strong>
+<ul>
+<li><a href="Architecture.html">Architecture</a></li>
+<li><a href="Contributing.html">Contributing</a></li>
+<li><a href="Tests.html">Tests</a></li>
+<li><a href="PRDs.html">PRDs and Roadmap</a></li>
+</ul>
+</li>
+<li><strong>Help</strong>
+<ul>
+<li><a href="Troubleshooting.html">Troubleshooting</a></li>
+<li><a href="FAQ.html">FAQ</a></li>
+</ul>
+</li>
+</ul>
+</aside>
+    <main class="doc"><!-- GENERATED FROM docs/brain/70-Wiki/Database-requirements.md — DO NOT EDIT -->
+<h1 id="database-requirements">Database requirements</h1>
+<!-- prd:PRD-123 --> <!-- prd:PRD-124 -->
+<p>Grants and configurations required on the Oracle database to use the extension
+with all features.</p>
+<h2 id="oracle-utplsql-compatibility">Oracle / utPLSQL compatibility</h2>
+<table>
+<thead>
+<tr>
+<th>Oracle</th>
+<th>utPLSQL</th>
+<th>Character set</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>18c+</td>
+<td>v3.2.x / v3.1.x</td>
+<td><code>AL32UTF8</code></td>
+<td>Recommended.</td>
+</tr>
+<tr>
+<td>12.2</td>
+<td><strong>v3.1.x only</strong></td>
+<td>prefer <code>AL32UTF8</code></td>
+<td>v3.2.x fails to compile (<code>PLS-00222</code>). Legacy <code>WE8DEC</code> loses non-representable chars.</td>
+</tr>
+<tr>
+<td>11.2 (11g R2)</td>
+<td><strong>v3.1.x only</strong></td>
+<td>prefer <code>AL32UTF8</code></td>
+<td><strong>Thick mode required</strong> (thin starts at 12.1; Instant Client <strong>19c+</strong>); coverage via <code>DBMS_PROFILER</code>.</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>The thin driver uses <strong>always <code>AL32UTF8</code></strong> and ignores <code>NLS_LANG</code>; the server
+converts to the database character set. On a <code>WE8DEC</code> database, <code>€</code> becomes
+<code>¿</code> and the extension cannot fix it client-side.</p>
+</blockquote>
+<h2 id="coverage">Coverage</h2>
+<p>Enables the profiler for the schema that runs the tests:</p>
+<pre><code class="language-sql">-- 12.2+ (also 19c/23ai)
+GRANT EXECUTE ON SYS.DBMS_PROFILER TO &lt;schema_that_runs_the_tests&gt;;
+GRANT EXECUTE ON SYS.DBMS_PLSQL_CODE_COVERAGE TO &lt;schema_that_runs_the_tests&gt;;
+-- 11.2 (11g): only DBMS_PROFILER (DBMS_PLSQL_CODE_COVERAGE is 12.2+)
+</code></pre>
+<p>Without these grants, tests will run but coverage will come back <strong>empty</strong> (0%).</p>
+<blockquote>
+<p>On Oracle <strong>11.2 (11g)</strong> grant only <code>DBMS_PROFILER</code>;
+<code>DBMS_PLSQL_CODE_COVERAGE</code> was introduced in <strong>12.2</strong>. The
+<code>Copy coverage grants to clipboard</code> command copies both statements — ignore
+the second one on 11g.</p>
+</blockquote>
+<blockquote>
+<p>Thick mode requires Oracle Instant Client <strong>19c+</strong> (node-oracledb 26); the
+driver loads <strong><code>libclntsh.so</code>/<code>libclntsh.dylib</code> by the standard name</strong>, so a
+versioned file (<code>libclntsh.so.19.1</code>) is not loaded directly. The 11g axis uses
+Instant Client 23.0 in the matrix.</p>
+</blockquote>
+<h2 id="test-discovery-in-other-schemas">Test discovery in OTHER schemas</h2>
+<p>When utPLSQL is installed in <strong>shared</strong> mode (owner <code>UT3</code> with tests in
+separate application schemas), the utPLSQL owner needs to <strong>read the
+dictionary</strong> of the application schemas:</p>
+<pre><code class="language-sql">GRANT SELECT ON SYS.DBA_SOURCE     TO &lt;ut3_owner&gt;;
+GRANT SELECT ON SYS.DBA_OBJECTS    TO &lt;ut3_owner&gt;;
+GRANT SELECT ON SYS.DBA_PROCEDURES TO &lt;ut3_owner&gt;;
+</code></pre>
+<p><strong>Important:</strong></p>
+<ul>
+<li><strong><code>SELECT ANY DICTIONARY</code> alone is NOT enough</strong> — direct grants on
+these views are required (due to <code>dbms_assert.sql_object_name</code> in
+definer context).</li>
+<li>The utPLSQL <strong>DDL trigger</strong> must also be installed (keeps the annotation
+cache up to date after code changes).</li>
+</ul>
+<p>Verification (as the owner):</p>
+<pre><code class="language-sql">SELECT ut_metadata.get_source_view_name FROM dual;
+-- should return: dba_source
+</code></pre>
+<h2 id="schema-architecture">Schema architecture</h2>
+<p><img src="images/diagram-schemas.png" alt=""></p>
+<h3 id="shared-install-recommended">Shared install (recommended)</h3>
+<p>Owner <code>UT3</code> receives <code>SELECT ON DBA_SOURCE/OBJECTS/PROCEDURES</code> grants to read
+annotations in application schemas (<code>DEV</code>, <code>TEST</code>, ...).</p>
+<h3 id="per-schema-install">Per-schema install</h3>
+<p>utPLSQL installed <strong>in the same schema</strong> as the tests — no cross-schema grants.</p>
+<blockquote>
+<p>In <strong>per-schema</strong> installs, <code>DBA_SOURCE</code>/<code>DBA_OBJECTS</code>/
+<code>DBA_PROCEDURES</code> grants are <strong>not</strong> required — the framework reads its
+own source.</p>
+</blockquote>
+<h2 id="shared-install-runner-coverage-and-synonyms">Shared install — runner, coverage and synonyms</h2>
+<p>The schema that runs the tests needs direct grants on the runner buffer and on
+the profiler tables used by the Cobertura reporter. Grants do <strong>not</strong> create
+synonyms: the test packages call <code>ut.expect</code> unqualified and the
+<code>UT_COVERAGE_*</code> packages use <code>AUTHID CURRENT_USER</code> to read <code>DBMSPCC_*</code> from the
+current schema.</p>
+<pre><code class="language-sql">-- As DBA (or the UT3 owner):
+GRANT SELECT, INSERT, UPDATE, DELETE ON UT3.UT_OUTPUT_BUFFER_TMP      TO &lt;schema&gt;;
+GRANT SELECT, INSERT, UPDATE, DELETE ON UT3.UT_OUTPUT_BUFFER_INFO_TMP TO &lt;schema&gt;;
+
+GRANT SELECT ON UT3.DBMSPCC_BLOCKS TO &lt;schema&gt;;
+GRANT SELECT ON UT3.DBMSPCC_RUNS   TO &lt;schema&gt;;
+GRANT SELECT ON UT3.DBMSPCC_UNITS  TO &lt;schema&gt;;
+
+GRANT EXECUTE ON UT3.UT               TO &lt;schema&gt;;
+GRANT EXECUTE ON UT3.UT_RUNNER        TO &lt;schema&gt;;
+GRANT EXECUTE ON UT3.UT_VARCHAR2_LIST TO &lt;schema&gt;;
+GRANT EXECUTE ON UT3.UT_REPORTERS     TO &lt;schema&gt;;
+
+-- Run in the test schema (or prefix with &lt;schema&gt;. as DBA):
+CREATE OR REPLACE SYNONYM UT               FOR UT3.UT;
+CREATE OR REPLACE SYNONYM UT_RUNNER        FOR UT3.UT_RUNNER;
+CREATE OR REPLACE SYNONYM UT_VARCHAR2_LIST FOR UT3.UT_VARCHAR2_LIST;
+CREATE OR REPLACE SYNONYM UT_REPORTERS     FOR UT3.UT_REPORTERS;
+CREATE OR REPLACE SYNONYM DBMSPCC_BLOCKS   FOR UT3.DBMSPCC_BLOCKS;
+CREATE OR REPLACE SYNONYM DBMSPCC_RUNS     FOR UT3.DBMSPCC_RUNS;
+CREATE OR REPLACE SYNONYM DBMSPCC_UNITS    FOR UT3.DBMSPCC_UNITS;
+</code></pre>
+<blockquote>
+<p>The extension qualifies <code>ut_runner</code>, <code>ut_varchar2_list</code>, <code>ut_reporters</code> and the
+reporter constructors with the discovered owner. The <code>UT</code> and <code>DBMSPCC_*</code>
+synonyms remain required for the test code and the current-user coverage
+helper. Without the <code>DBMSPCC_*</code> synonyms, coverage fails with
+<code>ORA-00942: table or view &quot;&lt;schema&gt;.DBMSPCC_BLOCKS&quot; does not exist</code>.</p>
+</blockquote>
+<h2 id="pl-sql-debugging-dbms_debug">PL/SQL debugging (<code>DBMS_DEBUG</code>)</h2>
+<p>To debug tests (Debug Adapter <code>utplsql</code>), the schema that runs the tests needs:</p>
+<pre><code class="language-sql">GRANT DEBUG CONNECT SESSION      TO &lt;schema_that_runs_the_tests&gt;;
+GRANT EXECUTE ON SYS.DBMS_DEBUG  TO &lt;schema_that_runs_the_tests&gt;;
+</code></pre>
+<p>The target package must also be compiled with <strong>debug information</strong>: Oracle
+strips it at <code>PLSQL_OPTIMIZE_LEVEL = 2</code> (the default). Compile with
+<code>PLSQL_OPTIMIZE_LEVEL &lt;= 1</code> (or <code>ALTER PACKAGE &lt;pkg&gt; COMPILE DEBUG PLSQL_OPTIMIZE_LEVEL = 1</code>, or use the <strong><code>utPLSQL: Compile for Debug</code></strong>
+command), otherwise breakpoints are silently ignored.</p>
+<blockquote>
+<p><code>ALTER ... COMPILE DEBUG</code> alone only sets <code>PLSQL_DEBUG</code> and keeps the
+optimizer level — it must be combined with <code>PLSQL_OPTIMIZE_LEVEL = 1</code>.</p>
+</blockquote>
+<h2 id="full-verification">Full verification</h2>
+<p>Run this script as DBA to audit the configuration:</p>
+<pre><code class="language-sql">-- 1. Check if utPLSQL is installed (shared owner)
+SELECT ut_runner.version() FROM dual;
+
+-- 2. Check profiler grants (coverage)
+SELECT grantee, table_name, privilege
+FROM dba_tab_privs
+WHERE table_name IN ('DBMS_PROFILER', 'DBMS_PLSQL_CODE_COVERAGE')
+  AND grantee IN ('UT3', 'DEV', 'TEST');
+
+-- 3. Check dictionary grants (cross-schema discovery)
+SELECT grantee, table_name, privilege
+FROM dba_tab_privs
+WHERE table_name IN ('DBA_SOURCE', 'DBA_OBJECTS', 'DBA_PROCEDURES')
+  AND grantee = 'UT3';
+
+-- 4. Check utPLSQL source view
+SELECT ut_metadata.get_source_view_name FROM dual;
+-- Expected: dba_source (shared) or all_source (per-schema)
+
+-- 5. Check runner buffer grants
+SELECT grantee, table_name, privilege
+FROM dba_tab_privs
+WHERE table_name IN ('UT_OUTPUT_BUFFER_TMP', 'UT_OUTPUT_BUFFER_INFO_TMP')
+  AND grantee IN ('UT3', 'DEV', 'TEST', 'PUBLIC');
+
+-- 6. Check the synonyms used by test code and coverage
+SELECT owner, synonym_name, table_owner, table_name
+FROM dba_synonyms
+WHERE synonym_name IN ('UT', 'UT_RUNNER', 'UT_VARCHAR2_LIST', 'UT_REPORTERS',
+                       'DBMSPCC_BLOCKS', 'DBMSPCC_RUNS', 'DBMSPCC_UNITS')
+  AND owner IN ('DEV', 'TEST', 'PUBLIC');
+</code></pre>
+</main>
+  </div>
+  <footer class="foot">Generated from the project vault · <a href="../">home</a></footer>
+</body>
+</html>

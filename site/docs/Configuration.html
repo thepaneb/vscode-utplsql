@@ -1,0 +1,1038 @@
+<!doctype html>
+<!-- GENERATED FROM docs/wiki — DO NOT EDIT -->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Configuration (settings) — utPLSQL Test Runner</title>
+  <meta name="description" content="The complete, generated list is below. The sections after it are curated by theme and remain the narrative reference; both are checked by docs:check." />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://thepaneb.github.io/vscode-utplsql/docs/Configuration.html" />
+  <link rel="icon" href="../favicon.png" sizes="128x128" type="image/png" />
+  <link rel="stylesheet" href="docs.css" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="../">utPLSQL Test Runner</a>
+    <a class="muted" href="https://github.com/thepaneb/vscode-utplsql">GitHub</a>
+  </header>
+  <div class="shell">
+    <aside class="nav"><p><a href="index.html">Documentation home</a></p><ul>
+<li><strong>Getting Started</strong>
+<ul>
+<li><a href="Installation-and-requirements.html">Installation and Requirements</a></li>
+<li><a href="Connection.html">Connection Setup</a></li>
+</ul>
+</li>
+<li><strong>Usage</strong>
+<ul>
+<li><a href="Quick-start.html">Quick Start Guide</a></li>
+<li><a href="Test-explorer.html">Test Explorer</a></li>
+<li><a href="Editor-integration.html">Editor Integration</a></li>
+<li><a href="Coverage.html">Code Coverage</a></li>
+<li><a href="SQL-scripts.html">SQL Scripts</a></li>
+<li><a href="Reporters.html">Custom Reporters</a></li>
+</ul>
+</li>
+<li><strong>Advanced Tools</strong>
+<ul>
+<li><a href="Oracle-direct-execution.html">Direct Oracle Execution</a></li>
+<li><a href="Debugger.html">PL/SQL Debugger</a></li>
+<li><a href="Connection-profiles.html">Connection Profiles</a></li>
+<li><a href="Diagnostics-and-quick-fix.html">Diagnostics and Quick-fix</a></li>
+<li><a href="Tree-organization.html">Tree Organization</a></li>
+</ul>
+</li>
+<li><strong>Reference</strong>
+<ul>
+<li><a href="Configuration.html">Settings</a></li>
+<li><a href="Configuration-examples.html">Configuration Examples</a></li>
+<li><a href="Commands.html">Commands</a></li>
+<li><a href="Internationalization.html">Internationalization (i18n)</a></li>
+<li><a href="Database-requirements.html">Database Requirements (Grants)</a></li>
+</ul>
+</li>
+<li><strong>Development</strong>
+<ul>
+<li><a href="Architecture.html">Architecture</a></li>
+<li><a href="Contributing.html">Contributing</a></li>
+<li><a href="Tests.html">Tests</a></li>
+<li><a href="PRDs.html">PRDs and Roadmap</a></li>
+</ul>
+</li>
+<li><strong>Help</strong>
+<ul>
+<li><a href="Troubleshooting.html">Troubleshooting</a></li>
+<li><a href="FAQ.html">FAQ</a></li>
+</ul>
+</li>
+</ul>
+</aside>
+    <main class="doc"><!-- GENERATED FROM docs/brain/70-Wiki/Configuration.md — DO NOT EDIT -->
+<h1 id="configuration-settings">Configuration (settings)</h1>
+<!-- prd:PRD-101 --> <!-- prd:PRD-102 -->
+<h2 id="generated-settings-reference">Generated settings reference</h2>
+<blockquote>
+<p>The complete, generated list is below. The sections after it are curated by
+theme and remain the narrative reference; both are checked by <code>docs:check</code>.</p>
+</blockquote>
+<!-- brain:auto:start:settings -->
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>utplsql.activeProfile</code></td>
+<td><code>&quot;&quot;</code></td>
+<td>ID of the active profile (<code>utplsql.profiles</code>). When set, overrides <code>utplsql.connection</code>.</td>
+</tr>
+<tr>
+<td><code>utplsql.additionalReporters</code></td>
+<td><code>[]</code></td>
+<td>Additional reporters to include on every run (e.g. <code>[&quot;ut_coverage_html_reporter&quot;]</code>). The default reporters (documentation and junit) are always included and don't need to be listed; the coverage reporter is added only when running with coverage.</td>
+</tr>
+<tr>
+<td><code>utplsql.autoRun</code></td>
+<td><code>off</code></td>
+<td>Auto-run on save (watch mode): <code>off</code> or <code>onSave</code> (re-runs the suites of the saved <code>.pks</code>).</td>
+</tr>
+<tr>
+<td><code>utplsql.autoRunDelayMs</code></td>
+<td><code>500</code></td>
+<td>Debounce (ms) per file for auto-run; rapid saves of the same file trigger a single run.</td>
+</tr>
+<tr>
+<td><code>utplsql.autoRunQueue</code></td>
+<td><code>skip</code></td>
+<td>What to do when auto-run fires during a run: <code>skip</code> ignores it, <code>replace</code> reschedules it.</td>
+</tr>
+<tr>
+<td><code>utplsql.codeLens.enabled</code></td>
+<td><code>true</code></td>
+<td>Shows Run/Run with Coverage CodeLens buttons over <code>%suite</code> and <code>%test</code>.</td>
+</tr>
+<tr>
+<td><code>utplsql.compilationDiagnostics.enabled</code></td>
+<td><code>true</code></td>
+<td>Shows PL/SQL compilation errors from the database (<code>ALL_ERRORS</code>) as underlines in the editor and in the Problems Panel (source &quot;utPLSQL Compilation&quot;).</td>
+</tr>
+<tr>
+<td><code>utplsql.connection</code></td>
+<td><code>&quot;&quot;</code></td>
+<td>Oracle connection. <strong>Leave empty</strong> and use the <code>UTPLSQL_CONN</code> environment variable to avoid storing the password. If both are empty, the extension asks (keeps it only in the session).</td>
+</tr>
+<tr>
+<td><code>utplsql.connections.tnsAdminPath</code></td>
+<td><code>&quot;&quot;</code></td>
+<td>Directory with <code>tnsnames.ora</code> to resolve <strong>TNS aliases in the thin driver</strong>. Resolution: this setting → user/machine value of <code>sqldeveloper.connections.tnsConfiguration.path</code> → <code>TNS_ADMIN</code> env var. Easy Connect keeps working.</td>
+</tr>
+<tr>
+<td><code>utplsql.coverage.excludeObjectExpr</code></td>
+<td><code>&quot;&quot;</code></td>
+<td>Regex of objects to exclude from coverage (e.g. <code>^UT_</code> for the utPLSQL framework).</td>
+</tr>
+<tr>
+<td><code>utplsql.coverage.excludeObjects</code></td>
+<td><code>[]</code></td>
+<td>Objects to exclude from coverage, as <code>OWNER.NAME</code> (e.g. <code>[&quot;UT3.UT_COVERAGE&quot;]</code>).</td>
+</tr>
+<tr>
+<td><code>utplsql.coverage.excludeSchemaExpr</code></td>
+<td><code>&quot;&quot;</code></td>
+<td>Regex of schemas to exclude from coverage.</td>
+</tr>
+<tr>
+<td><code>utplsql.coverage.htmlReport</code></td>
+<td><code>false</code></td>
+<td>Writes the utPLSQL HTML coverage report to <code>test-results/coverage.html</code> and offers <strong>Open in Browser</strong> / <strong>Save to file…</strong> after the run (fire-and-forget).</td>
+</tr>
+<tr>
+<td><code>utplsql.coverage.includeObjectExpr</code></td>
+<td><code>&quot;&quot;</code></td>
+<td>Regex of objects to include in coverage.</td>
+</tr>
+<tr>
+<td><code>utplsql.coverage.includeObjects</code></td>
+<td><code>[]</code></td>
+<td>Objects to include in coverage, as <code>OWNER.NAME</code> (e.g. <code>[&quot;APP.MY_PKG&quot;]</code>). Useful for dynamically reached objects.</td>
+</tr>
+<tr>
+<td><code>utplsql.coverage.includeSchemaExpr</code></td>
+<td><code>&quot;&quot;</code></td>
+<td>Regex of schemas to include in coverage (e.g. <code>^APP$</code>).</td>
+</tr>
+<tr>
+<td><code>utplsql.coverage.schemes</code></td>
+<td><code>[]</code></td>
+<td>Covered schemas (<code>a_coverage_schemes</code>). Empty = the connection user (or <code>utplsql.coverageOwner</code>).</td>
+</tr>
+<tr>
+<td><code>utplsql.coverageOwner</code></td>
+<td><code>&quot;&quot;</code></td>
+<td>Schema owner of the covered objects. Empty = uses the connection user (uppercase).</td>
+</tr>
+<tr>
+<td><code>utplsql.dbmsOutput</code></td>
+<td><code>false</code></td>
+<td>Enables <code>DBMS_OUTPUT</code> in the test session. Useful for debugging.</td>
+</tr>
+<tr>
+<td><code>utplsql.debugger.compileOnDebug</code></td>
+<td><code>false</code></td>
+<td>Compiles the object with debug information (<code>ALTER … COMPILE DEBUG PLSQL_OPTIMIZE_LEVEL = 1</code>) before starting the debug session.</td>
+</tr>
+<tr>
+<td><code>utplsql.debugger.enabled</code></td>
+<td><code>true</code></td>
+<td>Enables PL/SQL test debugging (<code>DBMS_DEBUG</code>). Requires <code>node-oracledb</code> + grants. Compile the target package with debug info (<code>PLSQL_OPTIMIZE_LEVEL &lt;= 1</code>) and grant <code>DEBUG CONNECT SESSION</code> + <code>EXECUTE ON SYS.DBMS_DEBUG</code>.</td>
+</tr>
+<tr>
+<td><code>utplsql.debugger.stopOnException</code></td>
+<td><code>true</code></td>
+<td>Pauses on PL/SQL exceptions during debugging.</td>
+</tr>
+<tr>
+<td><code>utplsql.debugger.timeoutSeconds</code></td>
+<td><code>300</code></td>
+<td>Timeout (s) of the debug session.</td>
+</tr>
+<tr>
+<td><code>utplsql.decorations.enabled</code></td>
+<td><code>true</code></td>
+<td>Shows pass/fail decorations on <code>%suite</code> and <code>%test</code> lines after execution.</td>
+</tr>
+<tr>
+<td><code>utplsql.discovery.cacheTtlSeconds</code></td>
+<td><code>30</code></td>
+<td>TTL in seconds for the in-memory Oracle metadata cache (<code>get_suites_info</code>, reporters and the utPLSQL schema prefix). 0 disables the cache.</td>
+</tr>
+<tr>
+<td><code>utplsql.discovery.languageIds</code></td>
+<td><code>[&quot;plsql&quot;, &quot;sql&quot;, &quot;oracle-sql&quot;]</code></td>
+<td>Language IDs treated as PL/SQL for discovery, CodeLens and decorations. Extensions are resolved from the installed extensions and <code>files.associations</code>; use <code>[&quot;plsql&quot;]</code> to avoid scanning <code>.sql</code>.</td>
+</tr>
+<tr>
+<td><code>utplsql.discovery.retryAttempts</code></td>
+<td><code>2</code></td>
+<td>Extra attempts for transient database discovery failures (network/timeout). 0 disables retries; authentication and permission errors are never retried.</td>
+</tr>
+<tr>
+<td><code>utplsql.discovery.source</code></td>
+<td><code>auto</code></td>
+<td>Source of the test tree in <code>schema</code> mode: <code>auto</code> uses the database API (<code>ut_runner.get_suites_info</code>) and falls back to <code>ALL_SOURCE</code>/files when unavailable; <code>database</code> requires the API; <code>file</code> disables database discovery.</td>
+</tr>
+<tr>
+<td><code>utplsql.generate.generateComments</code></td>
+<td><code>true</code></td>
+<td>Adds <code>-- TODO</code> to each generated <code>%test</code>.</td>
+</tr>
+<tr>
+<td><code>utplsql.generate.numberOfTestsPerUnit</code></td>
+<td><code>1</code></td>
+<td><code>%test</code> generated per routine of the production package.</td>
+</tr>
+<tr>
+<td><code>utplsql.generate.testPackagePrefix</code></td>
+<td><code>ut_</code></td>
+<td>Prefix of the generated test package name.</td>
+</tr>
+<tr>
+<td><code>utplsql.generate.testPackageSuffix</code></td>
+<td><code>&quot;&quot;</code></td>
+<td>Suffix of the generated test package name.</td>
+</tr>
+<tr>
+<td><code>utplsql.includePatterns</code></td>
+<td><code>[&quot;**/*.pks&quot;]</code></td>
+<td>Additional globs to discover the specs with <code>%suite</code>/<code>%test</code>. Combined with <code>utplsql.discovery.languageIds</code> and <code>files.associations</code>.</td>
+</tr>
+<tr>
+<td><code>utplsql.language</code></td>
+<td><code>auto</code></td>
+<td>Language of the runtime messages. <code>auto</code> follows VSCode (pt, zh-tw/zh-hk, zh, es, ja, de, fr, it, ko, ru, tr, pl, cs, hu, bg, el, id, ro, sr, th, uk, vi, ar, he, en-gb; otherwise en). Covers the <strong>26 locales</strong>.</td>
+</tr>
+<tr>
+<td><code>utplsql.oracleClientConfigDir</code></td>
+<td><code>&quot;&quot;</code></td>
+<td>Oracle configuration directory (TNS_ADMIN) with <code>sqlnet.ora</code>/<code>tnsnames.ora</code>. Optional; used only by the thick driver.</td>
+</tr>
+<tr>
+<td><code>utplsql.oracleClientLibDir</code></td>
+<td><code>&quot;&quot;</code></td>
+<td>Oracle Instant Client directory. Required when <code>utplsql.oracleClientMode</code> is <code>thick</code> (e.g. <code>C:\\\\oracle\\\\instantclient_23_5</code>). Falls back to the <code>ORACLE_CLIENT_LIB_DIR</code> environment variable when empty.</td>
+</tr>
+<tr>
+<td><code>utplsql.oracleClientMode</code></td>
+<td><code>thin</code></td>
+<td>Driver mode: <code>thin</code> (pure JavaScript, no native client) or <code>thick</code> (uses the Oracle Instant Client). Use <code>thick</code> only for databases that require NNE (Native Network Encryption); requires <code>utplsql.oracleClientLibDir</code> and a window reload.</td>
+</tr>
+<tr>
+<td><code>utplsql.oraclePoolCloseAfterRun</code></td>
+<td><code>true</code></td>
+<td>Closes idle Oracle pool connections when the last run, coverage, export or discovery operation finishes.</td>
+</tr>
+<tr>
+<td><code>utplsql.oraclePoolIncrement</code></td>
+<td><code>1</code></td>
+<td>Increment when expanding the Oracle runner pool (node-oracledb).</td>
+</tr>
+<tr>
+<td><code>utplsql.oraclePoolMax</code></td>
+<td><code>10</code></td>
+<td>Maximum connections in the Oracle runner pool (node-oracledb).</td>
+</tr>
+<tr>
+<td><code>utplsql.oraclePoolMin</code></td>
+<td><code>2</code></td>
+<td>Minimum connections kept in the Oracle runner pool (node-oracledb).</td>
+</tr>
+<tr>
+<td><code>utplsql.oraclePoolPingInterval</code></td>
+<td><code>60</code></td>
+<td>Seconds between health checks of idle pool connections (node-oracledb). <code>0</code> = ping on every checkout.</td>
+</tr>
+<tr>
+<td><code>utplsql.organization</code></td>
+<td><code>file</code></td>
+<td>Tree organization: <code>file</code> (by path), <code>schema</code> (Schema &gt; Package &gt; Suite &gt; Test) or <code>tag</code> (Tag &gt; Suite &gt; Test, from <code>%tags</code>; suites with several tags appear under each tag and untagged ones under &quot;(sem tag)&quot;). In <code>schema</code> mode, suites are also discovered from the database (<code>ut_runner.get_suites_info</code>, falling back to <code>ALL_OBJECTS</code>/<code>ALL_SOURCE</code>) when <code>.pks</code> files are not in the workspace — virtual URI <code>utplsql-db:/</code> (execution and jump to failure work; no CodeLens/decorations). Without local sources, failures and coverage open a <strong>read-only virtual document</strong> (<code>utplsql-source:/</code>, resolved from <code>ALL_SOURCE</code>).</td>
+</tr>
+<tr>
+<td><code>utplsql.organization.schemaPattern</code></td>
+<td><code>db/{schema}/**</code></td>
+<td>Glob pattern to extract the schema from the path. Use <code>{schema}</code> as the placeholder. In <code>schema</code> mode, the directories below the pattern base (e.g. <code>db/*</code>) define the schemas queried in the database.</td>
+</tr>
+<tr>
+<td><code>utplsql.perf.enabled</code></td>
+<td><code>false</code></td>
+<td>Measures discovery, tree build, run, polling and XML parsing phases and emits them as info lines.</td>
+</tr>
+<tr>
+<td><code>utplsql.perf.reportFile</code></td>
+<td><code>&quot;&quot;</code></td>
+<td>When set, each perf measurement is appended as one JSON line to this .jsonl file (absolute or relative to the first workspace folder).</td>
+</tr>
+<tr>
+<td><code>utplsql.profiles</code></td>
+<td><code>[]</code></td>
+<td>Saved Oracle connection profiles (name, connection, and overrides of <code>sourcePath</code>/<code>coverageOwner</code>/etc.) to switch between environments. <strong>Passwords are kept in the OS keychain (VS Code SecretStorage), not in settings</strong> — the <code>connection</code> field stores only <code>user@//host:port/service</code>. Legacy profiles with an inline password are migrated automatically on first use. (Full field reference: <a href="https://github.com/thepaneb/vscode-utplsql/wiki/Configuration">wiki</a>).</td>
+</tr>
+<tr>
+<td><code>utplsql.refreshDebounceMs</code></td>
+<td><code>300</code></td>
+<td>Debounce (ms) to coalesce <code>.pks</code>/<code>.pkb</code> file watcher events before refreshing the Test Explorer.</td>
+</tr>
+<tr>
+<td><code>utplsql.reporter.clientCharacterSet</code></td>
+<td><code>&quot;&quot;</code></td>
+<td>Client charset (<code>a_client_character_set</code>) for the <strong>Run with Reporter (Export)</strong> command. Empty uses the reporter default.</td>
+</tr>
+<tr>
+<td><code>utplsql.reporter.colorConsole</code></td>
+<td><code>false</code></td>
+<td>Enables ANSI color (<code>a_color_console</code>) for textual console reporters in the export.</td>
+</tr>
+<tr>
+<td><code>utplsql.run.randomOrder</code></td>
+<td><code>false</code></td>
+<td>Runs the tests in random order to reveal order dependencies between them.</td>
+</tr>
+<tr>
+<td><code>utplsql.run.randomOrderSeed</code></td>
+<td><code>0</code></td>
+<td>Seed for the random order. <code>0</code> = chosen by the database (not reproducible); &gt; 0 reproduces the same order.</td>
+</tr>
+<tr>
+<td><code>utplsql.scriptRunner.autoCommit</code></td>
+<td><code>true</code></td>
+<td><code>autoCommit</code> on each script statement.</td>
+</tr>
+<tr>
+<td><code>utplsql.scriptRunner.dbmsOutput</code></td>
+<td><code>false</code></td>
+<td>Captures and displays <code>DBMS_OUTPUT</code> during script execution.</td>
+</tr>
+<tr>
+<td><code>utplsql.scriptRunner.filePattern</code></td>
+<td><code>**/*.{sql,pks,pkb,fnc,prc,trg}</code></td>
+<td>Globs to list files when running a script folder.</td>
+</tr>
+<tr>
+<td><code>utplsql.scriptRunner.stopOnError</code></td>
+<td><code>true</code></td>
+<td>Stops script execution on the first failure (<code>false</code> = keeps logging the rest).</td>
+</tr>
+<tr>
+<td><code>utplsql.scriptRunner.timeoutSeconds</code></td>
+<td><code>300</code></td>
+<td>Per-statement timeout (s) for scripts (<code>callTimeout</code>).</td>
+</tr>
+<tr>
+<td><code>utplsql.setupDiagnostics.enabled</code></td>
+<td><code>true</code></td>
+<td>Shows configuration diagnostics (connection, grants, version) and <strong>utPLSQL installation integrity</strong> (invalid objects in the UT3 schema, with &quot;Recompile UT3&quot; quick-fix) with quick-fix actions.</td>
+</tr>
+<tr>
+<td><code>utplsql.showTagsInTree</code></td>
+<td><code>false</code></td>
+<td>Appends the <code>%tags</code> of each suite/test as a <code>[tag1, tag2]</code> suffix on the Test Explorer label.</td>
+</tr>
+<tr>
+<td><code>utplsql.showTestDuration</code></td>
+<td><code>false</code></td>
+<td>Suffixes the duration of the last run to the test item labels (e.g. <code>(1.2s)</code>).</td>
+</tr>
+<tr>
+<td><code>utplsql.sourcePath</code></td>
+<td><code>install</code></td>
+<td>Folder of the production code (to map coverage to files).</td>
+</tr>
+<tr>
+<td><code>utplsql.sqlCoverageEnabled</code></td>
+<td><code>false</code></td>
+<td>Tracks views executed via <code>V$SQL</code> (boolean coverage). Requires <code>GRANT SELECT ON V$SQL</code>.</td>
+</tr>
+<tr>
+<td><code>utplsql.statusBar.enabled</code></td>
+<td><code>true</code></td>
+<td>Shows the test status indicator in the status bar.</td>
+</tr>
+<tr>
+<td><code>utplsql.tags</code></td>
+<td><code>&quot;&quot;</code></td>
+<td>utPLSQL tag expression to filter which tests run (e.g. <code>fast &amp; !integration</code>). Empty runs all.</td>
+</tr>
+<tr>
+<td><code>utplsql.timeoutMinutes</code></td>
+<td><code>60</code></td>
+<td>Timeout in minutes for the test execution.</td>
+</tr>
+<tr>
+<td><code>utplsql.trace</code></td>
+<td><code>false</code></td>
+<td>Emits verbose per-event trace lines (test ids, generated SQL) in the utPLSQL output channel.</td>
+</tr>
+</tbody>
+</table>
+<!-- brain:auto:end -->
+<p>All extension settings, prefixed with <code>utplsql.</code>. Configure them in the
+user or workspace <code>settings.json</code> (<code>.vscode/settings.json</code>).</p>
+<p>Looking for ready-to-use snippets? See <a href="Configuration-examples.html">Configuration Examples</a>.</p>
+<h2 id="connection">Connection</h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>utplsql.connection</code></td>
+<td><code>&quot;&quot;</code></td>
+<td>Oracle connection. Leave empty and use <code>UTPLSQL_CONN</code> to avoid storing passwords.</td>
+</tr>
+<tr>
+<td><code>utplsql.profiles</code></td>
+<td><code>[]</code></td>
+<td>Saved connection profiles (see field table below).</td>
+</tr>
+<tr>
+<td><code>utplsql.activeProfile</code></td>
+<td><code>&quot;&quot;</code></td>
+<td>Active connection profile. Empty = uses <code>connection</code>/<code>UTPLSQL_CONN</code>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="profile-fields-utplsql-profiles">Profile fields (<code>utplsql.profiles</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>No (auto-generated)</td>
+<td>—</td>
+<td>Profile UUID. Generated when omitted.</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>—</td>
+<td>Friendly name (e.g. &quot;DEV Local&quot;).</td>
+</tr>
+<tr>
+<td><code>connection</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>—</td>
+<td>Connection string <strong>without password</strong> (<code>user@//host:port/service</code>). The password is kept in the OS keychain (VS Code SecretStorage), keyed by profile <code>id</code>.</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>string</td>
+<td>No</td>
+<td>—</td>
+<td>Description shown in the connection picker.</td>
+</tr>
+<tr>
+<td><code>charset</code></td>
+<td>enum</td>
+<td>No</td>
+<td><code>utf8</code></td>
+<td>Encoding used to read script files: <code>utf8</code>, <code>latin1</code> or <code>win1252</code>.</td>
+</tr>
+<tr>
+<td><code>sourcePath</code></td>
+<td>string</td>
+<td>No</td>
+<td>inherits global</td>
+<td>Overrides <code>utplsql.sourcePath</code>.</td>
+</tr>
+<tr>
+<td><code>coverageOwner</code></td>
+<td>string</td>
+<td>No</td>
+<td>inherits global</td>
+<td>Overrides <code>utplsql.coverageOwner</code>.</td>
+</tr>
+<tr>
+<td><code>includePatterns</code></td>
+<td>string[]</td>
+<td>No</td>
+<td>inherits global</td>
+<td>Overrides <code>utplsql.includePatterns</code>.</td>
+</tr>
+<tr>
+<td><code>walletLocation</code></td>
+<td>string</td>
+<td>No</td>
+<td>—</td>
+<td>Oracle Cloud wallet location for the profile (thin driver). The wallet password lives in the SecretStorage (<code>utPLSQL: Set wallet password</code>).</td>
+</tr>
+<tr>
+<td><code>isDefault</code></td>
+<td>boolean</td>
+<td>No</td>
+<td><code>false</code></td>
+<td>Shows a default badge in the profile picker. It does <strong>not</strong> auto-select the profile on load.</td>
+</tr>
+<tr>
+<td><code>lastUsed</code></td>
+<td>string</td>
+<td>No</td>
+<td>—</td>
+<td>Reserved — not written or read by the extension today.</td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<pre><code class="language-jsonc">// .vscode/settings.json or user settings
+{
+  &quot;utplsql.activeProfile&quot;: &quot;dev&quot;,
+  &quot;utplsql.profiles&quot;: [
+    {
+      &quot;id&quot;: &quot;a1b2c3d4-...&quot;,
+      &quot;name&quot;: &quot;DEV Local&quot;,
+      &quot;connection&quot;: &quot;app@//localhost:1521/XEPDB1&quot;,
+      &quot;description&quot;: &quot;Local development database&quot;,
+      &quot;charset&quot;: &quot;utf8&quot;,
+      &quot;sourcePath&quot;: &quot;src&quot;
+    },
+    {
+      &quot;id&quot;: &quot;e5f6g7h8-...&quot;,
+      &quot;name&quot;: &quot;LEGACY Windows&quot;,
+      &quot;connection&quot;: &quot;legacy@//old-db:1521/LEGACY&quot;,
+      &quot;description&quot;: &quot;Legacy Windows-1252 database&quot;,
+      &quot;charset&quot;: &quot;win1252&quot;,
+      &quot;sourcePath&quot;: &quot;legacy/src&quot;
+    }
+  ]
+}
+</code></pre>
+<blockquote>
+<p>The password is <strong>not</strong> stored here — it lives in the OS keychain (SecretStorage)
+and is recombined at connection time. Profiles saved before this change (with an
+inline password) are migrated automatically on first use.</p>
+</blockquote>
+<h2 id="running-sql-scripts">Running SQL scripts</h2>
+<p>Runs arbitrary SQL/PL/SQL scripts (migrations, seeds, setup) against a
+connection profile chosen in a QuickPick after invocation — from the editor
+(<code>utplsql.runScript</code>), by file (<code>utplsql.runScriptFile</code>) or by folder
+(<code>utplsql.runScriptFolder</code>) in the Explorer. Output goes to the &quot;utPLSQL
+Script&quot; OutputChannel, one line per statement. See <a href="Commands.html">Commands</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>utplsql.scriptRunner.stopOnError</code></td>
+<td><code>true</code></td>
+<td>Stops on the first failure (<code>false</code> = keeps logging the rest).</td>
+</tr>
+<tr>
+<td><code>utplsql.scriptRunner.autoCommit</code></td>
+<td><code>true</code></td>
+<td><code>autoCommit</code> on each statement.</td>
+</tr>
+<tr>
+<td><code>utplsql.scriptRunner.filePattern</code></td>
+<td><code>**/*.{sql,pks,pkb,fnc,prc,trg}</code></td>
+<td>Globs to list files when running a folder.</td>
+</tr>
+<tr>
+<td><code>utplsql.scriptRunner.dbmsOutput</code></td>
+<td><code>false</code></td>
+<td>Captures and displays <code>DBMS_OUTPUT</code> during execution.</td>
+</tr>
+<tr>
+<td><code>utplsql.scriptRunner.timeoutSeconds</code></td>
+<td><code>300</code></td>
+<td>Per-statement timeout in seconds (<code>callTimeout</code>).</td>
+</tr>
+</tbody>
+</table>
+<p>The profile <code>charset</code> applies to <code>runScriptFile</code>/<code>runScriptFolder</code> (files are
+read as bytes and decoded). For <code>runScript</code> (editor) the text already comes
+decoded by VSCode — the profile charset does not apply.</p>
+<h2 id="test-execution">Test Execution</h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>utplsql.timeoutMinutes</code></td>
+<td><code>60</code></td>
+<td>Timeout for a test run, in minutes (1–1440). On expiry the run is cancelled.</td>
+</tr>
+<tr>
+<td><code>utplsql.dbmsOutput</code></td>
+<td><code>false</code></td>
+<td>Captures <code>DBMS_OUTPUT</code> from the test session and appends it to the run output. Best-effort; useful for debugging.</td>
+</tr>
+<tr>
+<td><code>utplsql.tags</code></td>
+<td><code>&quot;&quot;</code></td>
+<td>utPLSQL tag expression to filter which tests run (e.g. <code>fast &amp; !integration</code>). Empty runs all.</td>
+</tr>
+<tr>
+<td><code>utplsql.run.randomOrder</code></td>
+<td><code>false</code></td>
+<td>Runs the tests in random order to reveal order dependencies between them.</td>
+</tr>
+<tr>
+<td><code>utplsql.run.randomOrderSeed</code></td>
+<td><code>0</code></td>
+<td>Seed for the random order. <code>0</code> = chosen by the database (not reproducible); &gt; 0 reproduces the same order.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="coverage">Coverage</h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>utplsql.sourcePath</code></td>
+<td><code>install</code></td>
+<td>Production code folder to map coverage.</td>
+</tr>
+<tr>
+<td><code>utplsql.coverageOwner</code></td>
+<td><code>&quot;&quot;</code></td>
+<td>Schema of covered objects. Empty = connection user.</td>
+</tr>
+<tr>
+<td><code>utplsql.coverage.schemes</code></td>
+<td><code>[]</code></td>
+<td>Covered schemas (<code>a_coverage_schemes</code>). Empty = connection user (or <code>utplsql.coverageOwner</code>).</td>
+</tr>
+<tr>
+<td><code>utplsql.coverage.includeObjects</code></td>
+<td><code>[]</code></td>
+<td>Objects to include in coverage, as <code>OWNER.NAME</code> (e.g. <code>[&quot;APP.MY_PKG&quot;]</code>). Useful for dynamically reached objects.</td>
+</tr>
+<tr>
+<td><code>utplsql.coverage.excludeObjects</code></td>
+<td><code>[]</code></td>
+<td>Objects to exclude from coverage, as <code>OWNER.NAME</code> (e.g. <code>[&quot;UT3.UT_COVERAGE&quot;]</code>).</td>
+</tr>
+<tr>
+<td><code>utplsql.coverage.includeSchemaExpr</code></td>
+<td><code>&quot;&quot;</code></td>
+<td>Regex of schemas to include in coverage (e.g. <code>^APP$</code>).</td>
+</tr>
+<tr>
+<td><code>utplsql.coverage.includeObjectExpr</code></td>
+<td><code>&quot;&quot;</code></td>
+<td>Regex of objects to include in coverage.</td>
+</tr>
+<tr>
+<td><code>utplsql.coverage.excludeSchemaExpr</code></td>
+<td><code>&quot;&quot;</code></td>
+<td>Regex of schemas to exclude from coverage.</td>
+</tr>
+<tr>
+<td><code>utplsql.coverage.excludeObjectExpr</code></td>
+<td><code>&quot;&quot;</code></td>
+<td>Regex of objects to exclude from coverage (e.g. <code>^UT_</code> for the utPLSQL framework).</td>
+</tr>
+<tr>
+<td><code>utplsql.coverage.htmlReport</code></td>
+<td><code>false</code></td>
+<td>Writes the utPLSQL HTML coverage report to <code>test-results/coverage.html</code> and offers <strong>Open in Browser</strong> / <strong>Save As…</strong> after the run (fire-and-forget; never rendered in a webview).</td>
+</tr>
+<tr>
+<td><code>utplsql.sqlCoverageEnabled</code></td>
+<td><code>false</code></td>
+<td>Tracks views (SQL objects) via <code>V$SQL</code> after the run, marking them as executed/not executed. Requires <code>GRANT SELECT ON V$SQL</code>. Best-effort.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="pl-sql-debug">PL/SQL Debug</h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>utplsql.debugger.enabled</code></td>
+<td><code>true</code></td>
+<td>Enables PL/SQL test debugging via DBMS_DEBUG (Debug Adapter <code>utplsql</code>).</td>
+</tr>
+<tr>
+<td><code>utplsql.debugger.stopOnException</code></td>
+<td><code>true</code></td>
+<td>Pauses execution when an unhandled exception is raised.</td>
+</tr>
+<tr>
+<td><code>utplsql.debugger.timeoutSeconds</code></td>
+<td><code>300</code></td>
+<td>Debug session timeout in seconds.</td>
+</tr>
+<tr>
+<td><code>utplsql.debugger.compileOnDebug</code></td>
+<td><code>false</code></td>
+<td>Compiles the object with debug information (<code>ALTER … COMPILE DEBUG PLSQL_OPTIMIZE_LEVEL = 1</code>) before starting the debug session.</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>Prerequisites: the target package must be compiled with debug info
+(<code>PLSQL_OPTIMIZE_LEVEL &lt;= 1</code>, or <code>ALTER PACKAGE ... COMPILE DEBUG PLSQL_OPTIMIZE_LEVEL = 1</code>) and the
+user needs <code>GRANT DEBUG CONNECT SESSION</code> + <code>GRANT EXECUTE ON SYS.DBMS_DEBUG</code>.
+See <a href="Database-requirements.html">Database requirements</a>.</p>
+</blockquote>
+<h2 id="test-discovery">Test Discovery</h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>utplsql.includePatterns</code></td>
+<td><code>[&quot;**/*.pks&quot;]</code></td>
+<td>Additional globs to discover specs. Combined with <code>utplsql.discovery.languageIds</code> and <code>files.associations</code>.</td>
+</tr>
+<tr>
+<td><code>utplsql.discovery.languageIds</code></td>
+<td><code>[&quot;plsql&quot;, &quot;sql&quot;, &quot;oracle-sql&quot;]</code></td>
+<td>Language IDs treated as PL/SQL for discovery, CodeLens and decorations. Extensions come from the installed extensions and <code>files.associations</code>; use <code>[&quot;plsql&quot;]</code> to avoid scanning <code>.sql</code>.</td>
+</tr>
+<tr>
+<td><code>utplsql.generate.testPackagePrefix</code></td>
+<td><code>ut_</code></td>
+<td>Prefix of the generated test package name (<code>utplsql.generateTestSuite</code>).</td>
+</tr>
+<tr>
+<td><code>utplsql.generate.testPackageSuffix</code></td>
+<td><code>&quot;&quot;</code></td>
+<td>Suffix of the generated test package name.</td>
+</tr>
+<tr>
+<td><code>utplsql.generate.numberOfTestsPerUnit</code></td>
+<td><code>1</code></td>
+<td><code>%test</code> generated per routine of the production package (1–50).</td>
+</tr>
+<tr>
+<td><code>utplsql.generate.generateComments</code></td>
+<td><code>true</code></td>
+<td>Adds a <code>-- TODO</code> comment to each generated <code>%test</code>.</td>
+</tr>
+<tr>
+<td><code>utplsql.showTestDuration</code></td>
+<td><code>false</code></td>
+<td>Suffixes the duration of the last run to the test item labels (<code>(1.2s)</code>); the value is restored when the workspace is reopened.</td>
+</tr>
+<tr>
+<td><code>utplsql.discovery.source</code></td>
+<td><code>auto</code></td>
+<td>Source of the test tree in <code>schema</code> mode: <code>auto</code> uses <code>ut_runner.get_suites_info</code> and falls back to <code>ALL_SOURCE</code>/files when unavailable; <code>database</code> requires the API; <code>file</code> disables database discovery.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="oracle-runner-pool">Oracle Runner Pool</h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>utplsql.oraclePoolMin</code></td>
+<td><code>2</code></td>
+<td>Minimum connections kept in the pool (node-oracledb).</td>
+</tr>
+<tr>
+<td><code>utplsql.oraclePoolMax</code></td>
+<td><code>10</code></td>
+<td>Maximum connections in the pool.</td>
+</tr>
+<tr>
+<td><code>utplsql.oraclePoolIncrement</code></td>
+<td><code>1</code></td>
+<td>Increment when expanding the pool.</td>
+</tr>
+<tr>
+<td><code>utplsql.oraclePoolPingInterval</code></td>
+<td><code>60</code></td>
+<td>Seconds between health checks for idle pool connections. <code>0</code> = ping on every checkout.</td>
+</tr>
+<tr>
+<td><code>utplsql.oracleClientMode</code></td>
+<td><code>thin</code></td>
+<td>Driver mode: <code>thin</code> (default, pure JavaScript) or <code>thick</code> (Oracle Instant Client). Required for databases with NNE.</td>
+</tr>
+<tr>
+<td><code>utplsql.oracleClientLibDir</code></td>
+<td><code>&quot;&quot;</code></td>
+<td>Oracle Instant Client directory (required in <code>thick</code> mode).</td>
+</tr>
+<tr>
+<td><code>utplsql.oracleClientConfigDir</code></td>
+<td><code>&quot;&quot;</code></td>
+<td>Oracle config directory (TNS_ADMIN) with <code>sqlnet.ora</code>/<code>tnsnames.ora</code> (thick only).</td>
+</tr>
+<tr>
+<td><code>utplsql.connections.tnsAdminPath</code></td>
+<td><code>&quot;&quot;</code></td>
+<td>Directory with <code>tnsnames.ora</code> to resolve <strong>TNS aliases in the thin driver</strong>. Resolution: this setting → user/machine value of <code>sqldeveloper.connections.tnsConfiguration.path</code> → <code>TNS_ADMIN</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>The pool is created <strong>lazily</strong> on the first Oracle execution, recreated when the
+connection changes, and closed when the extension is deactivated. See <a href="Oracle-direct-execution.html">Direct Oracle Execution</a>.</p>
+<h2 id="reporters">Reporters</h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>utplsql.additionalReporters</code></td>
+<td><code>[]</code></td>
+<td>Extra reporters included in every execution. See <a href="Reporters.html">Reporters</a>.</td>
+</tr>
+<tr>
+<td><code>utplsql.reporter.clientCharacterSet</code></td>
+<td><code>&quot;&quot;</code></td>
+<td>Client charset (<code>a_client_character_set</code>) for <strong>utPLSQL: Run with Reporter (Export)</strong>. Empty uses the reporter default.</td>
+</tr>
+<tr>
+<td><code>utplsql.reporter.colorConsole</code></td>
+<td><code>false</code></td>
+<td>Enables ANSI color (<code>a_color_console</code>) for textual console reporters in the export.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="ui-codelens-status-bar-decorations">UI (CodeLens, Status Bar, Decorations)</h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>utplsql.codeLens.enabled</code></td>
+<td><code>true</code></td>
+<td>CodeLens Run/Run with Coverage buttons above <code>%suite</code> and <code>%test</code>.</td>
+</tr>
+<tr>
+<td><code>utplsql.statusBar.enabled</code></td>
+<td><code>true</code></td>
+<td>Status indicator in the status bar (pass/fail + duration).</td>
+</tr>
+<tr>
+<td><code>utplsql.decorations.enabled</code></td>
+<td><code>true</code></td>
+<td>Inline ✓/✗/⚠ icons in the editor after execution.</td>
+</tr>
+<tr>
+<td><code>utplsql.compilationDiagnostics.enabled</code></td>
+<td><code>true</code></td>
+<td>Publishes PL/SQL compilation errors (<code>ALL_ERRORS</code>) to the Problems Panel under the <code>utPLSQL Compilation</code> source, after each run.</td>
+</tr>
+<tr>
+<td><code>utplsql.setupDiagnostics.enabled</code></td>
+<td><code>true</code></td>
+<td>Displays setup diagnostics (connection, grants, version) and utPLSQL installation integrity diagnostics (invalid objects, &quot;Recompile UT3&quot; quick-fix) with quick-fix.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="tree-organization">Tree Organization</h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>utplsql.organization</code></td>
+<td><code>file</code></td>
+<td><code>file</code> (by path), <code>schema</code> (Schema &gt; Package &gt; Suite &gt; Test) or <code>tag</code> (Tag &gt; Suite &gt; Test, from <code>%tags</code>; a suite with several tags appears under each tag).</td>
+</tr>
+<tr>
+<td><code>utplsql.organization.schemaPattern</code></td>
+<td><code>db/{schema}/**</code></td>
+<td>Glob pattern to extract schema from the path. Use <code>{schema}</code> as a placeholder.</td>
+</tr>
+<tr>
+<td><code>utplsql.showTagsInTree</code></td>
+<td><code>false</code></td>
+<td>Appends the <code>%tags</code> of each suite/test as a <code>[tag1, tag2]</code> suffix on the Test Explorer label.</td>
+</tr>
+<tr>
+<td><code>utplsql.refreshDebounceMs</code></td>
+<td><code>300</code></td>
+<td>Debounce (ms) to coalesce <code>.pks</code>/<code>.pkb</code> file watcher events before refreshing the Test Explorer.</td>
+</tr>
+</tbody>
+</table>
+<p>In <code>schema</code> mode with a configured connection (no prompt), the refresh also
+discovers suites directly from the database (<code>ut_runner.get_suites_info</code>,
+falling back to <code>ALL_OBJECTS</code>/<code>ALL_SOURCE</code>) for schemas whose
+files are not in the workspace — the queried schemas are the directories
+below the pattern root (e.g., <code>db/*</code>) and the schemas of local suites.
+See <a href="Tree-organization.html">Tree Organization</a>.</p>
+<h2 id="auto-run-on-save-watch-mode">Auto-run on save (watch mode)</h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>utplsql.autoRun</code></td>
+<td><code>off</code></td>
+<td><code>off</code> or <code>onSave</code> — re-runs the suites of the saved <code>.pks</code>.</td>
+</tr>
+<tr>
+<td><code>utplsql.autoRunDelayMs</code></td>
+<td><code>500</code></td>
+<td>Debounce (ms) per file; rapid saves of the same file trigger a single run.</td>
+</tr>
+<tr>
+<td><code>utplsql.autoRunQueue</code></td>
+<td><code>skip</code></td>
+<td>When an auto-run fires during a run: <code>skip</code> ignores it, <code>replace</code> reschedules it.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="language-i18n">Language (i18n)</h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>utplsql.language</code></td>
+<td><code>auto</code></td>
+<td>Extension UI language. <code>auto</code> follows the VSCode language. Values: <code>auto</code>, <code>pt-br</code>, <code>en</code>, <code>en-gb</code>, <code>es</code>, <code>zh-cn</code>, <code>zh-tw</code>, <code>ja</code>, <code>de</code>, <code>fr</code>, <code>it</code>, <code>ko</code>, <code>ru</code>, <code>tr</code>, <code>pl</code>, <code>cs</code>, <code>hu</code>, <code>bg</code>, <code>el</code>, <code>id</code>, <code>ro</code>, <code>sr</code>, <code>th</code>, <code>uk</code>, <code>vi</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="settings-hierarchy">Settings Hierarchy</h2>
+<p>VSCode applies settings in this order (the last one wins):</p>
+<ol>
+<li><strong>Default</strong> — extension default value</li>
+<li><strong>User</strong> — <code>%APPDATA%/Code/User/settings.json</code></li>
+<li><strong>Workspace</strong> — project's <code>.vscode/settings.json</code></li>
+<li><strong>Workspace Folder</strong> — for multi-root workspaces</li>
+</ol>
+<p>Recommendation: put <code>sourcePath</code> in <strong>workspace</strong> (varies per project).
+Keep <code>connection</code> <strong>out</strong> of settings.json (use env var).</p>
+<h2 id="full-example">Full Example</h2>
+<pre><code class="language-jsonc">// .vscode/settings.json
+{
+  // Coverage (project-specific)
+  &quot;utplsql.sourcePath&quot;: &quot;install&quot;,
+
+  // Connection: do NOT put it here — use env var UTPLSQL_CONN
+  // &quot;utplsql.connection&quot;: &quot;DEV/password@//host:1521/XEPDB1&quot;  ← AVOID
+
+  // Extra reporters (optional)
+  &quot;utplsql.additionalReporters&quot;: [&quot;UT_COVERAGE_HTML_REPORTER&quot;]
+}
+</code></pre>
+</main>
+  </div>
+  <footer class="foot">Generated from the project vault · <a href="../">home</a></footer>
+</body>
+</html>

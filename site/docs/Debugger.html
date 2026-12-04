@@ -1,0 +1,254 @@
+<!doctype html>
+<!-- GENERATED FROM docs/wiki — DO NOT EDIT -->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PL/SQL Debugger — utPLSQL Test Runner</title>
+  <meta name="description" content="Debug your utPLSQL tests directly in VSCode's native Debug Adapter, using Oracle's DBMSDEBUG." />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://thepaneb.github.io/vscode-utplsql/docs/Debugger.html" />
+  <link rel="icon" href="../favicon.png" sizes="128x128" type="image/png" />
+  <link rel="stylesheet" href="docs.css" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="../">utPLSQL Test Runner</a>
+    <a class="muted" href="https://github.com/thepaneb/vscode-utplsql">GitHub</a>
+  </header>
+  <div class="shell">
+    <aside class="nav"><p><a href="index.html">Documentation home</a></p><ul>
+<li><strong>Getting Started</strong>
+<ul>
+<li><a href="Installation-and-requirements.html">Installation and Requirements</a></li>
+<li><a href="Connection.html">Connection Setup</a></li>
+</ul>
+</li>
+<li><strong>Usage</strong>
+<ul>
+<li><a href="Quick-start.html">Quick Start Guide</a></li>
+<li><a href="Test-explorer.html">Test Explorer</a></li>
+<li><a href="Editor-integration.html">Editor Integration</a></li>
+<li><a href="Coverage.html">Code Coverage</a></li>
+<li><a href="SQL-scripts.html">SQL Scripts</a></li>
+<li><a href="Reporters.html">Custom Reporters</a></li>
+</ul>
+</li>
+<li><strong>Advanced Tools</strong>
+<ul>
+<li><a href="Oracle-direct-execution.html">Direct Oracle Execution</a></li>
+<li><a href="Debugger.html">PL/SQL Debugger</a></li>
+<li><a href="Connection-profiles.html">Connection Profiles</a></li>
+<li><a href="Diagnostics-and-quick-fix.html">Diagnostics and Quick-fix</a></li>
+<li><a href="Tree-organization.html">Tree Organization</a></li>
+</ul>
+</li>
+<li><strong>Reference</strong>
+<ul>
+<li><a href="Configuration.html">Settings</a></li>
+<li><a href="Configuration-examples.html">Configuration Examples</a></li>
+<li><a href="Commands.html">Commands</a></li>
+<li><a href="Internationalization.html">Internationalization (i18n)</a></li>
+<li><a href="Database-requirements.html">Database Requirements (Grants)</a></li>
+</ul>
+</li>
+<li><strong>Development</strong>
+<ul>
+<li><a href="Architecture.html">Architecture</a></li>
+<li><a href="Contributing.html">Contributing</a></li>
+<li><a href="Tests.html">Tests</a></li>
+<li><a href="PRDs.html">PRDs and Roadmap</a></li>
+</ul>
+</li>
+<li><strong>Help</strong>
+<ul>
+<li><a href="Troubleshooting.html">Troubleshooting</a></li>
+<li><a href="FAQ.html">FAQ</a></li>
+</ul>
+</li>
+</ul>
+</aside>
+    <main class="doc"><!-- GENERATED FROM docs/brain/70-Wiki/Debugger.md — DO NOT EDIT -->
+<h1 id="pl-sql-debugger">PL/SQL Debugger</h1>
+<p>Debug your utPLSQL tests directly in VSCode's native Debug Adapter, using
+Oracle's <code>DBMS_DEBUG</code>.</p>
+<blockquote>
+<p>Introduced in PRD-33; the client was rewritten against the real <code>DBMS_DEBUG</code>
+API in PRD-71 (0.12.1).</p>
+</blockquote>
+<h2 id="how-it-works">How it works</h2>
+<p>The debugger uses <strong>two Oracle sessions</strong>:</p>
+<pre><code>debuggee session  ──► ut_runner.run(a_paths =&gt; pkg[.proc])   (runs the test)
+debugger session  ──► DBMS_DEBUG: INITIALIZE / DEBUG_ON,
+                      ATTACH_SESSION, SET_BREAKPOINT, CONTINUE, GET_VALUE
+</code></pre>
+<p>The debuggee enables debugging (<code>DEBUG_ON</code>) and runs the test. The debugger
+session attaches to the target session id, sets breakpoints and drives execution
+(<code>CONTINUE</code> + <code>breakflags</code>). The VSCode adapter (<code>utplsql</code>) translates the DAP
+protocol into those calls.</p>
+<p><img src="images/diagram-debugger.png" alt=""></p>
+<blockquote>
+<p>There are no <code>STEP_INTO</code>/<code>STEP_OVER</code>/<code>STEP_OUT</code> or <code>GET_VALUES</code> in
+<code>DBMS_DEBUG</code>. Stepping is <code>CONTINUE</code> with <code>breakflags</code>; variables are read one
+by one with <code>GET_VALUE(name)</code>.</p>
+</blockquote>
+<p>Breakpoints are registered in the <code>DBMS_DEBUG</code> namespace that matches the file
+type — <code>namespace_pkgspec_or_toplevel</code> for standalone procedures/functions,
+<code>namespace_pkg_body</code> for package bodies, <code>namespace_trigger</code> for triggers — and
+the file line is aligned to the stored object source when the file has a comment
+header before the <code>CREATE</code> statement.</p>
+<h2 id="starting-a-session">Starting a session</h2>
+<ul>
+<li><strong>Command palette:</strong> <code>utPLSQL: Debug test (PL/SQL)</code> (<code>utplsql.debugTest</code>) —
+debugs the test/suite under the active <code>.pks</code>.</li>
+<li><strong>Editor context menu:</strong> the same command is offered when right-clicking a
+<code>.pks</code>/<code>.pkb</code> file.</li>
+<li><strong>Run and Debug:</strong> choose <strong>utPLSQL Debugger</strong> when creating a <code>launch.json</code>;
+the generated configuration uses <code>packageName: &quot;${fileBasenameNoExtension}&quot;</code>.</li>
+<li><strong>Variants (PRD-53):</strong> <code>utPLSQL: Debug Test at Cursor</code> (<code>utplsql.debugAtCursor</code>,
+<code>Ctrl+Shift+U D</code>) debugs the <code>%test</code>/<code>%suite</code> under the cursor in any file of
+the PL/SQL identity (<code>.pks</code> always, plus <code>utplsql.discovery.languageIds</code>/
+<code>files.associations</code>);
+<code>utPLSQL: Debug Failed Tests</code> (<code>utplsql.debugFailed</code>, <code>Ctrl+Shift+U Shift+D</code>)
+debugs the tests that failed in the last run (QuickPick when there is more than
+one); <code>utPLSQL: Debug Last Run</code> (<code>utplsql.debugLast</code>) repeats the last run in
+debug mode. Target resolution is shared via <code>src/debugTargets.ts</code>.</li>
+</ul>
+<p>Breakpoints can be placed in <code>.pks</code>/<code>.pkb</code>/<code>.prc</code>/<code>.fnc</code>/<code>.trg</code> because the
+extension contributes a <code>plsql</code> language and the matching <code>breakpoints</code>
+contribution (otherwise VSCode disables the gutter on files without a language
+id). Breakpoints are only applied <strong>after</strong> the target reaches the entry — the
+<code>DBMS_DEBUG</code> silently ignores &quot;deferred&quot; breakpoints. While the session is not
+there yet, breakpoints are queued and installed on entry.</p>
+<p><code>configurationDone</code> does <strong>not</strong> auto-continue: when the session is ready it
+emits <code>stopped(reason=entry)</code> and waits for your <strong>Continue</strong>/Step — so you can
+inspect the call stack and variables before the test starts.</p>
+<h2 id="launch-configuration">Launch configuration</h2>
+<p>The <code>utplsql</code> debugger type is declared with these <code>launch</code> attributes:</p>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>packageName</code></td>
+<td>Yes</td>
+<td>Test package to debug</td>
+</tr>
+<tr>
+<td><code>testName</code></td>
+<td>No</td>
+<td>Specific test procedure</td>
+</tr>
+<tr>
+<td><code>connection</code></td>
+<td>No</td>
+<td>Oracle connection string (resolved from profile/setting if omitted)</td>
+</tr>
+<tr>
+<td><code>stopOnException</code></td>
+<td>No</td>
+<td>Pause on unhandled exceptions (default from <code>utplsql.debugger.stopOnException</code>)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="compiling-for-debug">Compiling for debug</h2>
+<p>The target object must be compiled with debug information for breakpoints to
+hit. Instead of running the <code>ALTER</code> manually, use <strong><code>utPLSQL: Compile for Debug</code></strong> (<code>utplsql.compileForDebug</code>):</p>
+<ul>
+<li>Command palette, editor context menu (<code>.pks</code>/<code>.pkb</code>/<code>.fnc</code>/<code>.prc</code>/<code>.trg</code>/<code>.sql</code>)
+and Explorer context menu (file or folder).</li>
+<li>It derives the Oracle object from the file (<code>.pks</code>/<code>.pkb</code> → package,
+<code>.fnc</code> → function, <code>.prc</code> → procedure, <code>.trg</code> → trigger; <code>.sql</code> is tried as
+package → procedure → function → trigger).</li>
+<li>The owner is the schema extracted from the path in <code>schema</code> mode, otherwise the
+connection user.</li>
+<li>It runs <code>ALTER &lt;TYPE&gt; &quot;OWNER&quot;.&quot;NAME&quot; COMPILE DEBUG PLSQL_OPTIMIZE_LEVEL = 1</code>
+on the active connection/profile (reusing the runner pool) and reports the
+result. <code>COMPILE DEBUG</code> alone only sets <code>PLSQL_DEBUG</code> and keeps the optimizer
+level (default 2), which can remove/reorder lines and make breakpoints miss.</li>
+</ul>
+<p>To automate it, set <code>utplsql.debugger.compileOnDebug</code> to <code>true</code>: the extension
+then compiles the package with debug info before starting the debug session.</p>
+<h2 id="requirements">Requirements</h2>
+<ul>
+<li><code>utplsql.debugger.enabled</code> = <code>true</code> (default).</li>
+<li>Target package compiled with debug information
+(<code>PLSQL_OPTIMIZE_LEVEL &lt;= 1</code>, or <code>ALTER PACKAGE ... COMPILE DEBUG PLSQL_OPTIMIZE_LEVEL = 1</code>).</li>
+<li>Grants: <code>GRANT DEBUG CONNECT SESSION</code> and <code>GRANT EXECUTE ON SYS.DBMS_DEBUG</code>.
+See <a href="Database-requirements.html">Database Requirements</a>.</li>
+</ul>
+<pre><code class="language-sql">GRANT DEBUG CONNECT SESSION TO &lt;schema&gt;;
+GRANT EXECUTE ON SYS.DBMS_DEBUG TO &lt;schema&gt;;
+ALTER PACKAGE &lt;schema&gt;.&lt;package&gt; COMPILE DEBUG PLSQL_OPTIMIZE_LEVEL = 1;
+</code></pre>
+<h2 id="settings">Settings</h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>utplsql.debugger.enabled</code></td>
+<td><code>true</code></td>
+<td>Enables PL/SQL test debugging</td>
+</tr>
+<tr>
+<td><code>utplsql.debugger.stopOnException</code></td>
+<td><code>true</code></td>
+<td>Pauses when an unhandled exception is raised</td>
+</tr>
+<tr>
+<td><code>utplsql.debugger.timeoutSeconds</code></td>
+<td><code>300</code></td>
+<td>Debug session timeout (terminates on expiry)</td>
+</tr>
+<tr>
+<td><code>utplsql.debugger.compileOnDebug</code></td>
+<td><code>false</code></td>
+<td>Recompiles the object with <code>COMPILE DEBUG</code> before starting the session</td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-you-get">What you get</h2>
+<ul>
+<li>Breakpoints in <code>.pks</code>/<code>.pkb</code>/<code>.prc</code>/<code>.fnc</code>/<code>.trg</code> (in the code under test —
+see Limitations for test packages)</li>
+<li>Continue, Step Into, Step Over, Step Out</li>
+<li>The current frame in the <strong>Call Stack</strong></li>
+<li>Local variables in the <strong>Variables</strong> pane</li>
+</ul>
+<h2 id="limitations">Limitations</h2>
+<ul>
+<li><code>pause</code> is not supported (no asynchronous interrupt in <code>DBMS_DEBUG</code>).</li>
+<li>Variables are read-only (no <code>setVariable</code>).</li>
+<li>A single frame is reported in the call stack.</li>
+<li>Breakpoints in the <strong>test package</strong> (<code>test_*.pkb</code>) may not hit: utPLSQL runs
+tests through dynamic SQL, which <code>DBMS_DEBUG</code> does not instrument. Put the
+breakpoints in the <strong>code under test</strong> (production function/procedure/package);
+those are hit normally through <code>ut_runner.run</code>.</li>
+<li>The debugger uses <strong>dedicated connections</strong> (not the runner pool): the debuggee
+stays blocked in <code>ut_runner.run</code> while you debug, and sharing the pool would
+exhaust it (<code>NJS-040 queueTimeout</code>). It respects the client mode
+(<code>utplsql.oracleClientMode</code>).</li>
+</ul>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<p>If the session does not stop on a breakpoint:</p>
+<ul>
+<li>confirm the package was compiled with debug info;</li>
+<li>confirm the grants above;</li>
+<li>check the <strong>Debug Console</strong> for <code>[utplsql-debug]</code> messages (attach/timeout errors).</li>
+</ul>
+</main>
+  </div>
+  <footer class="foot">Generated from the project vault · <a href="../">home</a></footer>
+</body>
+</html>

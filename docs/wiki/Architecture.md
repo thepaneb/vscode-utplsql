@@ -177,6 +177,11 @@ on Windows too (PRD-149 RF5). The Linux Node 24 job also runs `npm run bundle` +
 `npm run bundle:check`, enforcing the 1.000.000-byte budget on
 `dist/extension.mjs` (PRD-149 RF8 / BR-PERF-001). <!-- prd:PRD-149 -->
 
+The public documentation site (`site/docs/**`) is generated from `docs/wiki/**`
+by `scripts/site-docs.cjs`; `docs-check` validates every page (title, canonical,
+h1, local links, sitemap). The GitHub Wiki remains a `noindex` archive
+(PRD-97 / BR-SITE-002). <!-- prd:PRD-97 -->
+
 ## Result → test mapping
 
 `applyResultsFromCases` in `results.ts` (canonical function, v0.11.0) uses
