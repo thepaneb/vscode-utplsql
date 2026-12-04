@@ -1076,6 +1076,11 @@ test('brain.cjs: CLI ausente e uso inválido', () => {
   try {
     fs.mkdirSync(path.dirname(script), { recursive: true });
     fs.copyFileSync(require.resolve('../../../scripts/brain.cjs'), script);
+    fs.cpSync(
+      path.join(path.dirname(require.resolve('../../../scripts/brain.cjs')), 'lib'),
+      path.join(root, 'scripts', 'lib'),
+      { recursive: true },
+    );
     fs.copyFileSync(
       require.resolve('../../../scripts/vscode-api-inventory.cjs'),
       path.join(root, 'scripts', 'vscode-api-inventory.cjs'),

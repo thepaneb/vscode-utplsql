@@ -28,6 +28,7 @@
 const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
+const { packageVersion, readPackage } = require('./lib/pkg.cjs');
 
 const REPO = path.resolve(__dirname, '..');
 
@@ -38,7 +39,7 @@ function read(rel) {
 
 /** Settings reais do package.json (exclui comandos). */
 function realSettings() {
-  const pkg = JSON.parse(read('package.json'));
+  const pkg = readPackage();
   const props = pkg.contributes?.configuration?.properties ?? {};
   const cmds = new Set((pkg.contributes?.commands ?? []).map((c) => c.command));
   return Object.keys(props)
@@ -48,17 +49,17 @@ function realSettings() {
 
 /** Comandos contribuídos. */
 function realCommands() {
-  const pkg = JSON.parse(read('package.json'));
+  const pkg = readPackage();
   return (pkg.contributes?.commands ?? []).map((c) => c.command).sort();
 }
 
 function pkgVersion() {
-  return JSON.parse(read('package.json')).version;
+  return packageVersion();
 }
 
 /** Settings com `enum` (id + valores). */
 function settingsWithEnums() {
-  const pkg = JSON.parse(read('package.json'));
+  const pkg = readPackage();
   const props = pkg.contributes?.configuration?.properties ?? {};
   return Object.entries(props)
     .filter(([, v]) => Array.isArray(v?.enum))
@@ -86,7 +87,7 @@ function srcModules() {
  * internos/CodeLens (sem title amigável) são isentos.
  */
 function commandTitleFragments() {
-  const pkg = JSON.parse(read('package.json'));
+  const pkg = readPackage();
   const nls = (() => {
     try {
       return JSON.parse(read('package.nls.json'));
@@ -432,7 +433,7 @@ function checkFidelity(overrides = {}) {
   let pkg = overrides.pkg;
   if (!pkg) {
     try {
-      pkg = JSON.parse(read('package.json'));
+      pkg = readPackage();
     } catch {
       pkg = null;
     }
@@ -855,7 +856,7 @@ function checkSemanticDrift(overrides = {}) {
   // Fixtures mínimas do CLI não têm site/notas; só o repositório real tem.
   if (!overrides.files && !fs.existsSync(path.join(REPO, 'site', 'index.html'))) return [];
   const problems = [];
-  const pkg = overrides.pkg || JSON.parse(read('package.json'));
+  const pkg = overrides.pkg || readPackage();
   const vscode = semanticParseRange(pkg.engines?.vscode).minor;
   const vscodeFull = vscode ? `1.${vscode}` : null;
   const node = semanticParseRange(pkg.engines?.node).major;

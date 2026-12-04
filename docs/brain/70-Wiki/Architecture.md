@@ -5,7 +5,7 @@ titulo: "Architecture"
 publicar: docs/wiki/Architecture.md
 origem: ["MOC - Arquitetura"]
 verificado: 2026-11-08
-regras: ["SEC-014", "SEC-015", "BR-EXEC-017", "BR-CONN-020", "BR-CONN-023", "BR-LOG-002", "BR-PARSE-020", "BR-EXEC-018", "BR-STATE-001", "BR-STATE-002", "BR-DISC-001", "BR-ERR-001", "BR-CONN-025", "BR-DISC-002", "BR-STATE-003", "BR-ARCH-002", "BR-ARCH-001", "BR-ARCH-003", "BR-STATE-004", "BR-PERF-001", "BR-PERF-002", "BR-QUAL-005", "BR-SITE-001", "BR-SITE-002"]
+regras: ["SEC-014", "SEC-015", "BR-EXEC-017", "BR-CONN-020", "BR-CONN-023", "BR-LOG-002", "BR-PARSE-020", "BR-EXEC-018", "BR-STATE-001", "BR-STATE-002", "BR-DISC-001", "BR-ERR-001", "BR-CONN-025", "BR-DISC-002", "BR-STATE-003", "BR-ARCH-002", "BR-ARCH-001", "BR-ARCH-003", "BR-ARCH-004", "BR-STATE-004", "BR-PERF-001", "BR-PERF-002", "BR-QUAL-005", "BR-SITE-001", "BR-SITE-002"]
 tags: [wiki]
 ---
 
@@ -113,7 +113,8 @@ bundled.
 | | `viewCoverage.ts` — DeclarationCoverage + V$SQL view tracking |
 | | `dbmsDebug.ts`, `debugger.ts` — PL/SQL debugging via DBMS_DEBUG |
 | `tnsnames.ts` — `tnsnames.ora` alias resolution (thin driver) | `oracleClient.ts` — thin/thick mode init |
-| `debugTargets.ts` — alvo das variações de debug; `coverageDecision.ts` — cobertura efetiva (explícito ?? `coverageAlways`); `tagFilter.ts` — filtro por `%tags` (inclusão/exclusão); `autoRun.ts` — debounce por arquivo + guarda de concorrência do auto-run (watch) | `annotation.ts` — `findAnnotationAtLine` (run/debug at cursor); `virtualSource.ts` — URIs virtuais `utplsql-source:`; `oracleRunner.ts` — pool, `executeRunOracle`, discovery helpers |
+| | `oracleConnection.ts` — connection string, TNS resolution and connection user; `oraclePool.ts` — pool lifecycle/activity; `oracleSchema.ts` — schema discovery, reporters and annotation cache; `oracleRunner.ts` — orchestrator + re-exports |
+| | `debugTargets.ts` — alvo das variações de debug; `coverageDecision.ts` — cobertura efetiva (explícito ?? `coverageAlways`); `tagFilter.ts` — filtro por `%tags` (inclusão/exclusão); `autoRun.ts` — debounce por arquivo + guarda de concorrência do auto-run (watch) | `annotation.ts` — `findAnnotationAtLine` (run/debug at cursor); `virtualSource.ts` — URIs virtuais `utplsql-source:`; `oracleRunner.ts` — pool, `executeRunOracle`, discovery helpers |
 
 Modules in the left column **do not import `vscode`** (at runtime) and are
 testable with `node --test` without any setup. Full list: `src/*.ts`.

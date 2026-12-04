@@ -14,7 +14,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const https = require('node:https');
-const { execFileSync } = require('node:child_process');
+const { gitRemote } = require('./lib/git.cjs');
 
 // ---------------------------------------------------------------------------
 // Config
@@ -39,9 +39,7 @@ function getRepo() {
   const env = process.env.GITHUB_REPOSITORY;
   if (env) return env;
   try {
-    const remotes = execFileSync('git', ['remote', 'get-url', 'origin'], {
-      encoding: 'utf8',
-    }).trim();
+    const remotes = gitRemote();
     const m = remotes.match(/github\.com[:/](.+?)\.git$/);
     if (m) return m[1];
   } catch {

@@ -110,6 +110,10 @@ Otimizar antes disso é arriscado. Além disso:
   testes atuais.
 - Criar `scripts/lib/{pkg,git}.cjs` para leitura de `package.json`/`git`
   duplicada; sem mudança de saída dos CLIs.
+- **Status (2026-12-04):** `oracleConnection.ts`/`oraclePool.ts`/
+  `oracleSchema.ts` extraídos e reexportados por `oracleRunner.ts`; helpers
+  `scripts/lib/pkg.cjs`/`git.cjs` usados pelos CLIs. A saída dos comandos foi
+  preservada e os testes existentes seguem verdes.
 
 ### RF8 — Orçamento de bundle
 
@@ -192,8 +196,11 @@ Regras criadas/ajustadas nesta versão:
 - [[BR-QUAL-005 - tsconfig estrito separa producao e testes|BR-QUAL-005]] — RF6
   (`implementacao:` + `testes:`); produção estrita e testes no config separado
   até a migração de follow-up.
-- As demais RFs (split do `oracleRunner`/`scripts/lib`) seguem em follow-up; as
-  regras correspondentes entram quando a fatia for concluída.
+- [[BR-ARCH-004 - Orquestrador separa conexao, pool e schema; scripts usam lib comum|BR-ARCH-004]]
+  — RF7 (`implementacao:` + `testes:`); `oracleRunner` mantém o contrato público
+  e os módulos extraídos concentram pool/schema/conexão.
+- As demais RFs seguem em follow-up; as regras correspondentes entram quando a
+  fatia for concluída.
 
 ## Impacto nas docs
 

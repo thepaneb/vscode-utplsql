@@ -147,6 +147,7 @@ SORT id ASC
 - [[TST - scriptRunner.test.ts]] — `TST-scriptRunner.test.ts`
 - [[TST - scriptsCli.test.ts]] — `TST-scriptsCli.test.ts`
 - [[TST - scriptsHardening.test.ts]] — `TST-scriptsHardening.test.ts`
+- [[TST - scriptsLib.test.ts]] — `TST-scriptsLib.test.ts`
 - [[TST - scriptsSecurity.test.ts]] — `TST-scriptsSecurity.test.ts`
 - [[TST - selectReporterCommand.test.ts]] — `TST-selectReporterCommand.test.ts`
 - [[TST - siteDocs.test.ts]] — `TST-siteDocs.test.ts`

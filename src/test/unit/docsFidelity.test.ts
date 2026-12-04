@@ -466,6 +466,11 @@ test('docs-fidelity.cjs: CLI valida fixture isolada', () => {
   try {
     fs.mkdirSync(path.dirname(script), { recursive: true });
     fs.copyFileSync(require.resolve('../../../scripts/docs-fidelity.cjs'), script);
+    fs.cpSync(
+      path.join(path.dirname(require.resolve('../../../scripts/docs-fidelity.cjs')), 'lib'),
+      path.join(root, 'scripts', 'lib'),
+      { recursive: true },
+    );
     writeFixture(
       path.join(root, 'package.json'),
       JSON.stringify({
