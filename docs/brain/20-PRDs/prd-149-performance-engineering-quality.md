@@ -8,7 +8,7 @@ versao: "0.23.0"
 data: "2026-11-07"
 autor: "Gil Cleber Barboza"
 verificado: "2026-11-07"
-regras: ["BR-PERF-001"]
+regras: ["BR-PERF-001", "BR-PERF-002"]
 docs: ["CHANGELOG", "wiki/Architecture.md"]
 tags: [prd]
 ---
@@ -194,8 +194,11 @@ Regras criadas/ajustadas nesta versão:
 
 - [[BR-PERF-001 - Bundle tem budget de tamanho no CI|BR-PERF-001]] — RF8
   (`implementacao:` + `testes:`).
-- As demais RFs (harness, poll, cobertura, Windows, tsconfig, split) seguem em
-  follow-up; as regras `BR-PERF-*`/`BR-QUAL-*` correspondentes entram quando a
+- [[BR-PERF-002 - Harness de performance mede fases reais e falha em regressao|BR-PERF-002]]
+  — RF1 (`implementacao:` + `testes:`); o harness mede o `executeRunOracle` real
+  e o budget roda no workflow `Performance`.
+- As demais RFs (tsconfig estrito e split do `oracleRunner`/`scripts/lib`) seguem
+  em follow-up; as regras `BR-PERF-*`/`BR-QUAL-*` correspondentes entram quando a
   fatia for concluída.
 
 ## Impacto nas docs
@@ -208,9 +211,10 @@ Regras criadas/ajustadas nesta versão:
 
 <!-- brain:auto:start:conexoes -->
 - 🗺️ [[MOC - PRDs]]
-- 📐 Regras: [[BR-PERF-001 - Bundle tem budget de tamanho no CI|BR-PERF-001]]
+- 📐 Regras: [[BR-PERF-001 - Bundle tem budget de tamanho no CI|BR-PERF-001]] · [[BR-PERF-002 - Harness de performance mede fases reais e falha em regressao|BR-PERF-002]]
 - 🔗 PRDs relacionados: [[prd-115-split-i18n-locales|PRD-115]] · [[prd-126-branch-coverage-cli-tests|PRD-126]] · [[prd-129-orchestration-strategy|PRD-129]] · [[prd-130-config-validation-typed-errors|PRD-130]] · [[prd-131-discovery-resilience-cache|PRD-131]] · [[prd-139-state-store-slicing-lru|PRD-139]]
 - ⚙️ Pipelines: [[PIPE-ci - CI|PIPE-ci]]
+- 🎯 RF1 — Harness de perf real → [[BR-PERF-002 - Harness de performance mede fases reais e falha em regressao|BR-PERF-002]]
 - 🎯 RF8 — Orçamento de bundle → [[BR-PERF-001 - Bundle tem budget de tamanho no CI|BR-PERF-001]]
 - 🚀 ⬅️ release anterior: [[prd-115-split-i18n-locales|PRD-115 (0.22.0)]] · ➡️ próxima release: [[prd-121-auditable-package-sourcemap|PRD-121 (0.24.0)]]
 <!-- brain:auto:end -->

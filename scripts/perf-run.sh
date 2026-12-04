@@ -17,6 +17,8 @@ if [ -z "${UTPLSQL_CONN:-}" ]; then
 fi
 
 npm run compile
+rm -f test-results/perf-report.jsonl
 node out/test/perf/support/cli.js generate \
   --packages "$PACKAGES" --tests "$TESTS" --seed "$SEED" --mode "$MODE"
 xvfb-run -a npm run test:perf
+node scripts/perf-budget.cjs --check

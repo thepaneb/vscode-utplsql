@@ -2,22 +2,46 @@
 import * as assert from 'node:assert';
 import * as vscode from 'vscode';
 import { discoverDbSuites } from '../../discovery';
-import { parseJUnit } from '../../junit';
-import { parseConnString } from '../../oracleRunner';
+import { closeOraclePool, executeRunOracle, parseConnString } from '../../oracleRunner';
 import { createPerfProbe } from '../../perf';
-import { countResults } from '../../results';
 import { TestStateManager } from '../../state';
 import { buildSchemaTree } from '../../testTree';
 import { appendPerfSample, perfReportPath } from './support/timing';
 
-// Harness de escala da PRD-106. A fixture é gerada por `npm run perf:generate`
-// (ou pelo workflow) e o teste só roda quando UTPLSQL_PERF_PACKAGES está setado.
+// Harness de escala da PRD-106, estendido pela PRD-149 RF1: mede as fases reais
+// do `executeRunOracle` (run, poll, parseXml) com fixture de banco e cobertura.
+// A fixture é gerada por `npm run perf:generate` (ou pelo workflow) e o teste só
+// roda quando UTPLSQL_PERF_PACKAGES está setado.
 const packages = Number(process.env.UTPLSQL_PERF_PACKAGES ?? 0);
 const testsPerPackage = Number(process.env.UTPLSQL_PERF_TESTS ?? 15);
 const describePerf = packages > 0 && process.env.UTPLSQL_CONN ? describe : describe.skip;
 
-describePerf('PRD-106: harness de performance', () => {
-  it('mede discovery, buildTree, run, poll e parseXml em escala', async function () {
+/** Stub mínimo do `TestRun` para o runner real (o harness não publica UI). */
+function makeTestRun(token: vscode.CancellationToken): vscode.TestRun {
+  return {
+    token,
+    get isCancellationRequested() {
+      return token.isCancellationRequested;
+    },
+    start: () => {},
+    end: () => {},
+    enqueued: () => {},
+    started: () => {},
+    passed: () => {},
+    failed: () => {},
+    errored: () => {},
+    skipped: () => {},
+    appendOutput: () => {},
+    addCoverage: () => {},
+    addError: () => {},
+    addMessage: () => {},
+    addWorkspaceFolder: () => {},
+    removeWorkspaceFolder: () => {},
+  } as unknown as vscode.TestRun;
+}
+
+describePerf('PRD-149 RF1: harness de performance real', () => {
+  it('mede discovery, buildTree, run, poll e parseXml no executeRunOracle', async function () {
     this.timeout(600_000);
     const connStr = process.env.UTPLSQL_CONN as string;
     const user = parseConnString(connStr).user.toUpperCase();
@@ -25,65 +49,81 @@ describePerf('PRD-106: harness de performance', () => {
     assert.ok(folders?.length, 'workspace folder obrigatório');
 
     const samples: string[] = [];
+    const reportFile = perfReportPath(folders[0].uri.fsPath);
     const probe = createPerfProbe({
       enabled: true,
       sink: (sample) => {
         samples.push(sample.phase);
-        appendPerfSample(sample, perfReportPath());
+        appendPerfSample(sample, reportFile);
       },
     });
 
-    const endDiscovery = probe.start('discovery');
+    const startedDiscovery = Date.now();
     const suites = await discoverDbSuites(connStr, user, folders);
-    endDiscovery();
+    probe.record('discovery', Date.now() - startedDiscovery, { suites: suites.length, packages });
     assert.ok(
       suites.length >= packages,
-      `discovery deveria achar >= ${packages} suites (achou ${suites.length})`,
+      `discovery deveria achar >= ${packages} suites (achou ${suites.length}); a fixture foi gerada?`,
     );
+    const fixture = suites.find((suite) => suite.packageName.toUpperCase().startsWith('UT_PERF_'));
+    assert.ok(fixture, 'a fixture UT_PERF_* não foi descoberta; verifique as annotations');
 
     const controller = vscode.tests.createTestController('utplsql-perf', 'utPLSQL perf');
     const state = new TestStateManager();
+    const cts = new vscode.CancellationTokenSource();
     try {
-      const endTree = probe.start('buildTree');
+      const startedTree = Date.now();
       buildSchemaTree(controller, state, suites, 'db/{schema}/**', []);
-      endTree();
+      const totalTests = suites.reduce((total, suite) => total + suite.tests.length, 0);
+      probe.record('buildTree', Date.now() - startedTree, {
+        suites: suites.length,
+        tests: totalTests,
+      });
 
-      // Executa um package da fixture diretamente para medir o custo do run;
-      // o poll dedicado é medido pelo runner real quando usado (aqui não há
-      // reporter/stream porque o harness mede o substrato de banco).
-      const mod = await import('oracledb');
-      const oracledb =
-        ((mod as Record<string, unknown>).default as typeof import('oracledb')) ??
-        (mod as typeof import('oracledb'));
-      const conn = await oracledb.getConnection(connStr);
-      try {
-        const endRun = probe.start('run');
-        await conn.execute(`BEGIN ut.run(:pkg); END;`, { pkg: suites[0].packageName });
-        endRun();
-        probe.record('poll', 0, { direct: true });
-      } finally {
-        await conn.close().catch(() => {});
+      // Executa a fixture pelo caminho real (pool, reporters, poll e parse).
+      await executeRunOracle(
+        {
+          connection: connStr,
+          pathArgs: [fixture.packageName],
+          coverage: false,
+          sourcePath: 'install',
+          run: makeTestRun(cts.token),
+          leafTests: [],
+          state,
+          folders,
+          perf: probe,
+        },
+        cts.token,
+      );
+
+      // Cobertura real: o profiler/reporter também entra no custo do run.
+      const coverageSuite = suites.find(
+        (suite) => suite.packageName.toUpperCase() === 'TEST_CALCULAR_DESCONTO',
+      );
+      if (coverageSuite) {
+        await executeRunOracle(
+          {
+            connection: connStr,
+            pathArgs: [coverageSuite.packageName],
+            coverage: { enabled: true, includeObjects: ['CALCULAR_DESCONTO'] },
+            sourcePath: 'install',
+            run: makeTestRun(cts.token),
+            leafTests: [],
+            state,
+            folders,
+          },
+          cts.token,
+        );
       }
-
-      const totalTests = packages * testsPerPackage;
-      const cases = Array.from(
-        { length: totalTests },
-        (_, i) => `<testcase name="case_${i}" classname="UT_PERF_0001" time="0.01"></testcase>`,
-      ).join('');
-      const xml = `<testsuites><testsuite name="PERF" tests="${totalTests}">${cases}</testsuite></testsuites>`;
-      const endParse = probe.start('parseXml');
-      const parsed = parseJUnit(xml);
-      const counts = countResults(parsed);
-      endParse();
-      assert.strictEqual(counts.totalMs >= 0, true);
-      assert.strictEqual(parsed.length, totalTests);
     } finally {
+      cts.dispose();
       controller.dispose();
+      await closeOraclePool();
     }
 
     for (const phase of ['discovery', 'buildTree', 'run', 'poll', 'parseXml']) {
       assert.ok(samples.includes(phase), `fase ${phase} não medida`);
     }
-    assert.ok(perfReportPath().endsWith('perf-report.jsonl'));
+    assert.ok(reportFile.endsWith('perf-report.jsonl'));
   });
 });

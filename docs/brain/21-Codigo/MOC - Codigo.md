@@ -47,6 +47,7 @@ SORT id ASC
 - [[COD - charset.ts]] — `COD-charset.ts`
 - [[COD - charsetSupport.ts]] — `COD-charsetSupport.ts`
 - [[COD - ci.yml]] — `COD-ci.yml`
+- [[COD - cli.ts]] — `COD-cli.ts`
 - [[COD - cobertura.ts]] — `COD-cobertura.ts`
 - [[COD - codelens.ts]] — `COD-codelens.ts`
 - [[COD - commands-scaffold.ts]] — `COD-commands-scaffold.ts`
@@ -145,6 +146,8 @@ SORT id ASC
 - [[COD - pagespeed.yml]] — `COD-pagespeed.yml`
 - [[COD - parse-version.cjs]] — `COD-parse-version.cjs`
 - [[COD - pathContainment.ts]] — `COD-pathContainment.ts`
+- [[COD - perf-baseline.json]] — `COD-perf-baseline.json`
+- [[COD - perf-budget.cjs]] — `COD-perf-budget.cjs`
 - [[COD - perf-run.sh]] — `COD-perf-run.sh`
 - [[COD - perf.ts]] — `COD-perf.ts`
 - [[COD - perfFixture.ts]] — `COD-perfFixture.ts`
@@ -221,4 +224,5 @@ SORT id ASC
 - [[COD - wiki.yml]] — `COD-wiki.yml`
 - [[COD - zh-cn.ts]] — `COD-zh-cn.ts`
 - [[COD - zh-tw.ts]] — `COD-zh-tw.ts`
+- [[TST - perfHarness.test.ts]] — `TST-perfHarness.test.ts`
 <!-- brain:auto:end -->

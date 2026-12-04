@@ -177,6 +177,13 @@ on Windows too (PRD-149 RF5). The Linux Node 24 job also runs `npm run bundle` +
 `npm run bundle:check`, enforcing the 1.000.000-byte budget on
 `dist/extension.mjs` (PRD-149 RF8 / BR-PERF-001). <!-- prd:PRD-149 -->
 
+The **performance harness** (PRD-149 RF1 / BR-PERF-002) generates a database
+fixture, measures `discovery`, `buildTree`, `run`, `poll` and `parseXml` through
+`executeRunOracle`, and the `Performance` workflow fails when a phase exceeds the
+versioned budget in `src/test/perf/perf-baseline.json` beyond the 3x tolerance.
+The fixture annotations use the blank-line layout required by utPLSQL and the
+CLI rebuilds the annotation cache after generate/drop. <!-- prd:PRD-149 -->
+
 The public documentation site (`site/docs/**`) is generated from `docs/wiki/**`
 by `scripts/site-docs.cjs`; `docs-check` validates every page (title, canonical,
 h1, local links, sitemap). The GitHub Wiki remains a `noindex` archive

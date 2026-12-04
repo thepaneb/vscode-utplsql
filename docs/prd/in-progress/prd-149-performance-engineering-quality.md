@@ -182,8 +182,11 @@ Regras criadas/ajustadas nesta versão:
 
 - [[BR-PERF-001 - Bundle tem budget de tamanho no CI|BR-PERF-001]] — RF8
   (`implementacao:` + `testes:`).
-- As demais RFs (harness, poll, cobertura, Windows, tsconfig, split) seguem em
-  follow-up; as regras `BR-PERF-*`/`BR-QUAL-*` correspondentes entram quando a
+- [[BR-PERF-002 - Harness de performance mede fases reais e falha em regressao|BR-PERF-002]]
+  — RF1 (`implementacao:` + `testes:`); o harness mede o `executeRunOracle` real
+  e o budget roda no workflow `Performance`.
+- As demais RFs (tsconfig estrito e split do `oracleRunner`/`scripts/lib`) seguem
+  em follow-up; as regras `BR-PERF-*`/`BR-QUAL-*` correspondentes entram quando a
   fatia for concluída.
 
 ## Impacto nas docs
