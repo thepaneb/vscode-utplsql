@@ -1005,10 +1005,10 @@
   },
   "scripts": {
     "vscode:prepublish": "npm run compile && npm run bundle",
-    "compile": "tsc -p ./",
+    "compile": "tsc -p ./ && tsc -p tsconfig.test.json",
     "clean": "node -e \"require('fs').rmSync('out',{recursive:true,force:true})\"",
-    "typecheck": "tsc -p ./ --noEmit",
-    "watch": "tsc -watch -p ./",
+    "typecheck": "tsc -p ./ --noEmit && tsc -p tsconfig.test.json --noEmit",
+    "watch": "tsc -watch -p tsconfig.test.json",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "format": "biome format --write .",

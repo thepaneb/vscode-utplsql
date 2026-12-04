@@ -207,6 +207,7 @@ export function registerDebug(_context: vscode.ExtensionContext, deps: CommandDe
       return;
     }
     let target = failed[0];
+    if (!target) return;
     if (failed.length > 1) {
       const items: { label: string; item: vscode.TestItem }[] = failed.map((i) => {
         const meta = state.getMeta(i);

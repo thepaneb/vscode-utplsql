@@ -69,8 +69,8 @@ export function parseSqlDevConnections(xml: string): ConnectionProfile[] {
   const profiles: ConnectionProfile[] = [];
   const refRe = /<Reference\b([^>]*)\/?>([\s\S]*?)<\/Reference>/g;
   for (const m of xml.matchAll(refRe)) {
-    const attrs = m[1];
-    const body = m[2] ?? '';
+    const attrs = m[1]!;
+    const body = m[2]!;
     const name = attr(attrs, 'name');
     const userName = attr(attrs, 'userName');
     const password = attr(attrs, 'password') ?? '';
@@ -79,7 +79,8 @@ export function parseSqlDevConnections(xml: string): ConnectionProfile[] {
     const kv: Record<string, string> = {};
     const addrRe = /<StringRefAddr\s+addrType="([^"]+)">([\s\S]*?)<\/StringRefAddr>/g;
     for (const am of body.matchAll(addrRe)) {
-      kv[am[1]] = decodeXmlEntities(am[2]);
+      const key = am[1]!;
+      kv[key] = decodeXmlEntities(am[2]!);
     }
     const host = kv.hostname ?? '';
     if (!host) continue;

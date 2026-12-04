@@ -416,6 +416,10 @@ gates only on 24) and a <code>unit-windows</code> job (Node 24) covering
 on Windows too (PRD-149 RF5). The Linux Node 24 job also runs <code>npm run bundle</code> +
 <code>npm run bundle:check</code>, enforcing the 1.000.000-byte budget on
 <code>dist/extension.mjs</code> (PRD-149 RF8 / BR-PERF-001). <!-- prd:PRD-149 --></p>
+<p>The TypeScript <strong>strict index gate</strong> (PRD-149 RF6 / BR-QUAL-005) runs on
+production code via <code>tsconfig.json</code> (<code>noUncheckedIndexedAccess</code> and
+<code>noUnusedLocals</code>); tests use <code>tsconfig.test.json</code> with those two flags off until
+the follow-up migration (584 errors measured in 2026-12-04). <!-- prd:PRD-149 --></p>
 <p>The public documentation site (<code>site/docs/**</code>) is generated from <code>docs/wiki/**</code>
 by <code>scripts/site-docs.cjs</code>; <code>docs-check</code> validates every page (title, canonical,
 h1, local links, sitemap). The GitHub Wiki remains a <code>noindex</code> archive

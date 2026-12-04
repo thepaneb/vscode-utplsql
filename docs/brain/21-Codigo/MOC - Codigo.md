@@ -205,6 +205,7 @@ SORT id ASC
 - [[COD - tnsnames.ts]] — `COD-tnsnames.ts`
 - [[COD - tr.ts]] — `COD-tr.ts`
 - [[COD - tsconfig.json]] — `COD-tsconfig.json`
+- [[COD - tsconfig.test.json]] — `COD-tsconfig.test.json`
 - [[COD - uk.ts]] — `COD-uk.ts`
 - [[COD - unpriv.ts]] — `COD-unpriv.ts`
 - [[COD - utility.ts]] — `COD-utility.ts`

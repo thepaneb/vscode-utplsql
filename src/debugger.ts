@@ -105,7 +105,7 @@ export function extractParamNames(text: string, procName: string): string[] {
   const close = matchingParen(text, open);
   if (close < 0) return [];
   return splitTopLevel(text.slice(open + 1, close))
-    .map((p) => p.trim().split(/\s+/)[0].replace(/^"|"$/g, ''))
+    .map((p) => (p.trim().split(/\s+/)[0] ?? '').replace(/^"|"$/g, ''))
     .filter((n) => n && !/^(IN|OUT|IN\s+OUT|NOCOPY)$/i.test(n));
 }
 
@@ -181,9 +181,10 @@ export function enclosingSubprogramName(text: string, line: number): string | un
   const lines = text.split(/\r?\n/);
   const start = Math.min(Math.max(1, line), lines.length) - 1;
   for (let i = start; i >= 0; i -= 1) {
+    const line = lines[i]!;
     const m =
       /\b(?:procedure|function)\s+"?([A-Za-z][\w$#]*)"?\s*(?:\(|\breturn\b|\bis\b|\bas\b)/i.exec(
-        lines[i],
+        line,
       );
     if (m) return m[1];
   }
