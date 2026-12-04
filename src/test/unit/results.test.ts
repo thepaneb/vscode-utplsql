@@ -271,7 +271,7 @@ const COV_XML = `<?xml version="1.0"?>
   </packages>
 </coverage>`;
 
-test('applyCoverageFromXml: sem arquivo local usa a fonte virtual e não emite aviso', () => {
+test('applyCoverageFromXml: sem arquivo local usa a fonte virtual e não emite aviso', async () => {
   const run = makeRun();
   const state = makeState(new Map());
   let cleared = 0;
@@ -281,7 +281,7 @@ test('applyCoverageFromXml: sem arquivo local usa a fonte virtual e não emite a
   const setCoverageCalls: [string, unknown][] = [];
   state.setCoverage = (k: string, v: unknown) => setCoverageCalls.push([k, v]);
 
-  applyCoverageFromXml(COV_XML, 'install', run, state, []);
+  await applyCoverageFromXml(COV_XML, 'install', run, state, []);
   assert.strictEqual(cleared, 1);
   assert.strictEqual(run.coverageList.length, 1);
   assert.ok(setCoverageCalls[0][0].startsWith('utplsql-source:'));
@@ -349,7 +349,7 @@ test('applyCoverageFromXml: mapeia arquivo quando folders resolve', async () => 
     state.setCoverage = (k: string, v: unknown) => setCoverageCalls.push([k, v]);
 
     const folders = [makeFolder(tmpDir, 'tmp')];
-    applyCoverageFromXml(COV_XML, 'install', run, state, folders);
+    await applyCoverageFromXml(COV_XML, 'install', run, state, folders);
 
     assert.strictEqual(run.coverageList.length, 1);
     assert.strictEqual(setCoverageCalls.length, 1);
@@ -404,7 +404,7 @@ END;`,
     state.setCoverage = (k, v) => setCoverageCalls.push([k, v]);
 
     const folders = [makeFolder(tmpDir, 'tmp')];
-    applyCoverageFromXml(xml, 'install', run, state, folders);
+    await applyCoverageFromXml(xml, 'install', run, state, folders);
 
     assert.strictEqual(run.coverageList.length, 1);
     const details = setCoverageCalls[0][1];
@@ -423,7 +423,7 @@ END;`,
   }
 });
 
-test('applyCoverageFromXml: mescla classes que resolvem para a mesma URI', () => {
+test('applyCoverageFromXml: mescla classes que resolvem para a mesma URI', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cov-merge-'));
   try {
     fs.mkdirSync(path.join(dir, 'packages'), { recursive: true });
@@ -442,7 +442,7 @@ test('applyCoverageFromXml: mescla classes que resolvem para a mesma URI', () =>
 
     const run = makeRun();
     const state = new TestStateManager();
-    applyCoverageFromXml(xml, 'install', run, state, [makeFolder(dir, 'ws')]);
+    await applyCoverageFromXml(xml, 'install', run, state, [makeFolder(dir, 'ws')]);
 
     assert.strictEqual(run.coverageList.length, 1, 'mesma URI deve gerar uma FileCoverage');
     const details = state.getCoverage(vscode.Uri.file(uri).toString());
@@ -453,18 +453,18 @@ test('applyCoverageFromXml: mescla classes que resolvem para a mesma URI', () =>
   }
 });
 
-test('applyCoverageFromXml: filename sem objeto é ignorado sem mapear', () => {
+test('applyCoverageFromXml: filename sem objeto é ignorado sem mapear', async () => {
   const xml = `<coverage><packages><package name="p"><classes>
     <class filename="packages/.sql"><lines><line number="1" hits="1"/></lines></class>
   </classes></package></packages></coverage>`;
   const run = makeRun();
   const state = new TestStateManager();
-  applyCoverageFromXml(xml, 'install', run, state, []);
+  await applyCoverageFromXml(xml, 'install', run, state, []);
   assert.strictEqual(run.coverageList.length, 0);
   assert.ok(run.output.some((s: string) => s.includes('nenhum arquivo mapeado')));
 });
 
-test('applyCoverageFromXml: classe sem linhas emite aviso de nao mapeado', () => {
+test('applyCoverageFromXml: classe sem linhas emite aviso de nao mapeado', async () => {
   const xml = `<?xml version="1.0"?>
 <coverage>
   <packages>
@@ -478,7 +478,7 @@ test('applyCoverageFromXml: classe sem linhas emite aviso de nao mapeado', () =>
 </coverage>`;
   const run = makeRun();
   const state = makeState(new Map());
-  applyCoverageFromXml(xml, 'install', run, state, []);
+  await applyCoverageFromXml(xml, 'install', run, state, []);
   const warnings = run.output.filter((s: string) => s.includes('nenhum arquivo mapeado'));
   assert.strictEqual(warnings.length, 1);
 });
@@ -736,7 +736,7 @@ test('applyResultsFromCases: leaf de suite sem resultado usa aviso sem pacote', 
   assert.strictEqual(run.output.length, 1);
 });
 
-test('applyCoverageFromXml: filename sem extensão usa .sql na fonte virtual', () => {
+test('applyCoverageFromXml: filename sem extensão usa .sql na fonte virtual', async () => {
   const xml = `<?xml version="1.0"?>
 <coverage><packages><package name="pkg"><classes>
   <class name="app" filename="app"><lines><line number="1" hits="1"/></lines></class>
@@ -745,7 +745,7 @@ test('applyCoverageFromXml: filename sem extensão usa .sql na fonte virtual', (
   const state = makeState(new Map());
   const keys: string[] = [];
   state.setCoverage = (k: string) => keys.push(k);
-  applyCoverageFromXml(xml, 'install', run, state, []);
+  await applyCoverageFromXml(xml, 'install', run, state, []);
   assert.strictEqual(run.coverageList.length, 1);
   assert.match(keys[0], /APP\.sql$/);
 });
