@@ -1,0 +1,168 @@
+<!doctype html>
+<!-- GENERATED FROM docs/wiki — DO NOT EDIT -->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Connection Configuration — utPLSQL Test Runner</title>
+  <meta name="description" content="The extension requires an Oracle connection string to run tests. The resolution follows this priority order:" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://thepaneb.github.io/vscode-utplsql/docs/Connection.html" />
+  <link rel="icon" href="../favicon.png" sizes="128x128" type="image/png" />
+  <link rel="stylesheet" href="docs.css" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="../">utPLSQL Test Runner</a>
+    <a class="muted" href="https://github.com/thepaneb/vscode-utplsql">GitHub</a>
+  </header>
+  <div class="shell">
+    <aside class="nav"><p><a href="index.html">Documentation home</a></p><ul>
+<li><strong>Getting Started</strong>
+<ul>
+<li><a href="Installation-and-requirements.html">Installation and Requirements</a></li>
+<li><a href="Connection.html">Connection Setup</a></li>
+</ul>
+</li>
+<li><strong>Usage</strong>
+<ul>
+<li><a href="Quick-start.html">Quick Start Guide</a></li>
+<li><a href="Test-explorer.html">Test Explorer</a></li>
+<li><a href="Editor-integration.html">Editor Integration</a></li>
+<li><a href="Coverage.html">Code Coverage</a></li>
+<li><a href="SQL-scripts.html">SQL Scripts</a></li>
+<li><a href="Reporters.html">Custom Reporters</a></li>
+</ul>
+</li>
+<li><strong>Advanced Tools</strong>
+<ul>
+<li><a href="Oracle-direct-execution.html">Direct Oracle Execution</a></li>
+<li><a href="Debugger.html">PL/SQL Debugger</a></li>
+<li><a href="Connection-profiles.html">Connection Profiles</a></li>
+<li><a href="Diagnostics-and-quick-fix.html">Diagnostics and Quick-fix</a></li>
+<li><a href="Tree-organization.html">Tree Organization</a></li>
+</ul>
+</li>
+<li><strong>Reference</strong>
+<ul>
+<li><a href="Configuration.html">Settings</a></li>
+<li><a href="Configuration-examples.html">Configuration Examples</a></li>
+<li><a href="Commands.html">Commands</a></li>
+<li><a href="Internationalization.html">Internationalization (i18n)</a></li>
+<li><a href="Database-requirements.html">Database Requirements (Grants)</a></li>
+</ul>
+</li>
+<li><strong>Development</strong>
+<ul>
+<li><a href="Architecture.html">Architecture</a></li>
+<li><a href="Knowledge-base.html">Knowledge base</a></li>
+<li><a href="Contributing.html">Contributing</a></li>
+<li><a href="Tests.html">Tests</a></li>
+<li><a href="PRDs.html">PRDs and Roadmap</a></li>
+</ul>
+</li>
+<li><strong>Help</strong>
+<ul>
+<li><a href="Troubleshooting.html">Troubleshooting</a></li>
+<li><a href="FAQ.html">FAQ</a></li>
+</ul>
+</li>
+</ul>
+</aside>
+    <main class="doc"><!-- GENERATED FROM docs/brain/70-Wiki/Connection.md — DO NOT EDIT -->
+<h1 id="connection-configuration">Connection Configuration</h1>
+<!-- prd:PRD-101 -->
+<p>The extension requires an Oracle connection string to run tests. The
+resolution follows this priority order:</p>
+<table>
+<thead>
+<tr>
+<th>Priority</th>
+<th>Source</th>
+<th>Persists?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Active profile (<code>utplsql.activeProfile</code> → <code>profile.connection</code>)</td>
+<td>Yes (settings.json)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Setting <code>utplsql.connection</code></td>
+<td>Yes (settings.json)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Environment variable <code>UTPLSQL_CONN</code></td>
+<td>No (shell session only)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Session cache (previous prompt)</td>
+<td>Yes, until VSCode is closed</td>
+</tr>
+<tr>
+<td>5</td>
+<td>User prompt</td>
+<td>No (volatile memory)</td>
+</tr>
+</tbody>
+</table>
+<p><img src="images/diagram-conexao.png" alt=""></p>
+<h2 id="idle-pool-cleanup">Idle pool cleanup</h2>
+<p>With <code>utplsql.oraclePoolCloseAfterRun</code> (default <code>true</code>, PRD-101), the runner
+closes <strong>idle</strong> Oracle pool connections when the last run, coverage, export or
+discovery operation finishes. Connections still in use are never interrupted;
+the pool is removed from the cache before the asynchronous <code>close(0)</code>, so a
+concurrent operation creates a fresh pool instead of receiving a closing one.</p>
+<p>This allows <code>DROP USER</code> after a test run without reloading VS Code. Disable the
+setting if you prefer to keep the pool warm between runs and accept the extra
+reconnect latency.</p>
+<h2 id="security-recommendation">Security Recommendation</h2>
+<p>The connection string contains a password. <strong>DO NOT</strong> use the <code>utplsql.connection</code>
+setting in shared environments — the <code>settings.json</code> may be version-controlled or
+visible to others.</p>
+<p>Prefer the <strong><code>UTPLSQL_CONN</code> environment variable</strong>:</p>
+<p><strong>PowerShell:</strong></p>
+<pre><code class="language-powershell">$env:UTPLSQL_CONN = &quot;user/password@//host:1521/service&quot;
+code .
+</code></pre>
+<p><strong>Bash:</strong></p>
+<pre><code class="language-bash">export UTPLSQL_CONN=&quot;user/password@//host:1521/service&quot;
+code .
+</code></pre>
+<h2 id="accepted-formats">Accepted Formats</h2>
+<h3 id="ez-connect-recommended">EZ Connect (recommended)</h3>
+<pre><code>user/pass@//host:1521/service
+</code></pre>
+<p>Example: <code>DEV/my_password@//localhost:1521/XEPDB1</code></p>
+<h3 id="tns-alias">TNS alias</h3>
+<pre><code>user/pass@tns_alias
+</code></pre>
+<p>The <strong>thin</strong> driver resolves the alias from <code>utplsql.connections.tnsAdminPath</code>,
+then the user/machine value of <code>sqldeveloper.connections.tnsConfiguration.path</code>,
+then <code>TNS_ADMIN</code>. Example: <code>DEV/my_password@ORCLPDB1</code>. See <a href="Configuration.html">Configuration</a>.</p>
+<h3 id="wallet-oracle-cloud">Wallet (Oracle Cloud)</h3>
+<pre><code>user/pass@tcps://host:1522/service?wallet_location=/path/to/wallet
+</code></pre>
+<p>Example with Autonomous Database:</p>
+<pre><code class="language-bash">export UTPLSQL_CONN=&quot;ADMIN/my_password@tcps://adb.us-ashburn-1.oraclecloud.com:1522/g18a4bddbde7e2_mydb_high.adb.oraclecloud.com?wallet_location=/home/user/Wallet_mydb&quot;
+</code></pre>
+<h2 id="clearing-the-session-connection">Clearing the Session Connection</h2>
+<p>If you used the prompt and want to switch connections, use the palette command:</p>
+<p><code>Ctrl+Shift+P</code> → <strong>utPLSQL: Clear Session Connection</strong></p>
+<p><img src="images/palette-clear-connection.png" alt=""></p>
+<p>On the next run, the extension will ask for the new connection.</p>
+<h2 id="in-ci-cd">In CI/CD</h2>
+<p>In continuous integration environments (GitHub Actions, etc.), use the
+<code>UTPLSQL_CONN</code> environment variable as a secret:</p>
+<pre><code class="language-yaml">env:
+  UTPLSQL_CONN: ${{ secrets.UTPLSQL_CONN }}
+</code></pre>
+</main>
+  </div>
+  <footer class="foot">Generated from the project vault · <a href="../">home</a></footer>
+</body>
+</html>

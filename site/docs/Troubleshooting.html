@@ -1,0 +1,373 @@
+<!doctype html>
+<!-- GENERATED FROM docs/wiki — DO NOT EDIT -->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Troubleshooting — utPLSQL Test Runner</title>
+  <meta name="description" content="Common issues and their solutions." />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://thepaneb.github.io/vscode-utplsql/docs/Troubleshooting.html" />
+  <link rel="icon" href="../favicon.png" sizes="128x128" type="image/png" />
+  <link rel="stylesheet" href="docs.css" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="../">utPLSQL Test Runner</a>
+    <a class="muted" href="https://github.com/thepaneb/vscode-utplsql">GitHub</a>
+  </header>
+  <div class="shell">
+    <aside class="nav"><p><a href="index.html">Documentation home</a></p><ul>
+<li><strong>Getting Started</strong>
+<ul>
+<li><a href="Installation-and-requirements.html">Installation and Requirements</a></li>
+<li><a href="Connection.html">Connection Setup</a></li>
+</ul>
+</li>
+<li><strong>Usage</strong>
+<ul>
+<li><a href="Quick-start.html">Quick Start Guide</a></li>
+<li><a href="Test-explorer.html">Test Explorer</a></li>
+<li><a href="Editor-integration.html">Editor Integration</a></li>
+<li><a href="Coverage.html">Code Coverage</a></li>
+<li><a href="SQL-scripts.html">SQL Scripts</a></li>
+<li><a href="Reporters.html">Custom Reporters</a></li>
+</ul>
+</li>
+<li><strong>Advanced Tools</strong>
+<ul>
+<li><a href="Oracle-direct-execution.html">Direct Oracle Execution</a></li>
+<li><a href="Debugger.html">PL/SQL Debugger</a></li>
+<li><a href="Connection-profiles.html">Connection Profiles</a></li>
+<li><a href="Diagnostics-and-quick-fix.html">Diagnostics and Quick-fix</a></li>
+<li><a href="Tree-organization.html">Tree Organization</a></li>
+</ul>
+</li>
+<li><strong>Reference</strong>
+<ul>
+<li><a href="Configuration.html">Settings</a></li>
+<li><a href="Configuration-examples.html">Configuration Examples</a></li>
+<li><a href="Commands.html">Commands</a></li>
+<li><a href="Internationalization.html">Internationalization (i18n)</a></li>
+<li><a href="Database-requirements.html">Database Requirements (Grants)</a></li>
+</ul>
+</li>
+<li><strong>Development</strong>
+<ul>
+<li><a href="Architecture.html">Architecture</a></li>
+<li><a href="Knowledge-base.html">Knowledge base</a></li>
+<li><a href="Contributing.html">Contributing</a></li>
+<li><a href="Tests.html">Tests</a></li>
+<li><a href="PRDs.html">PRDs and Roadmap</a></li>
+</ul>
+</li>
+<li><strong>Help</strong>
+<ul>
+<li><a href="Troubleshooting.html">Troubleshooting</a></li>
+<li><a href="FAQ.html">FAQ</a></li>
+</ul>
+</li>
+</ul>
+</aside>
+    <main class="doc"><!-- GENERATED FROM docs/brain/70-Wiki/Troubleshooting.md — DO NOT EDIT -->
+<h1 id="troubleshooting">Troubleshooting</h1>
+<!-- prd:PRD-102 --> <!-- prd:PRD-148 -->
+<!-- prd:PRD-124 -->
+<!-- prd:PRD-123 -->
+<p>Common issues and their solutions.</p>
+<!-- Screenshots of symptoms will be added as needed in each section -->
+<h2 id="suites-not-appearing">Suites not appearing</h2>
+<p><strong>Symptom:</strong> The Testing view is empty, no suites listed.</p>
+<p><strong>Likely cause:</strong> <code>utplsql.includePatterns</code> does not cover your test files.</p>
+<p><strong>Solution:</strong> Adjust the glob pattern. Examples:</p>
+<pre><code class="language-jsonc">// If your tests are in .sql files (not .pks)
+&quot;utplsql.includePatterns&quot;: [&quot;**/*.sql&quot;]
+
+// If you want to include .pkb as well
+&quot;utplsql.includePatterns&quot;: [&quot;**/*.pks&quot;, &quot;**/*.pkb&quot;]
+</code></pre>
+<p>Use <code>utPLSQL: Refresh Tests</code> (palette) to force rediscovery.
+For automatic diagnostics, run <code>utPLSQL: Validate setup</code>.</p>
+<hr>
+<h2 id="auto-run-does-not-fire-after-a-run-with-autorunqueue-replace">Auto-run does not fire after a run with <code>autoRunQueue=replace</code></h2>
+<p><strong>Symptom:</strong> You save a <code>.pks</code> while a run is in progress with
+<code>utplsql.autoRunQueue = &quot;replace&quot;</code>, but the saved file is not executed when the
+run finishes.</p>
+<p><strong>Cause:</strong> Before PRD-148 RF2 the URI was stored as <em>deferred</em> but nothing
+consumed it at the end of the run.</p>
+<p><strong>Solution:</strong> Update to 0.20.1+. The runner now calls the auto-run flush when
+the execution promise settles; deferred files run in save order, one at a time.
+If the file is no longer an eligible <code>.pks</code> (or auto-run was disabled in the
+meantime), it is dropped instead of looping.</p>
+<hr>
+<h2 id="compilation-errors-not-showing-in-the-editor">Compilation errors not showing in the editor</h2>
+<p><strong>Symptom:</strong> Tests fail with a compilation error, but the editor does not show
+squiggly underlines.</p>
+<p><strong>Cause 1:</strong> <code>utplsql.compilationDiagnostics.enabled</code> is <code>false</code> (default is <code>true</code>).</p>
+<p><strong>Cause 2:</strong> Diagnostics are published <strong>after a test run</strong> (best-effort) —
+nothing appears before the first run. Since PRD-148 RF3, errors are indexed by
+object name and mapped to the production source by type (<code>.pks</code>/<code>.pkb</code>/
+<code>.typ</code>/<code>.tpb</code>/<code>.prc</code>/<code>.fnc</code>/<code>.trg</code>); when the source file is not resolvable, the
+diagnostic stays on the suite with the same name.</p>
+<p><strong>Solution:</strong> Enable <code>utplsql.compilationDiagnostics.enabled</code> and run the tests.
+Errors from <code>ALL_ERRORS</code> are then mapped to the production file or suite and
+shown as underlines in the editor and in the Problems Panel (source &quot;utPLSQL
+Compilation&quot;).</p>
+<hr>
+<h2 id="empty-coverage-0">Empty coverage (0%)</h2>
+<p><strong>Symptom:</strong> Tests pass, but coverage shows 0% across all files.</p>
+<p><strong>Cause 1:</strong> Missing <code>GRANT EXECUTE ON DBMS_PROFILER</code>.</p>
+<p><strong>Solution:</strong> Run as DBA:</p>
+<pre><code class="language-sql">GRANT EXECUTE ON SYS.DBMS_PROFILER TO &lt;schema&gt;;
+GRANT EXECUTE ON SYS.DBMS_PLSQL_CODE_COVERAGE TO &lt;schema&gt;;
+</code></pre>
+<p><strong>Cause 2:</strong> The <code>UT_COVERAGE_COBERTURA_REPORTER</code> reporter does not exist in the
+database (outdated utPLSQL).</p>
+<p><strong>Solution:</strong> Update utPLSQL on the database. Use <code>utPLSQL: Show Information</code>
+to verify the version.</p>
+<p><strong>Cause 3:</strong> <code>sourcePath</code> points to the wrong folder, or the
+<code>sourcePath/&lt;type&gt;/&lt;name&gt;.sql</code> layout does not match the covered objects.</p>
+<p><strong>Solution:</strong> Adjust <code>utplsql.sourcePath</code> and the folder layout
+(<code>functions/</code>, <code>procedures/</code>, <code>packages/</code>, <code>views/</code>, ...). There is no
+per-object log: when nothing is mapped, the run output shows the generic
+message <code>[coverage] no file mapped</code>.</p>
+<hr>
+<h2 id="timeout-during-execution">Timeout during execution</h2>
+<p><strong>Symptom:</strong> Execution is interrupted before completing, with a timeout message.</p>
+<p><strong>Cause:</strong> Tests take longer than <code>utplsql.timeoutMinutes</code> (default 60 min).</p>
+<p><strong>Solution:</strong> Increase the timeout:</p>
+<pre><code class="language-jsonc">&quot;utplsql.timeoutMinutes&quot;: 120
+</code></pre>
+<hr>
+<h2 id="connection-error">Connection error</h2>
+<p><strong>Symptom:</strong> &quot;Connection failed&quot;, &quot;ORA-12154&quot;, or &quot;Could not resolve
+service name&quot;.</p>
+<p><strong>Cause:</strong> Malformed connection string, database unreachable, or TNS not
+configured.</p>
+<p><strong>Solution:</strong></p>
+<ol>
+<li>Use <code>utPLSQL: Show Information</code> to validate the connection directly</li>
+<li>Check the format:
+<ul>
+<li>EZ Connect: <code>user/pass@//host:port/service</code> (note the <strong>double</strong> slash)</li>
+<li>TNS: <code>user/pass@tns_alias</code> (resolved from <code>utplsql.connections.tnsAdminPath</code>, the SQL Developer TNS path, or <code>TNS_ADMIN</code>)</li>
+</ul>
+</li>
+<li>Test connectivity with <code>tnsping</code> or <code>sqlplus</code></li>
+</ol>
+<hr>
+<h2 id="garbled-characters-when-running-scripts">Garbled characters when running scripts (<code>ç</code>, <code>ã</code>, <code>€</code>)</h2>
+<p><strong>Symptom:</strong> accents or symbols arrive mangled in the database after
+<code>utPLSQL: Run script file</code> / <code>utPLSQL: Run script folder</code>.</p>
+<p><strong>Cause:</strong> the file was decoded with the wrong encoding. The Oracle driver in
+thin mode always uses AL32UTF8 on the connection — the profile <code>charset</code> only
+controls how the <strong>file</strong> is read before sending.</p>
+<p><strong>Solution:</strong></p>
+<ol>
+<li>Check the file's real encoding and set the profile <code>charset</code>
+(<code>utf8</code> | <code>latin1</code> | <code>win1252</code>, default <code>utf8</code>)</li>
+<li>The &quot;utPLSQL Script&quot; OutputChannel logs the charset used in the header
+(e.g. <code>seed.sql (win1252)</code>) — use it to diagnose</li>
+<li>There is no encoding auto-detection (unreliable): mark the correct
+charset on the profile</li>
+<li>Note: <code>latin1</code> (true ISO-8859-1) ≠ <code>win1252</code> for bytes <code>0x80</code>–<code>0x9F</code>
+(e.g. <code>€</code> only exists in <code>win1252</code>)</li>
+<li><strong>Legacy database character set:</strong> the <code>node-oracledb</code> thin driver always
+uses <code>AL32UTF8</code> and ignores <code>NLS_LANG</code>; the server converts. On a database
+with a legacy charset (e.g. 12.2 <code>WE8DEC</code>), non-representable characters
+(<code>€</code>) are lost (<code>¿</code>) and the extension cannot fix it — configure the
+database with <code>AL32UTF8</code> (PRD-84).</li>
+</ol>
+<hr>
+<h2 id="suite-not-recognized"><code>%suite</code> not recognized</h2>
+<p><strong>Symptom:</strong> The package exists but does not appear as a suite in the Test Explorer.</p>
+<p><strong>Likely causes:</strong> The file does not have <code>%suite</code> <strong>and</strong> the <code>create [or replace] package</code>
+declaration (both are required by the parser); or no <code>%test</code> is associated with a procedure.</p>
+<p>The <strong>file</strong> parser is token-driven — there is <strong>no</strong> blank-line requirement:</p>
+<pre><code class="language-sql">create or replace package test_foo as
+  -- %suite(Foo)
+  -- %test(bar)
+  procedure bar;
+end;
+</code></pre>
+<p>Also verify that the file is covered by <code>utplsql.includePatterns</code> and run
+<code>utPLSQL: Refresh Tests</code>.</p>
+<blockquote>
+<p>⚠️ <strong>Two parsers, two rules.</strong> The <strong>file</strong> parser above has no blank-line
+requirement, but when suites are read <strong>from the database</strong>
+(<code>ut_runner.get_suites_info</code>, DB-first since 0.13.0) it is utPLSQL's own
+annotation parser that decides — and <em>that</em> one <strong>does</strong> require a blank line
+before the first <code>%test</code>/<code>%context</code>. A package can pass one and fail the other.
+See <a href="#utplsql-gotchas-verified">utPLSQL gotchas</a> below.</p>
+</blockquote>
+<hr>
+<h2 id="utplsql-gotchas-verified">utPLSQL gotchas (verified)</h2>
+<p>Verified against <strong>utPLSQL <code>v3.2.3.4508-develop</code></strong> on 2026-10-09 (real Oracle
+container). These are utPLSQL behaviours, not extension bugs, but they explain
+most &quot;my suite is missing&quot; reports.</p>
+<h3 id="blank-line-before-the-first-test">Blank line before the first <code>%test</code></h3>
+<p><strong>Symptom:</strong> the package compiles cleanly but never appears in the Test Explorer
+when suites are read from the database.</p>
+<p><strong>Cause:</strong> utPLSQL's annotation parser requires a <strong>blank line between
+<code>--%suite</code> (and <code>--%suitepath</code>) and the first <code>--%test</code>/<code>--%context</code></strong>. Without
+it the package is <strong>silently invisible</strong> — no error, zero rows.</p>
+<p><strong>Reproduction:</strong></p>
+<pre><code class="language-sql">-- (a) sem linha em branco -&gt; invisível
+create or replace package ut_a is
+  --%suite(A)
+  --%test(t)
+  procedure t;
+end;
+/
+-- compile também o body (ut_a)
+
+-- (b) com linha em branco -&gt; visível
+create or replace package ut_b is
+  --%suite(B)
+
+  --%test(t)
+  procedure t;
+end;
+/
+-- compile também o body (ut_b)
+
+-- reconstrua o cache de annotations e consulte:
+begin ut_runner.rebuild_annotation_cache(user, 'PACKAGE'); end;
+/
+select item_type, item_name, path
+  from table(ut_runner.get_suites_info(user));
+-- RESULTADO: ut_b aparece como UT_SUITE; ut_a NÃO aparece.
+</code></pre>
+<p><strong>Fix:</strong> add the blank line before the first <code>%test</code>. The same rule applies to
+<code>--%context(...)</code>: without a blank line <strong>after</strong> it (and before <code>--%endcontext</code>)
+the tests still run, but appear <strong>flat</strong> under the suite instead of nested under
+a <code>UT_SUITE_CONTEXT</code>.</p>
+<h3 id="suitepath-groups-are-ut_logical_suite">Suitepath groups are <code>UT_LOGICAL_SUITE</code></h3>
+<p><code>--%suitepath(a.b)</code> makes <code>get_suites_info</code> emit <strong><code>UT_LOGICAL_SUITE</code></strong> rows for
+the groups (<code>a</code>, <code>a.b</code>) — and for the schema itself — in addition to
+<code>UT_SUITE</code>/<code>UT_SUITE_CONTEXT</code>/<code>UT_TEST</code>. The extension builds its own grouping and
+ignores these rows; this is informational for anyone reading the rows directly.</p>
+<h3 id="date-in-sys_refcursor-comparisons-ora-01861"><code>DATE</code> in <code>sys_refcursor</code> comparisons → <code>ORA-01861</code></h3>
+<p>With <code>ut.set_nls</code>, calling <code>ut.reset_nls</code> <strong>before</strong> the <code>to_equal</code> raises
+<code>ORA-01861</code> (the comparison re-derives the DATE format from the session's current
+NLS, not from the <code>OPEN</code> time). Keep <code>set_nls</code> active through the comparison.</p>
+<p><strong>Reproduction:</strong> compile <code>ut_nls_demo</code> comparing two cursors over a <code>DATE</code>
+column with <code>ut.reset_nls</code> before <code>ut.expect(...).to_equal(...)</code>; the test errors
+in <code>UT_DATA_VALUE_REFCURSOR</code>. Full repro and fix: see
+[ERR-012](ERR-012 - ORA-01861 — comparação de DATE em sys_refcursor com NLS resetado cedo).
+Without <code>set_nls</code> at all the comparison passes — the trap is specifically
+<code>set_nls</code> followed by an early <code>reset_nls</code>.</p>
+<h3 id="suite-path-collisions-across-schemas">Suite-path collisions across schemas</h3>
+<p>A suite's <code>path</code> is <code>&lt;suitepath&gt;.&lt;package&gt;</code> and does <strong>not</strong> carry the owning
+schema, so two schemas can produce the <strong>same path</strong> (verified: identical
+<code>glt.alpha.ut_glt_path</code> in two schemas, differing only by <code>object_owner</code>). The
+extension's live-event matching uses the path, so suites sharing a path across
+schemas in a single run can be misattributed — the same known limitation Oracle
+SQL Developer's utPLSQL integration has.</p>
+<hr>
+<h2 id="codelens-not-appearing">CodeLens not appearing</h2>
+<p><strong>Symptom:</strong> Run/Run with Coverage buttons do not appear above <code>%suite</code> and
+<code>%test</code> in <code>.pks</code> files.</p>
+<p><strong>Cause 1:</strong> <code>utplsql.codeLens.enabled</code> is disabled.</p>
+<p><strong>Solution:</strong> Check in <code>settings.json</code>:</p>
+<pre><code class="language-jsonc">&quot;utplsql.codeLens.enabled&quot;: true  // default is true
+</code></pre>
+<p><strong>Cause 2:</strong> <code>editor.codeLens</code> is disabled in VS Code.</p>
+<p><strong>Solution:</strong> Enable it:</p>
+<pre><code class="language-jsonc">&quot;editor.codeLens&quot;: true
+</code></pre>
+<hr>
+<h2 id="keyboard-shortcuts-not-working">Keyboard shortcuts not working</h2>
+<p><strong>Symptom:</strong> Shortcuts with the <code>Ctrl+Shift+U</code> prefix do not perform the
+expected action, or they trigger a command from another extension.</p>
+<p><strong>Cause:</strong> Conflict with another extension or a VS Code shortcut.</p>
+<p><strong>Solution:</strong> Go to File → Preferences → Keyboard Shortcuts, search for <code>utplsql</code>,
+and reassign the keys as needed.</p>
+<hr>
+<h2 id="direct-oracle-does-not-connect">Direct Oracle does not connect</h2>
+<p><strong>Symptom:</strong> the run fails with &quot;oracledb not available&quot; or a
+connection error.</p>
+<p><strong>Cause 1:</strong> <code>node-oracledb</code> is not installed (the VSIX already ships the
+thin driver as a mandatory dependency; in development, run <code>npm install</code>).</p>
+<p><strong>Solution:</strong> reinstall dependencies:</p>
+<pre><code class="language-bash">npm install
+</code></pre>
+<p><strong>Cause 2:</strong> Missing grants on the buffer tables (shared install).</p>
+<p><strong>Solution:</strong> Run as DBA:</p>
+<pre><code class="language-sql">GRANT SELECT, DELETE ON UT3.UT_OUTPUT_BUFFER_TMP TO PUBLIC;
+GRANT SELECT, DELETE ON UT3.UT_OUTPUT_BUFFER_INFO_TMP TO PUBLIC;
+</code></pre>
+<p>See <a href="Oracle-direct-execution.html">Direct Oracle Execution</a>.</p>
+<p><strong>Cause 3 (thick):</strong> <code>DPI-1047</code>/<code>DPI-1072</code> — the Instant Client is <strong>older than
+19c</strong> or the driver cannot find <code>libclntsh.so</code>/<code>libclntsh.dylib</code> with the
+<strong>standard name</strong>. Since node-oracledb 26, versioned names
+(<code>libclntsh.so.19.1</code>) are no longer loaded directly.</p>
+<p><strong>Solution:</strong> use Oracle Instant Client <strong>19c+</strong> and create the standard-name
+symlink in the client directory:</p>
+<pre><code class="language-bash">ln -s libclntsh.so.23.1 libclntsh.so   # Linux
+ln -s libclntsh.dylib.23.1 libclntsh.dylib   # macOS
+</code></pre>
+<p>On Windows, use the <code>oci.dll</code> from the Instant Client directory.</p>
+<hr>
+<h2 id="schema-always-shows-unknown">Schema always shows &quot;UNKNOWN&quot;</h2>
+<p><strong>Symptom:</strong> In <code>schema</code> mode, all tests appear under &quot;UNKNOWN&quot;.</p>
+<p><strong>Cause:</strong> The <code>schemaPattern</code> does not match the directory structure.</p>
+<p><strong>Solution:</strong> Adjust the pattern. Examples:</p>
+<pre><code class="language-jsonc">// Structure: src/HR/tests/ut_hr.pks
+&quot;utplsql.organization.schemaPattern&quot;: &quot;src/{schema}/tests/**&quot;
+
+// Structure: db/APP/packages/ut_foo.pks
+&quot;utplsql.organization.schemaPattern&quot;: &quot;db/{schema}/**&quot;
+</code></pre>
+<p>The <code>{schema}</code> placeholder captures exactly one directory level.
+Use <code>**</code> for any depth of subdirectories after the schema.</p>
+<blockquote>
+<p><strong>Database discovery (DB-first since 0.13.0):</strong> In <code>schema</code> mode, when there is a
+configured connection (without prompt), the extension discovers suites directly
+from the database via <code>ut_runner.get_suites_info</code> (utPLSQL ≥ 3.1.3), falling
+back to <code>ALL_OBJECTS</code>/<code>ALL_SOURCE</code> for
+schemas whose <code>.pks</code> files are not in the workspace. The schemas queried are
+the directories under the base of the <code>schemaPattern</code> (e.g., <code>db/*</code>) and the
+schemas of local suites. Suites from the database appear with virtual URI
+<code>utplsql-db:/</code>, open <strong>read-only</strong> (source from <code>ALL_SOURCE</code>) so <strong>jump to
+failure</strong> works. They have <strong>no CodeLens and no inline decorations</strong>.</p>
+</blockquote>
+<h2 id="debugger-doesn-t-stop-at-breakpoints">Debugger doesn't stop at breakpoints</h2>
+<p>The PL/SQL debugger uses <code>DBMS_DEBUG</code>, which requires:</p>
+<ul>
+<li>the target package compiled <strong>with debug information</strong> — Oracle strips it at
+<code>PLSQL_OPTIMIZE_LEVEL = 2</code> (the default). Compile with
+<code>ALTER SESSION SET PLSQL_OPTIMIZE_LEVEL = 1</code> before creating the package, or
+recompile with <code>ALTER PACKAGE &lt;pkg&gt; COMPILE DEBUG PLSQL_OPTIMIZE_LEVEL = 1</code>
+(the <strong><code>utPLSQL: Compile for Debug</code></strong> command does both);</li>
+<li><code>GRANT DEBUG CONNECT SESSION</code> and <code>GRANT EXECUTE ON SYS.DBMS_DEBUG</code> — see
+<a href="Database-requirements.html">Database requirements</a>;</li>
+<li>breakpoints in the <strong>test package</strong> (<code>test_*.pkb</code>) may not hit — utPLSQL runs
+tests through dynamic SQL, so set the breakpoints in the <strong>code under test</strong>
+(production function/procedure/package) instead.</li>
+</ul>
+<p>Also make sure <code>utplsql.debugger.enabled</code> is on (default). Without debug info the
+breakpoints are <strong>silently ignored</strong> and the test runs to completion.</p>
+<h2 id="opt-in-diagnostics-utplsql_debug">Opt-in diagnostics (<code>UTPLSQL_DEBUG</code>)</h2>
+<p>Set <code>UTPLSQL_DEBUG=1</code> before launching VSCode to enable diagnostic logs in the
+Extension Host console (connection, discovery and coverage failures with
+context). Unset = silent. Credentials are never logged.</p>
+<!-- prd:PRD-112 -->
+<h3 id="suppressed-failures-catch-and-the-log-channel">Suppressed failures (<code>catch</code>) and the log channel</h3>
+<p><strong>Symptom:</strong> something “does nothing” (cache, watcher, coverage, SQL source)
+without an error in the UI.</p>
+<p><strong>Cause:</strong> a best-effort operation failed and was suppressed. Since PRD-112
+every <code>catch</code> that does not rethrow must either log (<code>debug</code> for best-effort,
+<code>warn</code> for perceptible degradation) or carry a comment explaining why the
+failure is irrelevant. A <code>catch {}</code> without a log or justification fails the
+<code>catchConvention</code> unit test.</p>
+<p><strong>Solution:</strong> open <strong>Output → utPLSQL</strong> and raise the level to <strong>Debug</strong> (or set
+<code>UTPLSQL_DEBUG=1</code> for the Extension Host console). Connection strings are
+masked by <code>redactConnection</code>; a password never reaches the log. The inventory of
+every <code>catch</code> and its decision can be regenerated with
+<code>node scripts/audit-catches.cjs</code>.</p>
+</main>
+  </div>
+  <footer class="foot">Generated from the project vault · <a href="../">home</a></footer>
+</body>
+</html>

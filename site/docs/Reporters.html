@@ -1,0 +1,221 @@
+<!doctype html>
+<!-- GENERATED FROM docs/wiki — DO NOT EDIT -->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Custom Reporters — utPLSQL Test Runner</title>
+  <meta name="description" content="The extension registers reporters per run. Two are always present; coverage is added only when running with coverage:" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://thepaneb.github.io/vscode-utplsql/docs/Reporters.html" />
+  <link rel="icon" href="../favicon.png" sizes="128x128" type="image/png" />
+  <link rel="stylesheet" href="docs.css" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="../">utPLSQL Test Runner</a>
+    <a class="muted" href="https://github.com/thepaneb/vscode-utplsql">GitHub</a>
+  </header>
+  <div class="shell">
+    <aside class="nav"><p><a href="index.html">Documentation home</a></p><ul>
+<li><strong>Getting Started</strong>
+<ul>
+<li><a href="Installation-and-requirements.html">Installation and Requirements</a></li>
+<li><a href="Connection.html">Connection Setup</a></li>
+</ul>
+</li>
+<li><strong>Usage</strong>
+<ul>
+<li><a href="Quick-start.html">Quick Start Guide</a></li>
+<li><a href="Test-explorer.html">Test Explorer</a></li>
+<li><a href="Editor-integration.html">Editor Integration</a></li>
+<li><a href="Coverage.html">Code Coverage</a></li>
+<li><a href="SQL-scripts.html">SQL Scripts</a></li>
+<li><a href="Reporters.html">Custom Reporters</a></li>
+</ul>
+</li>
+<li><strong>Advanced Tools</strong>
+<ul>
+<li><a href="Oracle-direct-execution.html">Direct Oracle Execution</a></li>
+<li><a href="Debugger.html">PL/SQL Debugger</a></li>
+<li><a href="Connection-profiles.html">Connection Profiles</a></li>
+<li><a href="Diagnostics-and-quick-fix.html">Diagnostics and Quick-fix</a></li>
+<li><a href="Tree-organization.html">Tree Organization</a></li>
+</ul>
+</li>
+<li><strong>Reference</strong>
+<ul>
+<li><a href="Configuration.html">Settings</a></li>
+<li><a href="Configuration-examples.html">Configuration Examples</a></li>
+<li><a href="Commands.html">Commands</a></li>
+<li><a href="Internationalization.html">Internationalization (i18n)</a></li>
+<li><a href="Database-requirements.html">Database Requirements (Grants)</a></li>
+</ul>
+</li>
+<li><strong>Development</strong>
+<ul>
+<li><a href="Architecture.html">Architecture</a></li>
+<li><a href="Knowledge-base.html">Knowledge base</a></li>
+<li><a href="Contributing.html">Contributing</a></li>
+<li><a href="Tests.html">Tests</a></li>
+<li><a href="PRDs.html">PRDs and Roadmap</a></li>
+</ul>
+</li>
+<li><strong>Help</strong>
+<ul>
+<li><a href="Troubleshooting.html">Troubleshooting</a></li>
+<li><a href="FAQ.html">FAQ</a></li>
+</ul>
+</li>
+</ul>
+</aside>
+    <main class="doc"><!-- GENERATED FROM docs/brain/70-Wiki/Reporters.md — DO NOT EDIT -->
+<h1 id="custom-reporters">Custom Reporters</h1>
+<p>The extension registers reporters per run. Two are always present; coverage is
+added only when running <strong>with coverage</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Reporter</th>
+<th>Output</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ut_documentation_reporter</code></td>
+<td><code>UT_OUTPUT_BUFFER_TMP</code> (in-database, streamed)</td>
+<td>Test output in the run log</td>
+</tr>
+<tr>
+<td><code>ut_junit_reporter</code></td>
+<td><code>UT_OUTPUT_BUFFER_TMP</code> (in-database, streamed)</td>
+<td>Results → Test Explorer</td>
+</tr>
+<tr>
+<td><code>ut_coverage_cobertura_reporter</code></td>
+<td><code>UT_OUTPUT_BUFFER_TMP</code> (in-database, streamed)</td>
+<td>Coverage → gutters + Coverage tab (only with coverage)</td>
+</tr>
+</tbody>
+</table>
+<p>All reporters write to the same in-database buffer table
+(<code>UT_OUTPUT_BUFFER_TMP</code>); there are no <code>results.xml</code>/<code>coverage.xml</code> files. The
+extension polls the buffer and streams the output in real time.</p>
+<h2 id="dynamic-coverage-validation">Dynamic Coverage Validation</h2>
+<p>Before running with coverage, the extension queries the database via
+<code>TABLE(ut_runner.get_reporters_list())</code> — scoped to the discovered utPLSQL schema
+prefix. If <code>UT_COVERAGE_COBERTURA_REPORTER</code> does not exist (e.g., outdated
+utPLSQL), coverage is <strong>skipped with a warning</strong> in the output. Test execution is
+never blocked.</p>
+<h2 id="fixed-additional-reporters">Fixed Additional Reporters</h2>
+<p>Setting <code>utplsql.additionalReporters</code> — included in every run:</p>
+<pre><code class="language-jsonc">&quot;utplsql.additionalReporters&quot;: [&quot;UT_COVERAGE_HTML_REPORTER&quot;]
+</code></pre>
+<p>The default reporters are automatically deduplicated — you don't need
+to remove them from the list.</p>
+<p>For the HTML coverage report, prefer <strong><code>utplsql.coverage.htmlReport</code></strong>: it adds
+<code>ut_coverage_html_reporter</code> only on coverage runs, captures its buffered output
+separately and offers <strong>Open in Browser</strong> / <strong>Save As…</strong> after the run. If the
+same reporter is also listed in <code>additionalReporters</code>, it is deduplicated.</p>
+<h2 id="volatile-session-reporter">Volatile Session Reporter</h2>
+<p>Palette command <strong>utPLSQL: Select Additional Reporter...</strong>:</p>
+<ol>
+<li>Opens a QuickPick with the dynamic list of reporters available in the database</li>
+<li>The chosen reporter is stored in the session state and <strong>applied to the next
+run</strong> (consumed by <code>executeRunOracle</code> via <code>consumeExtraReporter()</code>, logged as
+<code>[info] Reporter adicional da sessão</code>)</li>
+</ol>
+<p>To actually include an extra reporter, use the fixed <code>utplsql.additionalReporters</code>
+setting.</p>
+<p><span class="missing-image">[QuickPick with available reporters list]</span></p>
+<p>The QuickPick lists the reporters reported by the database; the chosen reporter
+is stored in the session state and <strong>applied to the next run</strong> (consumed by
+<code>executeRunOracle</code> via <code>consumeExtraReporter()</code>).</p>
+<h2 id="run-with-reporter-export">Run with Reporter (Export)</h2>
+<p>Command <strong>utPLSQL: Run with Reporter (Export)</strong> (Test Explorer item context menu)
+runs the selection with <strong>any</strong> reporter available in the database and writes the
+output to a dedicated Output channel or to a file (<code>.xml</code> for junit/sonar/cobertura,
+<code>.txt</code> otherwise). It does <strong>not</strong> change the results in the Test Explorer.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>utplsql.reporter.clientCharacterSet</code></td>
+<td><code>&quot;&quot;</code></td>
+<td>Client charset (<code>a_client_character_set</code>); empty uses the reporter default.</td>
+</tr>
+<tr>
+<td><code>utplsql.reporter.colorConsole</code></td>
+<td><code>false</code></td>
+<td>ANSI color (<code>a_color_console</code>) for textual console reporters.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="creating-a-custom-reporter">Creating a Custom Reporter</h2>
+<p>Minimal example of a PL/SQL reporter that logs to a table:</p>
+<pre><code class="language-sql">create table test_report_log (
+  test_name varchar2(200),
+  status varchar2(20),
+  duration interval day to second,
+  run_ts timestamp default systimestamp
+);
+
+create or replace package custom_reporter as
+  -- %suite(Custom Reporter)
+
+  procedure before_calling_run;
+  procedure after_calling_run;
+
+  procedure before_calling_suite(a_suite ut_suite_item);
+  procedure after_calling_suite(a_suite ut_suite_item);
+
+  procedure before_calling_test(a_test ut_test);
+  procedure after_calling_test(a_test ut_test);
+end;
+/
+
+create or replace package body custom_reporter as
+
+  procedure before_calling_run is begin null; end;
+
+  procedure after_calling_run is begin null; end;
+
+  procedure before_calling_suite(a_suite ut_suite_item) is begin null; end;
+
+  procedure after_calling_suite(a_suite ut_suite_item) is begin null; end;
+
+  procedure before_calling_test(a_test ut_test) is begin null; end;
+
+  procedure after_calling_test(a_test ut_test) is
+    v_status varchar2(20);
+  begin
+    select status into v_status
+      from ut_test_result where test_id = a_test.id;
+
+    insert into test_report_log (test_name, status, duration)
+    values (a_test.name, v_status, a_test.execution_time);
+  end;
+
+end;
+/
+</code></pre>
+<p>To use it, add it to <code>additionalReporters</code>:</p>
+<pre><code class="language-jsonc">&quot;utplsql.additionalReporters&quot;: [&quot;CUSTOM_REPORTER&quot;]
+</code></pre>
+<blockquote>
+<p>Custom reporters receive callback calls from the utPLSQL framework
+during execution. For API details, see the
+<a href="https://github.com/utPLSQL/utPLSQL">utPLSQL documentation</a>.</p>
+</blockquote>
+</main>
+  </div>
+  <footer class="foot">Generated from the project vault · <a href="../">home</a></footer>
+</body>
+</html>
