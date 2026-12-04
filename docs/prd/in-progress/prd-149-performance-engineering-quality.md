@@ -178,9 +178,13 @@ Nenhuma setting nova obrigatória. Se o poll adaptativo precisar de controle,
 
 ## 12. Impacto no cérebro
 
-Criar/ajustar regras `BR-PERF-*` (orçamento de poll/cobertura/bundle) e
-`BR-QUAL-*` (CI Windows/tsconfig) com `prds: ["PRD-149"]`, `implementacao:` e
-`testes:`. Se alguma RF não gerar regra, registrar **nenhuma** e justificar.
+Regras criadas/ajustadas nesta versão:
+
+- [[BR-PERF-001 - Bundle tem budget de tamanho no CI|BR-PERF-001]] — RF8
+  (`implementacao:` + `testes:`).
+- As demais RFs (harness, poll, cobertura, Windows, tsconfig, split) seguem em
+  follow-up; as regras `BR-PERF-*`/`BR-QUAL-*` correspondentes entram quando a
+  fatia for concluída.
 
 ## Impacto nas docs
 
