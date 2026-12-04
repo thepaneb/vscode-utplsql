@@ -5,7 +5,7 @@ titulo: "Architecture"
 publicar: docs/wiki/Architecture.md
 origem: ["MOC - Arquitetura"]
 verificado: 2026-11-08
-regras: ["SEC-014", "SEC-015", "BR-EXEC-017", "BR-CONN-020", "BR-CONN-023", "BR-LOG-002", "BR-PARSE-020", "BR-EXEC-018", "BR-STATE-001", "BR-STATE-002", "BR-DISC-001", "BR-ERR-001", "BR-CONN-025", "BR-DISC-002", "BR-STATE-003", "BR-ARCH-002", "BR-ARCH-001", "BR-ARCH-003", "BR-STATE-004"]
+regras: ["SEC-014", "SEC-015", "BR-EXEC-017", "BR-CONN-020", "BR-CONN-023", "BR-LOG-002", "BR-PARSE-020", "BR-EXEC-018", "BR-STATE-001", "BR-STATE-002", "BR-DISC-001", "BR-ERR-001", "BR-CONN-025", "BR-DISC-002", "BR-STATE-003", "BR-ARCH-002", "BR-ARCH-001", "BR-ARCH-003", "BR-STATE-004", "BR-PERF-001"]
 tags: [wiki]
 ---
 
@@ -182,7 +182,9 @@ Requires a real Oracle database + `UTPLSQL_CONN` defined in `.env`.
 `ci.yml` runs the unit build on Ubuntu with Node **24/26** (docs/brain/audit
 gates only on 24) and a `unit-windows` job (Node 24) covering
 `compile`/`lint`/`typecheck`/`test:unit`, so path and CRLF behavior is exercised
-on Windows too (PRD-149 RF5). <!-- prd:PRD-149 -->
+on Windows too (PRD-149 RF5). The Linux Node 24 job also runs `npm run bundle` +
+`npm run bundle:check`, enforcing the 1.000.000-byte budget on
+`dist/extension.mjs` (PRD-149 RF8 / BR-PERF-001). <!-- prd:PRD-149 -->
 
 ## Result → test mapping
 

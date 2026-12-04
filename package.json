@@ -1033,6 +1033,7 @@
     "perf:drop": "npm run compile && node out/test/perf/support/cli.js drop",
     "test:perf": "npm run compile && vscode-test --config .vscode-test.perf.mjs",
     "bundle": "node esbuild.config.mjs",
+    "bundle:check": "node scripts/bundle-budget.cjs",
     "package": "npm run compile && npm run bundle && vsce package --readme-path MARKETPLACE.md --githubBranch main",
     "package:win32-x64": "npm run compile && npm run bundle && node scripts/package-target.cjs win32-x64",
     "package:linux-x64": "npm run compile && npm run bundle && node scripts/package-target.cjs linux-x64",

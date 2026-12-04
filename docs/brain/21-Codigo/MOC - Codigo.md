@@ -43,6 +43,7 @@ SORT id ASC
 - [[COD - brain-gaps.cjs]] — `COD-brain-gaps.cjs`
 - [[COD - brain-rules.cjs]] — `COD-brain-rules.cjs`
 - [[COD - brain.cjs]] — `COD-brain.cjs`
+- [[COD - bundle-budget.cjs]] — `COD-bundle-budget.cjs`
 - [[COD - charset.ts]] — `COD-charset.ts`
 - [[COD - charsetSupport.ts]] — `COD-charsetSupport.ts`
 - [[COD - ci.yml]] — `COD-ci.yml`
