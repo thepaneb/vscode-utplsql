@@ -179,6 +179,7 @@ SORT id ASC
 - [[COD - scriptRunner.ts]] — `COD-scriptRunner.ts`
 - [[COD - security.txt]] — `COD-security.txt`
 - [[COD - setup.sh]] — `COD-setup.sh`
+- [[COD - site-docs.cjs]] — `COD-site-docs.cjs`
 - [[COD - site-health.yml]] — `COD-site-health.yml`
 - [[COD - sitemap.xml]] — `COD-sitemap.xml`
 - [[COD - sr.ts]] — `COD-sr.ts`

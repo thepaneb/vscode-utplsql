@@ -1,0 +1,168 @@
+<!doctype html>
+<!-- GENERATED FROM docs/wiki — DO NOT EDIT -->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Oracle Direct Execution (Streaming) — utPLSQL Test Runner</title>
+  <meta name="description" content="The extension runs tests directly on the Oracle database via node-oracledb, with results in real time — each test appears in the Test Explorer as soon as it fin" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://thepaneb.github.io/vscode-utplsql/docs/Oracle-direct-execution.html" />
+  <link rel="icon" href="../favicon.png" sizes="128x128" type="image/png" />
+  <link rel="stylesheet" href="docs.css" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="../">utPLSQL Test Runner</a>
+    <a class="muted" href="https://github.com/thepaneb/vscode-utplsql">GitHub</a>
+  </header>
+  <div class="shell">
+    <aside class="nav"><p><a href="index.html">Documentation home</a></p><ul>
+<li><strong>Getting Started</strong>
+<ul>
+<li><a href="Installation-and-requirements.html">Installation and Requirements</a></li>
+<li><a href="Connection.html">Connection Setup</a></li>
+</ul>
+</li>
+<li><strong>Usage</strong>
+<ul>
+<li><a href="Quick-start.html">Quick Start Guide</a></li>
+<li><a href="Test-explorer.html">Test Explorer</a></li>
+<li><a href="Editor-integration.html">Editor Integration</a></li>
+<li><a href="Coverage.html">Code Coverage</a></li>
+<li><a href="SQL-scripts.html">SQL Scripts</a></li>
+<li><a href="Reporters.html">Custom Reporters</a></li>
+</ul>
+</li>
+<li><strong>Advanced Tools</strong>
+<ul>
+<li><a href="Oracle-direct-execution.html">Direct Oracle Execution</a></li>
+<li><a href="Debugger.html">PL/SQL Debugger</a></li>
+<li><a href="Connection-profiles.html">Connection Profiles</a></li>
+<li><a href="Diagnostics-and-quick-fix.html">Diagnostics and Quick-fix</a></li>
+<li><a href="Tree-organization.html">Tree Organization</a></li>
+</ul>
+</li>
+<li><strong>Reference</strong>
+<ul>
+<li><a href="Configuration.html">Settings</a></li>
+<li><a href="Configuration-examples.html">Configuration Examples</a></li>
+<li><a href="Commands.html">Commands</a></li>
+<li><a href="Internationalization.html">Internationalization (i18n)</a></li>
+<li><a href="Database-requirements.html">Database Requirements (Grants)</a></li>
+</ul>
+</li>
+<li><strong>Development</strong>
+<ul>
+<li><a href="Architecture.html">Architecture</a></li>
+<li><a href="Contributing.html">Contributing</a></li>
+<li><a href="Tests.html">Tests</a></li>
+<li><a href="PRDs.html">PRDs and Roadmap</a></li>
+</ul>
+</li>
+<li><strong>Help</strong>
+<ul>
+<li><a href="Troubleshooting.html">Troubleshooting</a></li>
+<li><a href="FAQ.html">FAQ</a></li>
+</ul>
+</li>
+</ul>
+</aside>
+    <main class="doc"><!-- GENERATED FROM docs/brain/70-Wiki/Oracle-direct-execution.md — DO NOT EDIT -->
+<h1 id="oracle-direct-execution-streaming">Oracle Direct Execution (Streaming)</h1>
+<p>The extension runs tests directly on the Oracle database via
+<a href="https://node-oracle.readthedocs.io/">node-oracledb</a>, with results in
+<strong>real time</strong> — each test appears in the Test Explorer as soon as it finishes,
+without waiting for the entire batch.</p>
+<h2 id="how-it-works">How It Works</h2>
+<p><img src="images/diagram-streaming.png" alt=""></p>
+<ol>
+<li>The extension opens <strong>two Oracle connections</strong> via <code>node-oracledb</code> (thin driver by default; optional thick driver for NNE — see below).</li>
+<li><strong>conn1</strong> executes <code>ut_runner.run(a_paths =&gt; ..., a_reporters =&gt; ...)</code> — blocking.</li>
+<li><strong>conn2</strong> polls the <code>UT_OUTPUT_BUFFER_TMP</code> table every 200ms.</li>
+<li>Documentation lines (text) are displayed in real time in the Output.</li>
+<li>XML lines (JUnit) are accumulated and parsed at the end with <code>parseJUnit()</code>.</li>
+<li>Coverage is extracted from the same buffer (tag <code>&lt;coverage</code> in the XML).</li>
+</ol>
+<p><strong>Advantages:</strong></p>
+<ul>
+<li>Instant feedback — each test appears in the Explorer as soon as it finishes</li>
+<li>Cancellation interrupts the running statement (<code>conn.break()</code> on both
+connections + <code>Promise.race</code>)</li>
+<li>No temporary files (<code>results.xml</code>, <code>coverage.xml</code>)</li>
+<li>Results are preserved even if the process fails midway</li>
+</ul>
+<h2 id="prerequisites">Prerequisites</h2>
+<h3 id="node-oracledb">node-oracledb</h3>
+<p>The VSIX already includes <code>oracledb</code> <strong>thin</strong> (pure JavaScript, no Oracle Instant
+Client). Databases that require <strong>NNE (Native Network Encryption)</strong> are not
+supported by the thin driver: set <code>utplsql.oracleClientMode</code> to <code>thick</code> and
+<code>utplsql.oracleClientLibDir</code> to a local Oracle Instant Client (the OCI glue is
+bundled; the Instant Client itself is provided by you), then reload the window.
+<code>utplsql.oracleClientConfigDir</code> optionally points to the <code>sqlnet.ora</code>/<code>tnsnames.ora</code>
+(TNS_ADMIN) directory.</p>
+<h3 id="connection-pooling-v0-10-0">Connection Pooling (v0.10.0)</h3>
+<p>Oracle runner connections come from a <strong>managed pool</strong> (no more raw connections
+per execution):</p>
+<ul>
+<li>Pool is created <strong>lazily</strong> on the first execution; reused on subsequent ones</li>
+<li><strong>Automatically recreated</strong> if the connection changes (setting edited or
+<code>utPLSQL: Clear session connection</code> + new connection)</li>
+<li>Health check for idle connections via <code>poolPingInterval</code> (internal ping from
+the Thin driver — no extra <code>SELECT 1 FROM DUAL</code>)</li>
+<li>Closed on <code>deactivate()</code> with a 10s drain</li>
+<li>Configurable size: <code>utplsql.oraclePoolMin/Max/Increment/PingInterval</code></li>
+</ul>
+<p>If the pool cannot be created (e.g., unreachable database), the runner falls back
+to a raw connection.</p>
+<h3 id="database-grants-shared-install">Database Grants (Shared Install)</h3>
+<p>If utPLSQL is installed in a separate schema (e.g., <code>UT3</code>), the DBA must
+grant access to the buffer tables used by the polling:</p>
+<pre><code class="language-sql">-- As DBA (or UT3 owner):
+GRANT SELECT, INSERT, UPDATE, DELETE ON UT3.UT_OUTPUT_BUFFER_TMP TO &lt;schema&gt;;
+GRANT SELECT, INSERT, UPDATE, DELETE ON UT3.UT_OUTPUT_BUFFER_INFO_TMP TO &lt;schema&gt;;
+</code></pre>
+<p>Without these grants, execution fails with <code>ORA-00942</code>. For coverage, also
+grant <code>SELECT</code> on <code>UT3.DBMSPCC_BLOCKS/RUNS/UNITS</code> and create the
+<code>DBMSPCC_*</code> synonyms in the test schema (the coverage helpers run with
+<code>AUTHID CURRENT_USER</code>). The <code>UT</code> synonym is required by <code>ut.expect</code> in the
+test packages.</p>
+<blockquote>
+<p>In <strong>schema-level</strong> installs (utPLSQL in the same schema as the tests), these
+grants are not needed — the tables are in the same schema.</p>
+</blockquote>
+<h3 id="coverage">Coverage</h3>
+<p>Coverage requires <strong>both</strong> <code>GRANT EXECUTE ON SYS.DBMS_PROFILER</code> and
+<code>GRANT EXECUTE ON SYS.DBMS_PLSQL_CODE_COVERAGE</code> on the test schema.</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ORA-00942: table does not exist</code></td>
+<td>Run the grants on the buffer tables (see above)</td>
+</tr>
+<tr>
+<td>Connection refused</td>
+<td>Check format: <code>user/pass@//host:port/service</code></td>
+</tr>
+<tr>
+<td><code>ORA-12660</code> / <code>NJS-500</code> — connection drops</td>
+<td>Database requires NNE; set <code>utplsql.oracleClientMode</code> to <code>thick</code> + <code>utplsql.oracleClientLibDir</code>, then reload the window</td>
+</tr>
+<tr>
+<td>Coverage not working</td>
+<td><code>GRANT EXECUTE ON DBMS_PROFILER</code> + <code>GRANT EXECUTE ON DBMS_PLSQL_CODE_COVERAGE</code> on the test schema</td>
+</tr>
+</tbody>
+</table>
+</main>
+  </div>
+  <footer class="foot">Generated from the project vault · <a href="../">home</a></footer>
+</body>
+</html>

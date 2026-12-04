@@ -1,0 +1,174 @@
+<!doctype html>
+<!-- GENERATED FROM docs/wiki — DO NOT EDIT -->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Internationalization (i18n) — utPLSQL Test Runner</title>
+  <meta name="description" content="The extension's runtime messages (prompts, output, diagnostics and quick-fixes) follow your VSCode display language, and can be pinned with the utplsql.language" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://thepaneb.github.io/vscode-utplsql/docs/Internationalization.html" />
+  <link rel="icon" href="../favicon.png" sizes="128x128" type="image/png" />
+  <link rel="stylesheet" href="docs.css" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="../">utPLSQL Test Runner</a>
+    <a class="muted" href="https://github.com/thepaneb/vscode-utplsql">GitHub</a>
+  </header>
+  <div class="shell">
+    <aside class="nav"><p><a href="index.html">Documentation home</a></p><ul>
+<li><strong>Getting Started</strong>
+<ul>
+<li><a href="Installation-and-requirements.html">Installation and Requirements</a></li>
+<li><a href="Connection.html">Connection Setup</a></li>
+</ul>
+</li>
+<li><strong>Usage</strong>
+<ul>
+<li><a href="Quick-start.html">Quick Start Guide</a></li>
+<li><a href="Test-explorer.html">Test Explorer</a></li>
+<li><a href="Editor-integration.html">Editor Integration</a></li>
+<li><a href="Coverage.html">Code Coverage</a></li>
+<li><a href="SQL-scripts.html">SQL Scripts</a></li>
+<li><a href="Reporters.html">Custom Reporters</a></li>
+</ul>
+</li>
+<li><strong>Advanced Tools</strong>
+<ul>
+<li><a href="Oracle-direct-execution.html">Direct Oracle Execution</a></li>
+<li><a href="Debugger.html">PL/SQL Debugger</a></li>
+<li><a href="Connection-profiles.html">Connection Profiles</a></li>
+<li><a href="Diagnostics-and-quick-fix.html">Diagnostics and Quick-fix</a></li>
+<li><a href="Tree-organization.html">Tree Organization</a></li>
+</ul>
+</li>
+<li><strong>Reference</strong>
+<ul>
+<li><a href="Configuration.html">Settings</a></li>
+<li><a href="Configuration-examples.html">Configuration Examples</a></li>
+<li><a href="Commands.html">Commands</a></li>
+<li><a href="Internationalization.html">Internationalization (i18n)</a></li>
+<li><a href="Database-requirements.html">Database Requirements (Grants)</a></li>
+</ul>
+</li>
+<li><strong>Development</strong>
+<ul>
+<li><a href="Architecture.html">Architecture</a></li>
+<li><a href="Contributing.html">Contributing</a></li>
+<li><a href="Tests.html">Tests</a></li>
+<li><a href="PRDs.html">PRDs and Roadmap</a></li>
+</ul>
+</li>
+<li><strong>Help</strong>
+<ul>
+<li><a href="Troubleshooting.html">Troubleshooting</a></li>
+<li><a href="FAQ.html">FAQ</a></li>
+</ul>
+</li>
+</ul>
+</aside>
+    <main class="doc"><!-- GENERATED FROM docs/brain/70-Wiki/Internationalization.md — DO NOT EDIT -->
+<h1 id="internationalization-i18n">Internationalization (i18n)</h1>
+<p>The extension's runtime messages (prompts, output, diagnostics and quick-fixes)
+follow your VSCode display language, and can be pinned with the
+<code>utplsql.language</code> setting.</p>
+<blockquote>
+<p>Introduced in PRD-49.</p>
+</blockquote>
+<h2 id="setting">Setting</h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Values</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>utplsql.language</code></td>
+<td><code>auto</code> | <code>pt-br</code> | <code>en</code> | <code>en-gb</code> | <code>es</code> | <code>zh-cn</code> | <code>zh-tw</code> | <code>ja</code> | <code>de</code> | <code>fr</code> | <code>it</code> | <code>ko</code> | <code>ru</code> | <code>tr</code> | <code>pl</code> | <code>cs</code> | <code>hu</code> | <code>bg</code> | <code>el</code> | <code>id</code> | <code>ro</code> | <code>sr</code> | <code>th</code> | <code>uk</code> | <code>vi</code> | <code>ar</code> | <code>he</code></td>
+<td><code>auto</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>auto</code> follows the VSCode locale: <code>pt</code> → <code>pt-br</code>, <code>zh-tw</code>/<code>zh-hk</code> → <code>zh-tw</code>, and
+so on; anything unsupported falls back to <code>en</code>. A fixed value always wins.</p>
+<h2 id="how-it-is-split">How it is split</h2>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Command / setting titles</td>
+<td><code>package.nls.json</code> + <code>package.nls.&lt;locale&gt;.json</code> (contributed by VSCode)</td>
+</tr>
+<tr>
+<td>Runtime messages</td>
+<td><code>src/i18n.ts</code> (engine) + <code>src/i18n/locales/*.ts</code> (one per locale)</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-typescript">function resolveLocale(setting: string, vscodeLanguage: string): ExtensionLocale;
+function t(locale: ExtensionLocale, key: string, params?): string;
+</code></pre>
+<ul>
+<li><code>t</code> interpolates <code>{param}</code> placeholders: <code>t(locale, 'key', { param: value })</code>.</li>
+<li>A missing key falls back to <strong>pt-BR</strong>, then to the key itself. It never throws.</li>
+</ul>
+<h2 id="formatting-prd-88">Formatting (PRD-88)</h2>
+<p>Numbers and durations shown to the user use the resolved locale:</p>
+<pre><code class="language-typescript">formatNumber(locale, 1234); // en → 1,234 · pt-BR → 1.234
+formatDuration(locale, 12300); // en → 12.3 s · pt-BR → 12,3 s
+formatDuration(locale, 850); // 850 ms
+</code></pre>
+<ul>
+<li><code>t()</code> formats the counting parameters (<code>count</code>, <code>total</code>, <code>current</code>); technical
+numbers (<code>line</code>, <code>ms</code>, identifiers) stay raw.</li>
+<li>The status bar and the Test Explorer duration suffix use these helpers;
+machine-readable formats (ISO dates, JUnit/Cobertura XML, PL/SQL) are never
+localized.</li>
+</ul>
+<h2 id="plurals-prd-90">Plurals (PRD-90)</h2>
+<p>A catalogue entry can be a plain string or CLDR plural forms:</p>
+<pre><code class="language-typescript">'status.failed': { one: '{count} failure', other: '{count} failures' }
+</code></pre>
+<ul>
+<li><code>t()</code> picks the form with <code>Intl.PluralRules(locale).select(count)</code>; missing
+forms fall back to <code>other</code>, then pt-BR, then the key.</li>
+<li>Every locale must define the categories that its CLDR rules can return (plus
+<code>other</code>); <code>npm run i18n:check</code> and the unit parity test enforce it.</li>
+<li><code>en-gb</code> is an overlay of <code>en</code> and inherits its plural forms.</li>
+<li>Draft translations of the forms are accepted while in-country review is
+pending (see [Registro de locales](Registro de locales)).</li>
+</ul>
+<h2 id="rtl-prd-92">RTL (PRD-92)</h2>
+<ul>
+<li><code>ar</code> (Arabic) and <code>he</code> (Hebrew) are RTL; identifiers, paths, commands and
+Oracle codes remain <strong>LTR</strong>.</li>
+<li><code>t()</code> wraps technical parameters (<code>name</code>, <code>path</code>, <code>schema</code>, <code>conn</code>, <code>package</code>,
+<code>proc</code>, <code>error</code>, …) in FSI/PDI (<code>U+2068</code>/<code>U+2069</code>) when the locale is RTL, so
+<code>UT3.PKG</code> is not visually reordered inside an RTL sentence.</li>
+<li>Both locales ship as <strong>beta</strong> with draft translations; the manual RTL pass is
+in [Checklist de pseudo-localização](Checklist de pseudo-localização) and the review status in
+[Registro de locales](Registro de locales).</li>
+</ul>
+<p><img src="images/diagram-i18n.svg" alt=""></p>
+<h2 id="notes">Notes</h2>
+<ul>
+<li>The catalogues cover the <strong>26 locales</strong> listed above (+ <code>auto</code>), so the setting
+has 27 valid values. <code>ar</code> and <code>he</code> are <strong>beta</strong> (draft translations, RTL)
+until in-country review; see [Registro de locales](Registro de locales).</li>
+<li>Diagnostics from Oracle (e.g. <code>ORA-</code>, <code>DPI-</code>) are not translated — only the
+extension's own wrapper messages are.</li>
+</ul>
+</main>
+  </div>
+  <footer class="foot">Generated from the project vault · <a href="../">home</a></footer>
+</body>
+</html>
