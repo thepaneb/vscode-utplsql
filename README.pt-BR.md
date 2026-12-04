@@ -28,6 +28,8 @@
 
 Execute e depure testes **utPLSQL** (Oracle PL/SQL) direto no VS Code — **Test Explorer** nativo, cobertura visual, depurador PL/SQL e execução **Oracle direto** via `node-oracledb`. Disponível em **26 idiomas**; requer **VS Code 1.125+** (Node 24).
 
+> 📚 **Knowledge base:** rules, PRDs, ADRs, glossary and templates live in [docs/brain/README.md](https://github.com/thepaneb/vscode-utplsql/blob/main/docs/brain/README.md) and are reusable under the MIT license.
+
 ### Test Explorer e execução
 
 - 🧪 **Test Explorer nativo** — suites e testes aparecem na view de testes; rode por teste, suite, arquivo ou pasta.

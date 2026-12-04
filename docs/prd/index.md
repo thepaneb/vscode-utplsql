@@ -212,13 +212,13 @@ notas `prd-*`. O índice navegável do vault é a [[MOC - PRDs]].
 | # | PRD | Versão | Data |
 |---|---|---|---|
 | 97 | [Documentação no site (Fase 2 da PRD-96)](approved/prd-97-doc-no-site.md) | 0.23.0 | 2026-10-07 |
-| 99 | [Cérebro reutilizável: guia de uso e reuso do knowledge base](approved/prd-99-brain-reuse.md) | 0.23.0 | 2026-10-09 |
 
 ### 🟡 Em desenvolvimento
 
 | # | PRD | Versão | Data |
 |---|---|---|---|
 | 60 | [Cobertura de branch (investigação de viabilidade)](in-progress/prd-60-branch-coverage-investigation.md) | 0.23.0 | 2026-09-06 |
+| 99 | [Cérebro reutilizável: guia de uso e reuso do knowledge base](in-progress/prd-99-brain-reuse.md) | 0.23.0 | 2026-10-09 |
 | 112 | [Auditoria de tratamento de erros: `catch` silenciosos e robustez](in-progress/prd-112-error-handling-audit.md) | 0.23.0 | 2026-10-10 |
 | 116 | [Testes diretos dos módulos sem cobertura dedicada](in-progress/prd-116-direct-module-tests.md) | 0.23.0 | 2026-10-10 |
 | 117 | [Testes de propriedade do parser de scripts (`splitScript`)](in-progress/prd-117-split-script-property-tests.md) | 0.23.0 | 2026-10-10 |
@@ -386,9 +386,9 @@ docs/prd/
 │   ├── prd-150-thick-full-true-pool-recovery.md
 ├── approved/        ← aprovados, aguardando implementação
 │   ├── prd-97-doc-no-site.md
-│   ├── prd-99-brain-reuse.md
 ├── in-progress/        ← sendo implementados agora
 │   ├── prd-60-branch-coverage-investigation.md
+│   ├── prd-99-brain-reuse.md
 │   ├── prd-112-error-handling-audit.md
 │   ├── prd-116-direct-module-tests.md
 │   ├── prd-117-split-script-property-tests.md

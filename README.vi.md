@@ -28,6 +28,8 @@
 
 Chạy và gỡ lỗi kiểm thử **utPLSQL** (Oracle PL/SQL) ngay trong VS Code — **Test Explorer** gốc, độ phủ trực quan, trình gỡ lỗi PL/SQL và thực thi **Oracle trực tiếp** qua `node-oracledb`. Có **26 ngôn ngữ**; yêu cầu **VS Code 1.125+** (Node 24).
 
+> 📚 **Knowledge base:** rules, PRDs, ADRs, glossary and templates live in [docs/brain/README.md](https://github.com/thepaneb/vscode-utplsql/blob/main/docs/brain/README.md) and are reusable under the MIT license.
+
 ### Test Explorer và thực thi
 
 - 🧪 **Test Explorer gốc** — các suite và bài kiểm thử xuất hiện trong khung testing; chạy theo bài kiểm thử, suite, tệp hoặc thư mục.

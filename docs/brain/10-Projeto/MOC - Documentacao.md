@@ -89,6 +89,7 @@ e publicado pelo workflow `wiki.yml`.
 - [[Installation-and-requirements]]
 - [[Internationalization]]
 - [[Invocation-mode]]
+- [[Knowledge-base]]
 - [[Oracle-direct-execution]]
 - [[Performance]]
 - [[PRDs]]
