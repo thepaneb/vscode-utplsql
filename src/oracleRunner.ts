@@ -1437,7 +1437,7 @@ async function finalizeRun(options: FinalizeRunOptions): Promise<void> {
     const generated = covXml.trim().length > 0;
     if (generated) {
       const mappedXml = mapDbPathsToFiles(covXml);
-      applyCoverageFromXml(
+      await applyCoverageFromXml(
         mappedXml,
         options.sourcePath,
         options.run,

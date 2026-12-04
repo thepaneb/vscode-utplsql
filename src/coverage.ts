@@ -21,18 +21,75 @@ function withSourceExtensions(filePath: string): string[] {
   return variants;
 }
 
+/** Índice de arquivos por caminho absoluto normalizado (RF3 da PRD-149). */
+export interface CoverageSourceIndex {
+  files: Map<string, string>;
+}
+
+/** Chave estável para comparar caminhos no índice (case-insensitive no Windows). */
+function indexPathKey(file: string): string {
+  const resolved = path.resolve(file).replace(/\\/g, '/');
+  return process.platform === 'win32' ? resolved.toLowerCase() : resolved;
+}
+
+/**
+ * Indexa uma vez os arquivos sob `<root>/<sourcePath>` (recursivo) e os
+ * arquivos diretos de `<root>`. Substitui os `existsSync`/`statSync` por
+ * candidatos em `resolveSourceUri`; symlinks são ignorados (contenção).
+ */
+export async function buildCoverageSourceIndex(
+  root: string,
+  sourcePath: string,
+): Promise<CoverageSourceIndex> {
+  const files = new Map<string, string>();
+  const add = (file: string): void => {
+    const key = indexPathKey(file);
+    if (!files.has(key)) files.set(key, file);
+  };
+  const scan = async (dir: string): Promise<void> => {
+    if (!isInside(dir, root)) return;
+    let entries: fs.Dirent[];
+    try {
+      entries = await fs.promises.readdir(dir, { withFileTypes: true });
+    } catch {
+      // Diretório inacessível: segue sem indexar (fallback stat mantém o comportamento).
+      return;
+    }
+    for (const entry of entries) {
+      if (entry.isSymbolicLink()) continue;
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) await scan(full);
+      else if (entry.isFile()) add(full);
+    }
+  };
+
+  const base = path.resolve(root);
+  const sourceDir = path.resolve(root, sourcePath || '.');
+  if (sourceDir !== base && isInside(sourceDir, base)) await scan(sourceDir);
+  try {
+    for (const entry of await fs.promises.readdir(base, { withFileTypes: true })) {
+      if (entry.isFile() && !entry.isSymbolicLink()) add(path.join(base, entry.name));
+    }
+  } catch {
+    /* raiz inacessível: índice vazio */
+  }
+  return { files };
+}
+
 /**
  * Resolve o filename do relatório para um Uri local existente.
  * Tenta, em ordem: folderRoot (se fornecido); workspaceRoot; sourcePath.
  * O caminho pode vir com `.sql` (mapa de `mapDbPathsToFiles`) mas o arquivo
  * real pode usar `.pks`/`.pkb`/`.prc`/`.fnc`/etc. — por isso testa variantes
  * de extensão. Nunca sai da raiz do workspace (mitiga path traversal via XML).
+ * Com `index`, os candidatos são resolvidos por Map (sem `stat` no caminho comum).
  */
 export function resolveSourceUri(
   file: string,
   workspaceRoot: string,
   sourcePath: string,
   folderRoot?: string,
+  index?: CoverageSourceIndex,
 ): vscode.Uri | undefined {
   const isInside = (c: string, base: string): boolean => {
     const rc = path.resolve(c);
@@ -64,6 +121,8 @@ export function resolveSourceUri(
       ? isInside(c, folderRoot) || isInside(c, workspaceRoot)
       : isInside(c, workspaceRoot);
     if (!insideRoot) continue;
+    const indexed = index?.files.get(indexPathKey(c));
+    if (indexed) return vscode.Uri.file(indexed);
     try {
       if (fs.existsSync(c) && fs.statSync(c).isFile()) {
         return vscode.Uri.file(c);
