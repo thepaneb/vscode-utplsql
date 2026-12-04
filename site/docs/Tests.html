@@ -207,7 +207,7 @@ The stub is loaded in two ways:</p>
 </ol>
 <h2 id="performance-harness-and-thick-full">Performance harness and thick-full</h2>
 <p>The performance harness (PRD-106) generates a deterministic in-database fixture
-(<code>UT_PERF_####</code>) with <code>npm run perf:generate</code> and runs the extension phases with
+(<code>PERF_####</code>) with <code>npm run perf:generate</code> and runs the extension phases with
 <code>npm run test:perf</code>. Measurements are written as JSONL to
 <code>test-results/perf-report.jsonl</code>; the script is intended for weekly/dispatch CI
 and never for the PR critical path.</p>

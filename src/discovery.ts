@@ -457,6 +457,16 @@ export function mergeSuiteLists(fileSuites: SuiteFile[], dbSuites: SuiteFile[]):
   return result;
 }
 
+/** Opções de descoberta DB-first (uso interno/perf; a extensão usa o default). */
+export interface DiscoverDbSuitesOptions {
+  /** Timeout por query de descoberta; default 10s. */
+  callTimeoutMs?: number;
+}
+
+export function discoveryCallTimeout(options: DiscoverDbSuitesOptions = {}): number {
+  return options.callTimeoutMs ?? 10_000;
+}
+
 /**
  * Descoberta DB-first: usa `ut_runner.get_suites_info` quando a versão do
  * utPLSQL é >= 3.1.3 e cai para `ALL_SOURCE` (PRD-43) quando a API não está
@@ -468,13 +478,14 @@ export async function discoverDbSuites(
   schema: string,
   folders: readonly vscode.WorkspaceFolder[],
   loadOracledbMod: () => Promise<typeof import('oracledb')> = loadOracledb,
+  options: DiscoverDbSuitesOptions = {},
 ): Promise<SuiteFile[]> {
   // PRD-101: discovery via banco é uma atividade Oracle como as demais.
   const activity = beginOracleActivity();
   const cfg = readConfig();
   try {
     return await retryWithBackoff(
-      () => discoverDbSuitesCore(connStr, schema, folders, loadOracledbMod),
+      () => discoverDbSuitesCore(connStr, schema, folders, loadOracledbMod, options),
       {
         attempts: cfg.discoveryRetryAttempts,
         isRetryable,
@@ -503,6 +514,7 @@ async function discoverDbSuitesCore(
   schema: string,
   folders: readonly vscode.WorkspaceFolder[],
   loadOracledbMod: () => Promise<typeof import('oracledb')> = loadOracledb,
+  options: DiscoverDbSuitesOptions = {},
 ): Promise<SuiteFile[]> {
   if (folders.length === 0) return [];
   const cfg = readConfig();
@@ -527,7 +539,7 @@ async function discoverDbSuitesCore(
 
   const prevTimeout = conn.callTimeout;
   try {
-    conn.callTimeout = 10_000;
+    conn.callTimeout = discoveryCallTimeout(options);
     const { utVersion } = await getOracleInfo(conn, connStr);
     const apiAvailable = !utVersion || !semverLt(utVersion, UTPLSQL_SUITES_INFO_MIN_VERSION);
     if (apiAvailable) {

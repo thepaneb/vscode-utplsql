@@ -18,7 +18,7 @@ tags: [teste, performance]
 
 ## Enunciado
 
-A fixture de performance é gerada no banco por seed (packages `UT_PERF_####`),
+A fixture de performance é gerada no banco por seed (packages `PERF_####`),
 com modos `tree`/`mixed`/`full`, e grava uma linha JSON por fase em
 `test-results/perf-report.jsonl`. O harness roda **fora** do `npm test` e do
 caminho crítico do PR, por workflow semanal/dispatch ou sob demanda.

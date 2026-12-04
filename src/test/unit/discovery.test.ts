@@ -9,6 +9,7 @@ import {
   discoverSchemasFromFolders,
   discoverUri,
   discoverWorkspace,
+  discoveryCallTimeout,
   extractSchemaFromPath,
   getSuitesInfo,
   mapSuitesInfoToSuiteFiles,
@@ -25,6 +26,11 @@ import {
   __setMockFile,
   workspace,
 } from '../vscode-stub';
+
+test('discoveryCallTimeout: default de 10s e override do harness', () => {
+  assert.strictEqual(discoveryCallTimeout(), 10_000);
+  assert.strictEqual(discoveryCallTimeout({ callTimeoutMs: 30_000 }), 30_000);
+});
 
 test('parseSuite: retorna ParsedSuite para arquivo com %suite', () => {
   const text = `CREATE OR REPLACE PACKAGE test_app IS
