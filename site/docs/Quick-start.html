@@ -1,0 +1,229 @@
+<!doctype html>
+<!-- GENERATED FROM docs/wiki — DO NOT EDIT -->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quick start — utPLSQL Test Runner</title>
+  <meta name="description" content="Step-by-step tutorial to run your first test with the extension." />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://thepaneb.github.io/vscode-utplsql/docs/Quick-start.html" />
+  <link rel="icon" href="../favicon.png" sizes="128x128" type="image/png" />
+  <link rel="stylesheet" href="docs.css" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="../">utPLSQL Test Runner</a>
+    <a class="muted" href="https://github.com/thepaneb/vscode-utplsql">GitHub</a>
+  </header>
+  <div class="shell">
+    <aside class="nav"><p><a href="index.html">Documentation home</a></p><ul>
+<li><strong>Getting Started</strong>
+<ul>
+<li><a href="Installation-and-requirements.html">Installation and Requirements</a></li>
+<li><a href="Connection.html">Connection Setup</a></li>
+</ul>
+</li>
+<li><strong>Usage</strong>
+<ul>
+<li><a href="Quick-start.html">Quick Start Guide</a></li>
+<li><a href="Test-explorer.html">Test Explorer</a></li>
+<li><a href="Editor-integration.html">Editor Integration</a></li>
+<li><a href="Coverage.html">Code Coverage</a></li>
+<li><a href="SQL-scripts.html">SQL Scripts</a></li>
+<li><a href="Reporters.html">Custom Reporters</a></li>
+</ul>
+</li>
+<li><strong>Advanced Tools</strong>
+<ul>
+<li><a href="Oracle-direct-execution.html">Direct Oracle Execution</a></li>
+<li><a href="Debugger.html">PL/SQL Debugger</a></li>
+<li><a href="Connection-profiles.html">Connection Profiles</a></li>
+<li><a href="Diagnostics-and-quick-fix.html">Diagnostics and Quick-fix</a></li>
+<li><a href="Tree-organization.html">Tree Organization</a></li>
+</ul>
+</li>
+<li><strong>Reference</strong>
+<ul>
+<li><a href="Configuration.html">Settings</a></li>
+<li><a href="Configuration-examples.html">Configuration Examples</a></li>
+<li><a href="Commands.html">Commands</a></li>
+<li><a href="Internationalization.html">Internationalization (i18n)</a></li>
+<li><a href="Database-requirements.html">Database Requirements (Grants)</a></li>
+</ul>
+</li>
+<li><strong>Development</strong>
+<ul>
+<li><a href="Architecture.html">Architecture</a></li>
+<li><a href="Contributing.html">Contributing</a></li>
+<li><a href="Tests.html">Tests</a></li>
+<li><a href="PRDs.html">PRDs and Roadmap</a></li>
+</ul>
+</li>
+<li><strong>Help</strong>
+<ul>
+<li><a href="Troubleshooting.html">Troubleshooting</a></li>
+<li><a href="FAQ.html">FAQ</a></li>
+</ul>
+</li>
+</ul>
+</aside>
+    <main class="doc"><!-- GENERATED FROM docs/brain/70-Wiki/Quick-start.md — DO NOT EDIT -->
+<h1 id="quick-start">Quick start</h1>
+<p>Step-by-step tutorial to run your first test with the extension.</p>
+<h2 id="1-create-a-test-package">1. Create a test package</h2>
+<p>Create the file <code>tests/test_hello.pks</code> in your project:</p>
+<pre><code class="language-sql">create or replace package test_hello as
+
+  -- %suite(Hello World)
+  -- %rollback(manual)
+
+  -- %test(Greeting returns Hello)
+  procedure greeting_returns_hello;
+
+end test_hello;
+/
+
+create or replace package body test_hello as
+
+  function hello return varchar2 is
+  begin
+    return 'Hello World';
+  end;
+
+  procedure greeting_returns_hello is
+  begin
+    ut.expect(hello()).to_equal('Hello World');
+  end;
+
+end test_hello;
+/
+</code></pre>
+<blockquote>
+<p>The parser is token-driven — there is no requirement for a blank line between
+<code>%suite</code> and the <code>%test</code>/procedures.</p>
+</blockquote>
+<h3 id="supported-annotations-v0-10-0">Supported annotations (v0.10.0+)</h3>
+<p>In addition to <code>%suite</code> and <code>%test</code>, the extension recognizes the following during discovery:</p>
+<table>
+<thead>
+<tr>
+<th>Annotation</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-- %disabled</code></td>
+<td>Suite or test <strong>does not appear</strong> in the Test Explorer</td>
+</tr>
+<tr>
+<td><code>-- %throws(-20001)</code></td>
+<td>Test that expects exception 20001 (metadata)</td>
+</tr>
+<tr>
+<td><code>-- %tags(fast, critical)</code></td>
+<td>Test tags; filter execution with the <code>utplsql.tags</code> setting</td>
+</tr>
+<tr>
+<td><code>-- %displayname(Name)</code></td>
+<td>Display name shown in place of the <code>%test</code> description</td>
+</tr>
+<tr>
+<td><code>-- %beforeall</code> / <code>%beforeeach</code> / <code>%aftereach</code> / <code>%afterall</code></td>
+<td>Suite lifecycle hooks (metadata)</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sql">-- %suite(Hello World)
+
+-- %test(Greeting returns Hello)
+-- %displayname(Greeting)
+-- %tags(fast, smoke)
+procedure greeting_returns_hello;
+
+-- %test(Disabled behavior temporarily)
+-- %disabled
+procedure disabled_test;
+</code></pre>
+<p>Case-insensitive. Annotations in the suite header (between <code>%suite</code> and the first
+<code>%test</code>) apply to the suite; after <code>%test</code>, they apply to the test.</p>
+<p><span class="missing-image">[Annotations: displayname in tree and disabled test absent]</span></p>
+<h2 id="2-compile-to-the-database">2. Compile to the database</h2>
+<p>Use your preferred Oracle tool (SQLcl, SQL Developer, VSCode Oracle
+extension) to compile the package:</p>
+<p><span class="missing-image">[Compiling package to the database via SQLcl]</span></p>
+<h2 id="3-open-the-test-view">3. Open the test view</h2>
+<p>Click the <strong>Testing</strong> icon in the sidebar (flask/lab icon):</p>
+<p><img src="images/sidebar-testing-icon.png" alt=""></p>
+<p>The suites appear in the tree:</p>
+<p><img src="images/test-explorer-hello-world.png" alt=""></p>
+<h2 id="4-run-the-tests">4. Run the tests</h2>
+<p>You can run tests in several ways:</p>
+<ul>
+<li><strong>CodeLens</strong> — ▶ <strong>Run</strong> and <strong>Run with Coverage</strong> buttons above each <code>%suite</code> and <code>%test</code> in the editor</li>
+<li><strong>Gutter</strong>: ▶ icon next to each test or suite in the editor</li>
+<li><strong>Run Tests button</strong>: in the Testing view toolbar</li>
+<li><strong>Right-click</strong>: on the <code>tests/</code> folder or the <code>test_hello.pks</code> file →
+<em>utPLSQL: Run tests...</em></li>
+<li><strong>Palette</strong>: <code>Ctrl+Shift+P</code> → <code>utPLSQL: Run all tests</code></li>
+</ul>
+<p><img src="images/context-menu-pks.png" alt=""></p>
+<h2 id="5-interpret-the-results">5. Interpret the results</h2>
+<ul>
+<li><strong>Green</strong> ✅ — test passed</li>
+<li><strong>Red</strong> ❌ — test failed (the utPLSQL failure message appears in
+the tooltip and output panel)</li>
+</ul>
+<p><img src="images/test-explorer-pass-fail.png" alt=""></p>
+<h2 id="6-view-the-output">6. View the output</h2>
+<p>The test output (including the documentation reporter) appears in the
+Test View terminal. Click on a test to see the full log.</p>
+<p><span class="missing-image">[Test output terminal]</span></p>
+<h2 id="7-coverage-optional">7. Coverage (optional)</h2>
+<p>To view coverage, use the <strong>Run with Coverage</strong> profile (button next to
+Run Tests, or menu item with coverage). See <a href="Coverage.html">Coverage</a>.</p>
+<h2 id="8-re-run-quickly">8. Re-run quickly</h2>
+<p>Use the re-run shortcuts to speed up the TDD cycle:</p>
+<table>
+<thead>
+<tr>
+<th>Shortcut</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Ctrl+Shift+U L</code></td>
+<td><strong>Rerun Last</strong> — repeats the last run (with/without coverage)</td>
+</tr>
+<tr>
+<td><code>Ctrl+Shift+U U</code></td>
+<td><strong>Run at Cursor</strong> — runs the <code>%test</code> or <code>%suite</code> under the cursor</td>
+</tr>
+<tr>
+<td><code>Ctrl+Shift+U X</code></td>
+<td><strong>Run Failed Only</strong> — re-runs only the tests that failed</td>
+</tr>
+</tbody>
+</table>
+<p>See <a href="Commands.html">Commands</a> for the full list.</p>
+<h2 id="complete-example">Complete example</h2>
+<p>Consider a project with this structure:</p>
+<pre><code>my-project/
+├── install/
+│   └── hello.sql         ← production code
+└── tests/
+    └── test_hello.pks    ← tests
+</code></pre>
+<p>Recommended settings (<code>.vscode/settings.json</code>):</p>
+<pre><code class="language-jsonc">{
+  &quot;utplsql.sourcePath&quot;: &quot;install&quot;
+  // connection via env var UTPLSQL_CONN
+}
+</code></pre>
+</main>
+  </div>
+  <footer class="foot">Generated from the project vault · <a href="../">home</a></footer>
+</body>
+</html>

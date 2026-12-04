@@ -367,6 +367,10 @@ function run(check, { repo = REPO, vault = VAULT } = {}) {
   const prd = prdCleanup(items, check, repo);
   changed += prd.changed;
   drifted += prd.drifted;
+  // Documentação pública (PRD-97): mesma fonte docs/wiki/**, páginas em site/docs.
+  const site = require('./site-docs.cjs').run(check, { repo });
+  changed += site.changed;
+  drifted += site.drifted;
   if (check) {
     if (drifted) {
       console.log(`\n${drifted} arquivo(s) com drift. Rode: npm run brain:build`);

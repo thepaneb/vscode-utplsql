@@ -1,0 +1,220 @@
+<!doctype html>
+<!-- GENERATED FROM docs/wiki — DO NOT EDIT -->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Code Coverage — utPLSQL Test Runner</title>
+  <meta name="description" content="The extension feeds the VSCode Test Coverage API, showing coverage directly in the editor and in the Coverage tab." />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://thepaneb.github.io/vscode-utplsql/docs/Coverage.html" />
+  <link rel="icon" href="../favicon.png" sizes="128x128" type="image/png" />
+  <link rel="stylesheet" href="docs.css" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="../">utPLSQL Test Runner</a>
+    <a class="muted" href="https://github.com/thepaneb/vscode-utplsql">GitHub</a>
+  </header>
+  <div class="shell">
+    <aside class="nav"><p><a href="index.html">Documentation home</a></p><ul>
+<li><strong>Getting Started</strong>
+<ul>
+<li><a href="Installation-and-requirements.html">Installation and Requirements</a></li>
+<li><a href="Connection.html">Connection Setup</a></li>
+</ul>
+</li>
+<li><strong>Usage</strong>
+<ul>
+<li><a href="Quick-start.html">Quick Start Guide</a></li>
+<li><a href="Test-explorer.html">Test Explorer</a></li>
+<li><a href="Editor-integration.html">Editor Integration</a></li>
+<li><a href="Coverage.html">Code Coverage</a></li>
+<li><a href="SQL-scripts.html">SQL Scripts</a></li>
+<li><a href="Reporters.html">Custom Reporters</a></li>
+</ul>
+</li>
+<li><strong>Advanced Tools</strong>
+<ul>
+<li><a href="Oracle-direct-execution.html">Direct Oracle Execution</a></li>
+<li><a href="Debugger.html">PL/SQL Debugger</a></li>
+<li><a href="Connection-profiles.html">Connection Profiles</a></li>
+<li><a href="Diagnostics-and-quick-fix.html">Diagnostics and Quick-fix</a></li>
+<li><a href="Tree-organization.html">Tree Organization</a></li>
+</ul>
+</li>
+<li><strong>Reference</strong>
+<ul>
+<li><a href="Configuration.html">Settings</a></li>
+<li><a href="Configuration-examples.html">Configuration Examples</a></li>
+<li><a href="Commands.html">Commands</a></li>
+<li><a href="Internationalization.html">Internationalization (i18n)</a></li>
+<li><a href="Database-requirements.html">Database Requirements (Grants)</a></li>
+</ul>
+</li>
+<li><strong>Development</strong>
+<ul>
+<li><a href="Architecture.html">Architecture</a></li>
+<li><a href="Contributing.html">Contributing</a></li>
+<li><a href="Tests.html">Tests</a></li>
+<li><a href="PRDs.html">PRDs and Roadmap</a></li>
+</ul>
+</li>
+<li><strong>Help</strong>
+<ul>
+<li><a href="Troubleshooting.html">Troubleshooting</a></li>
+<li><a href="FAQ.html">FAQ</a></li>
+</ul>
+</li>
+</ul>
+</aside>
+    <main class="doc"><!-- GENERATED FROM docs/brain/70-Wiki/Coverage.md — DO NOT EDIT -->
+<h1 id="code-coverage">Code Coverage</h1>
+<p>The extension feeds the VSCode <strong>Test Coverage API</strong>, showing coverage
+directly in the editor and in the Coverage tab.</p>
+<ul>
+<li><strong>Executed</strong> lines → green gutter 🟢</li>
+<li><strong>Not executed</strong> lines → red gutter 🔴</li>
+<li><strong>Test Coverage</strong> tab → percentage per file/folder</li>
+</ul>
+<p><span class="missing-image">[Green and red coverage gutters in the editor]</span></p>
+<p><span class="missing-image">[Test Coverage panel with per-file percentages]</span></p>
+<h2 id="how-it-works">How It Works</h2>
+<p>Execution is performed directly on Oracle via <code>node-oracledb</code> — no external CLI.
+The <code>ut_coverage_cobertura_reporter</code> reporter generates the XML inside the database,
+identifying each covered object as <code>&lt;type&gt; &lt;schema&gt;.&lt;object&gt;</code>
+(e.g. <code>package body UT3.CALC</code>). The extension maps those names to local source files
+using the <code>utplsql.sourcePath</code> setting. The object scope follows
+<code>utplsql.coverageOwner</code> (or the connection user); the file mapping itself does not
+use the owner.</p>
+<h2 id="html-coverage-report">HTML coverage report</h2>
+<p>Set <code>utplsql.coverage.htmlReport</code> to <code>true</code> to also run
+<code>ut_coverage_html_reporter</code> on coverage runs. The extension captures that
+reporter's buffered output (separate <code>output_id</code>, so it never contaminates the
+Cobertura XML) and writes it atomically to <strong><code>test-results/coverage.html</code></strong> in
+the workspace root of the executed suite.</p>
+<p>After the run, a notification offers <strong>Open in Browser</strong> and <strong>Save As…</strong>. The
+notification is fire-and-forget and starts only after <code>run.end()</code>, so the Test
+Explorer is never held by an unanswered prompt. The report is never rendered in
+a webview; a cancelled run does not write a partial file, and the previous
+<code>coverage.html</code> is removed at the start of the next run.</p>
+<p><code>.gitignore</code>/<code>.vscodeignore</code> ignore <code>test-results/</code>.</p>
+<h2 id="coverage-scope">Coverage Scope</h2>
+<p>By default the whole connection user schema is covered. The scope can be narrowed
+with the <code>utplsql.coverage.*</code> settings, passed as binds to <code>ut_runner.run</code> (the
+database builds <code>ut_coverage_options</code> internally):</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>utplsql.coverage.schemes</code></td>
+<td><code>[]</code></td>
+<td>Covered schemas (overrides the owner).</td>
+</tr>
+<tr>
+<td><code>utplsql.coverage.includeObjects</code></td>
+<td><code>[]</code></td>
+<td>Objects to include, as <code>OWNER.NAME</code>. Useful for dynamically reached objects.</td>
+</tr>
+<tr>
+<td><code>utplsql.coverage.excludeObjects</code></td>
+<td><code>[]</code></td>
+<td>Objects to exclude, as <code>OWNER.NAME</code>.</td>
+</tr>
+<tr>
+<td><code>utplsql.coverage.includeSchemaExpr</code></td>
+<td><code>&quot;&quot;</code></td>
+<td>Regex of schemas to include.</td>
+</tr>
+<tr>
+<td><code>utplsql.coverage.includeObjectExpr</code></td>
+<td><code>&quot;&quot;</code></td>
+<td>Regex of objects to include.</td>
+</tr>
+<tr>
+<td><code>utplsql.coverage.excludeSchemaExpr</code></td>
+<td><code>&quot;&quot;</code></td>
+<td>Regex of schemas to exclude.</td>
+</tr>
+<tr>
+<td><code>utplsql.coverage.excludeObjectExpr</code></td>
+<td><code>&quot;&quot;</code></td>
+<td>Regex of objects to exclude (e.g. <code>^UT_</code> for the utPLSQL framework).</td>
+</tr>
+</tbody>
+</table>
+<p>With all defaults the generated XML is identical to previous versions.</p>
+<h2 id="declaration-coverage-function-coverage">Declaration Coverage (Function Coverage)</h2>
+<p>In addition to line-by-line coverage (gutters), the <strong>Test Coverage</strong> tab displays
+the percentage of <strong>declarations</strong> (<code>PROCEDURE</code>/<code>FUNCTION</code>) executed per file.
+The extension derives declarations from the source itself and emits <code>DeclarationCoverage</code>
+to the Test Coverage API:</p>
+<ul>
+<li><strong>Test Coverage tab</strong> → % of declarations per file/folder</li>
+<li><strong>Line gutters</strong> → no regression: line-by-line coverage continues
+to be emitted as usual</li>
+</ul>
+<h2 id="coverage-to-file-mapping">Coverage-to-File Mapping</h2>
+<p>The extension maps the Cobertura <code>filename</code> (e.g. <code>package body UT3.CALC</code>) to the
+local layout with the type extension (<code>packages/CALC.pkb</code>, <code>packages/CALC.pks</code>,
+<code>functions/FN.fnc</code>, <code>procedures/PR.prc</code>, <code>types/TY.tpb</code>, <code>types/TY.typ</code>,
+<code>triggers/TR.trg</code>, <code>views/VW.sql</code>) and resolves it with <code>resolveSourceUri</code>,
+trying <strong>each workspace folder in workspace order</strong> (multi-root) and, for <strong>each</strong>
+candidate path, the original extension and the variants <code>.sql</code>, <code>.pks</code>, <code>.pkb</code>,
+<code>.prc</code>, <code>.fnc</code>, <code>.trg</code>, <code>.tpb</code>, <code>.bdy</code> and <code>.typ</code>. The first existing file wins;
+there is no package-folder priority or schema disambiguation, so equal layouts can
+collide. Without a local file, coverage goes to the database virtual document
+(PRD-80). It does <strong>not</strong> rely on <code>ut_file_mapper.build_file_mappings()</code> (which
+expects a list of <strong>files</strong>, not the <code>sourcePath</code> folder).</p>
+<h2 id="important-notes">Important Notes</h2>
+<ul>
+<li><strong>Packages → <code>PACKAGE BODY</code></strong>: coverage is collected at the <strong>body</strong> of the package,
+not the spec.</li>
+<li><strong>Dynamic validation</strong>: before running coverage, the extension checks whether
+<code>UT_COVERAGE_COBERTURA_REPORTER</code> exists in the database. If not, coverage is
+skipped with a warning — execution is never blocked.</li>
+<li><strong>Block, not control-flow branch coverage</strong>: the Cobertura reporter can emit
+<code>branch=&quot;true&quot;</code>/<code>condition-coverage</code> for partially covered blocks, but branch
+totals are hardcoded to zero and there is no per-branch identity. The
+extension emits <code>StatementCoverage</code> and <code>DeclarationCoverage</code> only (PRD-60).<!-- prd:PRD-60 -->
+</li>
+</ul>
+<h2 id="view-coverage-sql-objects">View Coverage (SQL Objects)</h2>
+<p><code>DBMS_PROFILER</code>/<code>DBMS_PLSQL_CODE_COVERAGE</code> only instruments PL/SQL — views have
+no lines to profile and are not part of the Cobertura report. Options:</p>
+<ol>
+<li><strong>Tracking via <code>V$SQL</code></strong> (<code>utplsql.sqlCoverageEnabled: true</code>): after the run the
+extension discovers <code>views/*.sql</code> under <code>sourcePath</code> and queries <code>V$SQL</code>
+restricted to the <strong>connection user</strong> (<code>parsing_schema_name = :owner</code>), marking
+each view as <strong>executed</strong> (100%, green) or <strong>not executed</strong> (0%, red). The file
+receives a gutter <strong>per line</strong> (all green or all red — boolean coverage, no
+real per-line hits in SQL). Requires <code>GRANT SELECT ON V$SQL</code>.
+<code>utplsql.coverageOwner</code>, <code>coverage.schemes</code> and include/exclude settings apply
+to PL/SQL objects, not to views.
+Best-effort: the run is not aborted, but a denied grant or timeout emits
+<code>viewCoverage.vsqlDenied</code> with the required grant; only missing
+<code>oracledb</code>/connection is silent.</li>
+<li><strong>Manual instrumentation</strong>: for line-by-line granularity, convert the
+query into a <strong>package function</strong> that returns the view/cursor — the body enters
+normal PL/SQL coverage.</li>
+</ol>
+<h2 id="debugging-the-coverage-mapping">Debugging the Coverage Mapping</h2>
+<p>There is no dedicated Output channel and no per-object log. Without a local file,
+coverage is registered on the database <strong>virtual document</strong> (<code>utplsql-source:</code>,
+PRD-80), whose source is loaded from the database. The generic message appears
+only when <strong>nothing</strong> is publishable (for example, XML with no lines):</p>
+<pre><code>[coverage] no file mapped. Adjust &quot;utplsql.sourcePath&quot; to the source code folder.
+</code></pre>
+<p>When mapping succeeds, the result is visible in the editor (green/red gutters)
+and in the <strong>Test Coverage</strong> tab.</p>
+</main>
+  </div>
+  <footer class="foot">Generated from the project vault · <a href="../">home</a></footer>
+</body>
+</html>

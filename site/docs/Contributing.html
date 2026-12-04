@@ -1,0 +1,324 @@
+<!doctype html>
+<!-- GENERATED FROM docs/wiki — DO NOT EDIT -->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Contributing — utPLSQL Test Runner</title>
+  <meta name="description" content="Actions are pinned by commit SHA (with the version in a comment), every workflow declares least-privilege permissions: at the top, and Dependabot updates npm an" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://thepaneb.github.io/vscode-utplsql/docs/Contributing.html" />
+  <link rel="icon" href="../favicon.png" sizes="128x128" type="image/png" />
+  <link rel="stylesheet" href="docs.css" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="../">utPLSQL Test Runner</a>
+    <a class="muted" href="https://github.com/thepaneb/vscode-utplsql">GitHub</a>
+  </header>
+  <div class="shell">
+    <aside class="nav"><p><a href="index.html">Documentation home</a></p><ul>
+<li><strong>Getting Started</strong>
+<ul>
+<li><a href="Installation-and-requirements.html">Installation and Requirements</a></li>
+<li><a href="Connection.html">Connection Setup</a></li>
+</ul>
+</li>
+<li><strong>Usage</strong>
+<ul>
+<li><a href="Quick-start.html">Quick Start Guide</a></li>
+<li><a href="Test-explorer.html">Test Explorer</a></li>
+<li><a href="Editor-integration.html">Editor Integration</a></li>
+<li><a href="Coverage.html">Code Coverage</a></li>
+<li><a href="SQL-scripts.html">SQL Scripts</a></li>
+<li><a href="Reporters.html">Custom Reporters</a></li>
+</ul>
+</li>
+<li><strong>Advanced Tools</strong>
+<ul>
+<li><a href="Oracle-direct-execution.html">Direct Oracle Execution</a></li>
+<li><a href="Debugger.html">PL/SQL Debugger</a></li>
+<li><a href="Connection-profiles.html">Connection Profiles</a></li>
+<li><a href="Diagnostics-and-quick-fix.html">Diagnostics and Quick-fix</a></li>
+<li><a href="Tree-organization.html">Tree Organization</a></li>
+</ul>
+</li>
+<li><strong>Reference</strong>
+<ul>
+<li><a href="Configuration.html">Settings</a></li>
+<li><a href="Configuration-examples.html">Configuration Examples</a></li>
+<li><a href="Commands.html">Commands</a></li>
+<li><a href="Internationalization.html">Internationalization (i18n)</a></li>
+<li><a href="Database-requirements.html">Database Requirements (Grants)</a></li>
+</ul>
+</li>
+<li><strong>Development</strong>
+<ul>
+<li><a href="Architecture.html">Architecture</a></li>
+<li><a href="Contributing.html">Contributing</a></li>
+<li><a href="Tests.html">Tests</a></li>
+<li><a href="PRDs.html">PRDs and Roadmap</a></li>
+</ul>
+</li>
+<li><strong>Help</strong>
+<ul>
+<li><a href="Troubleshooting.html">Troubleshooting</a></li>
+<li><a href="FAQ.html">FAQ</a></li>
+</ul>
+</li>
+</ul>
+</aside>
+    <main class="doc"><!-- GENERATED FROM docs/brain/70-Wiki/Contributing.md — DO NOT EDIT -->
+<h1 id="contributing">Contributing</h1>
+<!-- prd:PRD-47 --> <!-- prd:PRD-124 --> <!-- prd:PRD-125 --> <!-- prd:PRD-150 -->
+<!-- prd:PRD-98 -->
+<!-- prd:PRD-104 -->
+<!-- prd:PRD-113 -->
+<!-- prd:PRD-114 --> <!-- prd:PRD-126 -->
+<!-- prd:PRD-118 -->
+<!-- prd:PRD-119 -->
+<h2 id="ci-and-supply-chain">CI and supply chain</h2>
+<p>Actions are pinned by <strong>commit SHA</strong> (with the version in a comment), every
+workflow declares least-privilege <code>permissions:</code> at the top, and Dependabot
+updates <code>npm</code> and <code>github-actions</code> weekly (minor/patch grouped). CI gates
+production dependencies with <code>npm audit --omit=dev --audit-level=high</code>; the
+wiki token is never embedded in the clone URL (it uses an ephemeral
+<code>http.extraheader</code>). CodeQL runs via GitHub's <strong>default setup</strong> — there is no
+committed <code>codeql.yml</code>.</p>
+<h2 id="lint-and-formatting">Lint and formatting</h2>
+<p><code>npm run lint</code> runs <strong><code>biome check .</code></strong> over the manifests (<code>package.json</code>,
+<code>package.nls*.json</code>), configs and <code>scripts/**</code>; generated/vendorized directories
+(<code>docs</code>, <code>site</code>, <code>out</code>, <code>dist</code>, <code>coverage</code>, <code>.vscode-test</code>, <code>.agents</code>,
+<code>.opencode</code>, <code>.kilo</code>) are excluded. Run <code>npm run lint:fix</code> before opening a PR —
+CI runs the same check.</p>
+<h2 id="typed-vs-code-stub">Typed VS Code stub</h2>
+<p>Unit tests use <code>src/test/vscode-stub.ts</code>, typed against <code>@types/vscode</code>:
+<code>vscode-stub.types.ts</code> validates the contract in <code>tsc</code>, <code>vscodeApiInventory</code>
+fails when a runtime API used by <code>src/**</code> is missing from the stub, and
+<code>anyBudget.test.ts</code> prevents <code>any</code> regressions. Prefer the typed helpers in
+<code>src/test/fixtures.ts</code> (<code>makeTestItem</code>, <code>makeTestRun</code>, <code>makeUri</code>, …) over
+<code>as any</code> when building fixtures.</p>
+<h2 id="feature-registry">Feature registry</h2>
+<p><code>docs/brain/10-Projeto/Registro de features.md</code> is the structured source for
+README bullets, wiki mentions and LinkedIn posts/cards. <code>npm run docs:features-check -- &lt;version&gt;</code> validates every completed PRD of the version;
+internal enablers use <code>interno: true</code> and only require the CHANGELOG entry.</p>
+<p>Guide for setting up the development environment and submitting contributions.</p>
+<h2 id="prerequisites">Prerequisites</h2>
+<ul>
+<li><strong>Node.js 24+</strong> (<code>.nvmrc</code> points to 24; CI tests 24/26)</li>
+<li><strong>npm</strong> (comes with Node)</li>
+<li><strong>Git</strong></li>
+<li>(Optional) <strong>Oracle Database</strong> + <strong>utPLSQL</strong> for integration tests</li>
+</ul>
+<h2 id="environment-setup">Environment setup</h2>
+<pre><code class="language-bash"># Clone the repository
+git clone https://github.com/thepaneb/vscode-utplsql.git
+cd vscode-utplsql
+
+# Install dependencies
+npm install
+
+# Compile TypeScript
+npm run compile
+</code></pre>
+<h2 id="project-structure">Project structure</h2>
+<pre><code>vscode-utplsql/
+├── src/
+│   ├── extension.ts         ← orchestrator (entry point)
+│   ├── runner.ts            ← executeRun + applyResults/applyCoverage wrappers
+│   ├── oracleRunner.ts      ← executeRunOracle (streaming + pool) + utPLSQL schema discovery
+│   ├── results.ts           ← canonical result/coverage functions (PRD-44)
+│   ├── config.ts            ← settings + env vars reading + resolveConnection
+│   ├── connectionProfiles.ts ← connection profile CRUD + picker
+│   ├── discovery.ts         ← findFiles + parse + DB-based discovery (PRD-43)
+│   ├── suiteParser.ts       ← regex %suite/%test + annotations (pure)
+│   ├── junit.ts             ← JUnit XML parsing + stack frames (pure)
+│   ├── cobertura.ts         ← Cobertura XML parsing (pure)
+│   ├── coverage.ts          ← coverage filename → source URI resolution
+│   ├── viewCoverage.ts      ← optional V$SQL view tracking
+│   ├── matching.ts          ← URI/folder filtering + result→test matching (pure)
+│   ├── codelens.ts          ← parseCodeLensItems (pure) + CodeLensProvider
+│   ├── plsqlDeclarations.ts ← declaration coverage derived from source (pure)
+│   ├── quickfix.ts          ← SetupValidator + Code Actions
+│   ├── decorations.ts       ← inline pass/fail decorations
+│   ├── statusBar.ts         ← status indicator
+│   ├── scriptRunner.ts      ← SQL script execution (editor/file/folder, PRD-62)
+│   ├── debugger.ts          ← DBMS_DEBUG debug adapter
+│   ├── dbmsDebug.ts         ← DBMS_DEBUG client (pure SQL/parse)
+│   ├── i18n.ts              ← translation runtime (pure)
+│   ├── i18n/locales/*.ts    ← locale catalogs (pure, one per locale)
+│   ├── state.ts             ← session state (pure)
+│   ├── types.ts             ← interfaces (type-only)
+│   └── test/
+│       ├── unit/            ← tests with node --test
+│       └── integration/     ← tests with @vscode/test-cli
+├── dist/                    ← esbuild bundle (generated; main = dist/extension.js)
+├── docs/
+│   ├── prd/                 ← Product Requirements Documents
+│   ├── functional/          ← functional specification
+│   └── wiki/                ← wiki content
+├── .github/workflows/       ← CI/CD
+├── esbuild.config.mjs       ← bundling (PRD-45)
+├── package.json
+├── tsconfig.json
+├── biome.json               ← linter + formatter
+└── README.md
+</code></pre>
+<h2 id="commands">Commands</h2>
+<pre><code class="language-sh">npm install              # dependencies
+npm run compile          # tsc → out/
+npm run watch            # incremental compilation
+npm run lint             # biome check src/
+npm run lint:fix         # biome check --write src/
+npm run format           # biome format --write src/
+npm run test:unit        # pretest:unit (compile+lint) → node scripts/run-tests.cjs
+npm run test:integration # pretest:integration (compile+bundle) → vscode-test
+npm run test:coverage    # compile → c8 node --test (thresholds 97/94/98)
+npm test                 # = test:unit
+npm run bundle           # esbuild → dist/ (actual extension main)
+npm run package          # compile + bundle + vsce package → .vsix
+npm run sync-prds        # sync PRDs with GitHub issues
+</code></pre>
+<p>Coverage is a hard gate: <strong>97% lines/statements, 94% branches, 98% functions</strong>
+(PRD-126 ratchet). The release CLIs (<code>create-release</code>/<code>create-pr</code>) are tested
+through injected fixtures; gate scripts not imported by any test are explicitly
+listed in <code>.c8rc</code> so the gate is not falsely green.</p>
+<p>Run a single unit test:</p>
+<pre><code class="language-bash">node --test out/test/unit/junit.test.js
+node --test --test-name-pattern &quot;duration&quot; out/test/unit/**/*.test.js
+</code></pre>
+<h2 id="debugging">Debugging</h2>
+<p>Press <strong>F5</strong> in VSCode (<code>.vscode/launch.json</code> configured) to open an
+<strong>Extension Development Host</strong> instance with the extension loaded.
+You can open a PL/SQL project in that window and test the extension
+interactively.</p>
+<p><span class="missing-image">[Extension Development Host with Testing view]</span></p>
+<blockquote>
+<p>If the <strong>Extension Host</strong> output shows <code>TypeError: Missing dataLength in event</code>
+(<code>node:inspector</code>), it comes from the JS debugger's experimental <em>Network
+View</em>, not from this extension. <code>.vscode/launch.json</code> already sets
+<code>&quot;experimentalNetworking&quot;: &quot;off&quot;</code>; if it still appears, set
+<code>&quot;debug.javascript.enableNetworkView&quot;: false</code> in your User settings.</p>
+</blockquote>
+<h2 id="integration-tests-with-a-real-database">Integration tests with a real database</h2>
+<p>Create a <code>.env</code> file in the project root (gitignored):</p>
+<pre><code class="language-bash">UTPLSQL_CONN=your_user/password@//host:1521/service
+</code></pre>
+<p>Run:</p>
+<pre><code class="language-bash">npm run test:integration
+</code></pre>
+<p>Without the env vars, database tests (<code>describeDB</code>) are automatically
+skipped.</p>
+<h3 id="database-test-matrix-multiple-oracle-versions">Database test matrix (multiple Oracle versions)</h3>
+<p>Spin up a real Oracle for integration tests against several versions, one at a
+time (<code>scripts/db-matrix/run.sh</code>; needs Docker, and <code>ORACLE_AUTH_USER</code>/
+<code>ORACLE_AUTH_TOKEN</code> in <code>.env.dbmatrix</code> for the Enterprise images):</p>
+<pre><code class="language-bash">npm run db:matrix:list                 # versions: 11xe (thick-only), 12.2, 18xe, 19ee, 21xe, 23free
+npm run db:matrix                      # whole matrix (one version at a time)
+npm run db:matrix -- --only 21xe       # a single version
+npm run db:matrix -- --smoke           # fast subset (capabilities + debugger)
+npm run db:matrix -- --thick           # thick mode per version
+npm run db:matrix -- --thick-full      # thick-full (exclui thin-only/UI/debugger; PRD-125/150)
+npm run db:matrix -- --only 11xe --thick  # Oracle 11g (thick-only)
+npm run db:matrix -- --clean           # wipe the data volume and recreate
+</code></pre>
+<p>Data is kept in a per-version Docker volume: the first run creates the database
+(~15–25 min for 18c/19c); later runs boot from it in ~1–2 min. Use
+<code>--skip-bootstrap</code> when the volume is already prepared. See PRD-72 and the
+root <code>CONTRIBUTING.md</code> for details.</p>
+<blockquote>
+<p><strong>Windows + WSL:</strong> quote the Windows path in <code>.env.dbmatrix</code>, e.g.
+<code>ORACLE_CLIENT_LIB_DIR=&quot;D:\oracle\instantclient_23_0&quot;</code>. The <code>source</code> in
+<code>run.sh</code> consumes unquoted backslashes and the thick test fails with
+<code>DPI-1047</code> (the path arrives as <code>D:Users...</code>). The same path in <code>.env</code> is
+parsed by the test config (no shell expansion), so it only bites the matrix.</p>
+</blockquote>
+<p>The thick-full axis has documented skips: UI/commands and multi-root (thin
+axis), <code>thickMode</code> (isolated host), thin-only tests, and the DBMS_DEBUG E2E
+files (they leave <code>pipe get</code> sessions that destabilize the shared thick host,
+#288). On 11g/utPLSQL 3.1, <code>UTPLSQL_LEGACY=1</code> skips timeout/cancel, schema-node
+run, randomOrder/BOOLEAN and stack qualification; the full run is green with
+those skips. The axis fails explicitly if the host starts thin (PRD-150 RF1).</p>
+<p><strong>Alternative utPLSQL floors:</strong> each <code>VERSIONS</code> line may declare a 4th field
+with the utPLSQL version for that database. <code>11.2</code> and <code>12.2</code> use <strong><code>v3.1.14</code></strong> because
+<code>v3.2.x</code> does not compile on them (<code>PLS-00222</code>); lines without the 4th field fall
+back to <code>UTPLSQL_VERSION</code> (PRD-84). The 11g entry is <strong>thick-only</strong> (thin starts at 12.1) and uses <code>DBMS_PROFILER</code> for coverage (PRD-123).</p>
+<h2 id="code-conventions">Code conventions</h2>
+<p>Style defined in <code>biome.json</code> and enforced via <code>npm run lint</code> + <code>npm run format</code>:</p>
+<ul>
+<li>Indent: <strong>2 spaces</strong></li>
+<li>Line width: <strong>100 characters</strong></li>
+<li>Quotes: <strong>single</strong> (<code>'</code>)</li>
+<li>Semicolons: <strong>always</strong> (<code>;</code>)</li>
+<li>Trailing commas: <strong>always</strong> (<code>,</code>)</li>
+<li>Linter: <strong>recommended</strong> preset</li>
+</ul>
+<h2 id="contribution-workflow">Contribution workflow</h2>
+<ol>
+<li><strong>Fork</strong> the repository</li>
+<li>Create a <strong>branch</strong>: <code>git checkout -b feature/my-change</code></li>
+<li>Make your changes following the conventions</li>
+<li>Run <code>npm run lint</code> and <code>npm test</code> — they must pass</li>
+<li>Commit with a clear message</li>
+<li>Push and open a <strong>Pull Request</strong> targeting <code>main</code></li>
+</ol>
+<h3 id="commit-message">Commit message</h3>
+<p>Format: <code>&lt;type&gt;: &lt;description&gt; [(PRD-NN)]</code></p>
+<pre><code>feat: add support for dynamic reporters (PRD-10)
+fix: fix coverage mapping on Windows
+docs: update troubleshooting section
+</code></pre>
+<p>If the change completes a PRD, reference <code>Closes #N</code> in the commit/PR body.</p>
+<h2 id="keeping-the-readme-and-wiki-updated">Keeping the README and wiki updated</h2>
+<ul>
+<li><strong>New settings</strong> → add to the README configuration table and the wiki
+<a href="Configuration.html">Configuration</a> page</li>
+<li><strong>New commands</strong> → add to the README Commands section and the wiki
+<a href="Commands.html">Commands</a> page</li>
+<li><strong>New behaviors</strong> → if relevant for troubleshooting, add to the wiki
+<a href="Troubleshooting.html">Troubleshooting</a> page</li>
+<li><strong>Architecture changes</strong> → update the <a href="Architecture.html">Architecture</a> page</li>
+</ul>
+<p>The wiki is automatically synced via workflow when pushing to the <code>main</code>
+branch (files in <code>docs/wiki/</code>).</p>
+<h3 id="localized-docs-parity-prd-91">Localized docs parity (PRD-91)</h3>
+<ul>
+<li><code>npm run docs:fidelity</code> (via <code>docs:check</code>) compares each <code>README.&lt;locale&gt;.md</code>
+with <code>README.md</code>: feature bullets (emoji multiset), Commands table presence and
+the full language-link set; settings are already covered by the fidelity check.</li>
+<li>The number of variants is derived from <code>package.nls.*.json</code> (no hardcoded 23).</li>
+<li>[Registro de locales](Registro de locales) lists status/reviewer/coverage for every active locale
+and is required by <code>docs:check</code>; [Política de locales](Política de locales) defines when to
+keep/add/archive a locale.</li>
+</ul>
+<h3 id="pseudo-localization-and-hardcoded-strings-prd-89">Pseudo-localization and hardcoded strings (PRD-89)</h3>
+<ul>
+<li>Run the Extension Development Host with <code>UTPLSQL_PSEUDO_LOC=1</code>: runtime
+messages are accented and padded (~30%) to reveal <strong>hardcoded strings</strong> (which
+stay in plain English) and layout overflow. The manual pass is in
+[Checklist de pseudo-localização](Checklist de pseudo-localização).</li>
+<li><code>node scripts/scrape-strings.cjs</code> reports <code>showInformationMessage</code>/
+<code>showWarningMessage</code>/<code>showErrorMessage</code> literals outside <code>t()</code>; <code>--strict</code>
+fails. <code>docs:check</code> runs it as a <strong>warning</strong>, with exceptions in
+<code>scripts/scrape-strings.allow.json</code>.</li>
+<li>Pseudo is dev-only (<code>UTPLSQL_PSEUDO_LOC</code>), never a public setting; the default
+output is unchanged.</li>
+</ul>
+<h3 id="localization-pipeline-prd-93">Localization pipeline (PRD-93)</h3>
+<ul>
+<li><code>npm run i18n:export</code> compiles and writes <code>i18n-export/&lt;locale&gt;.json</code>
+(<code>{ locale, base?, messages }</code>; <code>en-gb</code> is an overlay of <code>en</code>).</li>
+<li>Translate/edit the JSON, then <code>npm run i18n:apply</code>: it regenerates the whole
+<code>src/i18n/locales/&lt;locale&gt;.ts</code> from the JSON and runs the Biome formatter.</li>
+<li>Vocabulary is fixed by [Glossário de localização](Glossário de localização); owners/reviewers and
+locale status live in [Registro de locales](Registro de locales).</li>
+<li><code>npm run i18n:check</code> runs in CI (after <code>test:coverage</code>) and validates
+catalogues × <code>LOCALE_CODES</code> × <code>package.nls.*</code> × glossary, including the CLDR
+plural forms of every locale. An external TMS is optional; the JSON format is
+TMS-friendly.</li>
+</ul>
+</main>
+  </div>
+  <footer class="foot">Generated from the project vault · <a href="../">home</a></footer>
+</body>
+</html>

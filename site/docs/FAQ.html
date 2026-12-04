@@ -1,0 +1,296 @@
+<!doctype html>
+<!-- GENERATED FROM docs/wiki — DO NOT EDIT -->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FAQ — utPLSQL Test Runner</title>
+  <meta name="description" content="Check the following: 1. The file is recognized as PL/SQL: covered by utplsql.includePatterns, by utplsql.discovery.languageIds (default: plsql, sql, oracle-sql)" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://thepaneb.github.io/vscode-utplsql/docs/FAQ.html" />
+  <link rel="icon" href="../favicon.png" sizes="128x128" type="image/png" />
+  <link rel="stylesheet" href="docs.css" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="../">utPLSQL Test Runner</a>
+    <a class="muted" href="https://github.com/thepaneb/vscode-utplsql">GitHub</a>
+  </header>
+  <div class="shell">
+    <aside class="nav"><p><a href="index.html">Documentation home</a></p><ul>
+<li><strong>Getting Started</strong>
+<ul>
+<li><a href="Installation-and-requirements.html">Installation and Requirements</a></li>
+<li><a href="Connection.html">Connection Setup</a></li>
+</ul>
+</li>
+<li><strong>Usage</strong>
+<ul>
+<li><a href="Quick-start.html">Quick Start Guide</a></li>
+<li><a href="Test-explorer.html">Test Explorer</a></li>
+<li><a href="Editor-integration.html">Editor Integration</a></li>
+<li><a href="Coverage.html">Code Coverage</a></li>
+<li><a href="SQL-scripts.html">SQL Scripts</a></li>
+<li><a href="Reporters.html">Custom Reporters</a></li>
+</ul>
+</li>
+<li><strong>Advanced Tools</strong>
+<ul>
+<li><a href="Oracle-direct-execution.html">Direct Oracle Execution</a></li>
+<li><a href="Debugger.html">PL/SQL Debugger</a></li>
+<li><a href="Connection-profiles.html">Connection Profiles</a></li>
+<li><a href="Diagnostics-and-quick-fix.html">Diagnostics and Quick-fix</a></li>
+<li><a href="Tree-organization.html">Tree Organization</a></li>
+</ul>
+</li>
+<li><strong>Reference</strong>
+<ul>
+<li><a href="Configuration.html">Settings</a></li>
+<li><a href="Configuration-examples.html">Configuration Examples</a></li>
+<li><a href="Commands.html">Commands</a></li>
+<li><a href="Internationalization.html">Internationalization (i18n)</a></li>
+<li><a href="Database-requirements.html">Database Requirements (Grants)</a></li>
+</ul>
+</li>
+<li><strong>Development</strong>
+<ul>
+<li><a href="Architecture.html">Architecture</a></li>
+<li><a href="Contributing.html">Contributing</a></li>
+<li><a href="Tests.html">Tests</a></li>
+<li><a href="PRDs.html">PRDs and Roadmap</a></li>
+</ul>
+</li>
+<li><strong>Help</strong>
+<ul>
+<li><a href="Troubleshooting.html">Troubleshooting</a></li>
+<li><a href="FAQ.html">FAQ</a></li>
+</ul>
+</li>
+</ul>
+</aside>
+    <main class="doc"><!-- GENERATED FROM docs/brain/70-Wiki/FAQ.md — DO NOT EDIT -->
+<h1 id="faq">FAQ</h1>
+<h2 id="general">General</h2>
+<h3 id="my-tests-do-not-appear-in-the-test-explorer">My tests do not appear in the Test Explorer</h3>
+<p>Check the following:</p>
+<ol>
+<li>The file is recognized as PL/SQL: covered by <code>utplsql.includePatterns</code>, by <code>utplsql.discovery.languageIds</code> (default: <code>plsql</code>, <code>sql</code>, <code>oracle-sql</code>) or by <code>files.associations</code></li>
+<li>The <code>%suite</code> and <code>%test</code> annotations are in the <strong>spec</strong> (<code>.pks</code>), not the body</li>
+<li>The file has a <code>create package</code> declaration and at least one <code>%test</code> followed by <code>PROCEDURE</code></li>
+<li>Run <code>utPLSQL: Refresh Tests</code> to force rediscovery</li>
+<li>Run <code>utPLSQL: Validate setup</code> for automatic diagnostics on connection and grants</li>
+</ol>
+<h3 id="can-i-use-it-with-oracle-xe">Can I use it with Oracle XE?</h3>
+<p>Yes. utPLSQL works with Oracle XE <strong>11.2 (11g, thick mode; Instant Client 19c+)</strong> and <strong>18c+ (thin)</strong>. For non-XE databases, the thin driver starts at <strong>12.1</strong> (the validated matrix covers 12.2+). Coverage requires the <code>DBMS_PROFILER</code> grants; on <strong>12.2+</strong> also <code>DBMS_PLSQL_CODE_COVERAGE</code> (see <a href="Database-requirements.html">Database Requirements</a>).</p>
+<h3 id="does-it-work-with-oracle-cloud-autonomous-database">Does it work with Oracle Cloud (Autonomous Database)?</h3>
+<p>Yes. Use the Wallet format in the connection string:</p>
+<pre><code>user/pass@tcps://adb.region.oraclecloud.com:1522/service?wallet_location=/path/to/wallet
+</code></pre>
+<p>See <a href="Connection.html">Connection</a> for details.</p>
+<h3 id="does-the-extension-work-on-linux-and-on-macos">Does the extension work on Linux? And on macOS?</h3>
+<p>Yes. The extension is cross-platform.</p>
+<h3 id="the-run-run-with-coverage-buttons-do-not-appear-above-suite-test">The Run/Run with Coverage buttons do not appear above %suite/%test</h3>
+<p>Check that <code>utplsql.codeLens.enabled</code> is <code>true</code> (the default). Also make sure
+that <code>editor.codeLens</code> is not disabled in VS Code settings.</p>
+<h3 id="what-do-the-icons-on-the-lines-mean-after-running-tests">What do the icons on the lines mean after running tests?</h3>
+<p>After each run, the extension displays inline decorations in the editor:</p>
+<ul>
+<li>✓ green — test passed</li>
+<li>✗ red — test failed (the tooltip shows the error message)</li>
+<li>⚠ yellow — test skipped or with an error</li>
+</ul>
+<p>Hover over the icon to see the failure message. Disable with
+<code>utplsql.decorations.enabled: false</code>.</p>
+<h3 id="what-are-the-keyboard-shortcuts">What are the keyboard shortcuts?</h3>
+<p>Use the prefix <code>Ctrl+Shift+U</code> + a mnemonic key. The main ones:</p>
+<table>
+<thead>
+<tr>
+<th>Shortcut</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Ctrl+Shift+U R</code></td>
+<td>Run all tests</td>
+</tr>
+<tr>
+<td><code>Ctrl+Shift+U T</code></td>
+<td>Run tests in file</td>
+</tr>
+<tr>
+<td><code>Ctrl+Shift+U F</code></td>
+<td>Refresh</td>
+</tr>
+<tr>
+<td><code>Ctrl+Shift+U L</code></td>
+<td>Rerun last</td>
+</tr>
+<tr>
+<td><code>Ctrl+Shift+U U</code></td>
+<td>Run at cursor</td>
+</tr>
+<tr>
+<td><code>Ctrl+Shift+U X</code></td>
+<td>Run failed only</td>
+</tr>
+<tr>
+<td><code>Escape</code></td>
+<td>Cancel execution</td>
+</tr>
+</tbody>
+</table>
+<p>To see all shortcuts, go to File → Preferences → Keyboard Shortcuts and search
+for <code>utplsql</code>.</p>
+<h3 id="how-do-i-re-run-only-the-tests-that-failed">How do I re-run only the tests that failed?</h3>
+<p>Use <code>Ctrl+Shift+U X</code> (Run Failed Only) or the <code>utPLSQL: Run Failed Tests</code>
+command in the palette. The extension stores which tests failed in the last run
+and re-executes them in isolation.</p>
+<h3 id="how-do-i-run-the-test-under-the-cursor">How do I run the test under the cursor?</h3>
+<p>With a <code>.pks</code> file open, press <code>Ctrl+Shift+U U</code> (Run at Cursor). The extension
+finds the <code>%suite</code> or <code>%test</code> annotation above the cursor and runs only that
+test/suite.</p>
+<hr>
+<h2 id="coverage">Coverage</h2>
+<h3 id="coverage-always-shows-0">Coverage always shows 0%</h3>
+<p>The most common causes:</p>
+<ol>
+<li>Missing <code>GRANT EXECUTE ON DBMS_PROFILER</code> — run the grants</li>
+<li>Coverage reporter not installed — update utPLSQL</li>
+<li><code>sourcePath</code> points to a folder that does not contain the sources, or the
+<code>sourcePath/&lt;type&gt;/&lt;name&gt;.sql</code> layout does not match — adjust
+<code>utplsql.sourcePath</code> and the folder layout</li>
+</ol>
+<p>See <a href="Troubleshooting.html">Troubleshooting</a> for detailed diagnostics.</p>
+<h3 id="how-do-i-know-if-the-coverage-mapping-is-working">How do I know if the coverage mapping is working?</h3>
+<p>After a run with coverage, mapped files show green/red gutters and appear in the
+<strong>Test Coverage</strong> tab. There is no per-object log: the extension only emits a
+generic message in the run output when <strong>no</strong> file could be mapped
+(<code>[coverage] no file mapped</code>).</p>
+<h3 id="can-i-map-coverage-for-objects-that-are-not-packages">Can I map coverage for objects that are not packages?</h3>
+<p>Yes. <code>mapDbPathsToFiles</code> maps <code>PACKAGE BODY</code>, <code>PACKAGE</code>, <code>FUNCTION</code>,
+<code>PROCEDURE</code>, <code>TRIGGER</code>, <code>VIEW</code>, <code>TYPE</code>/<code>TYPE BODY</code> to folders
+(<code>packages/</code>, <code>functions/</code>, <code>procedures/</code>, <code>triggers/</code>, <code>views/</code>, <code>types/</code>).
+Just keep the <code>sourcePath/&lt;type&gt;/&lt;name&gt;.sql</code> file convention
+(e.g. <code>install/views/my_view.sql</code>). See <a href="Coverage.html">Coverage</a> for examples.</p>
+<h3 id="does-coverage-work-without-the-coverage-reporter">Does coverage work without the coverage reporter?</h3>
+<p>No. If <code>UT_COVERAGE_COBERTURA_REPORTER</code> does not exist in the database,
+coverage is <strong>automatically disabled</strong> with a warning in the output. Tests run
+normally, but without coverage.</p>
+<hr>
+<h2 id="connection-and-security">Connection and security</h2>
+<h3 id="can-i-get-a-portable-html-coverage-report">Can I get a portable HTML coverage report?</h3>
+<p>Yes. Set <code>utplsql.coverage.htmlReport</code> to <code>true</code> and run with coverage. The
+extension writes <code>test-results/coverage.html</code> in the workspace root of the
+executed suite and, after the run ends, offers <strong>Open in Browser</strong> or <strong>Save
+As…</strong>. The report is generated by the database (<code>ut_coverage_html_reporter</code>), is
+never rendered in a webview, and a cancelled run does not leave a partial file.</p>
+<h3 id="how-do-i-avoid-exposing-my-password-in-settings-json">How do I avoid exposing my password in settings.json?</h3>
+<p>Use the <code>UTPLSQL_CONN</code> environment variable instead of the
+<code>utplsql.connection</code> setting. Set it before opening VS Code:</p>
+<pre><code class="language-bash">export UTPLSQL_CONN=&quot;user/pass@//host:1521/service&quot;
+code .
+</code></pre>
+<h3 id="can-i-use-an-oracle-wallet-without-a-password">Can I use an Oracle wallet without a password?</h3>
+<p>Yes, if your wallet is configured with SSO (Single Sign-On) authentication:</p>
+<pre><code>user@tcps://host:1522/service?wallet_location=/path/to/wallet
+</code></pre>
+<p>Without <code>/pass</code> in the format — Oracle authenticates via certificate.</p>
+<hr>
+<h2 id="ci-cd-and-development">CI/CD and development</h2>
+<h3 id="can-i-use-it-with-github-actions">Can I use it with GitHub Actions?</h3>
+<p>Yes. Expose the <code>UTPLSQL_CONN</code> env var as a secret and configure the settings
+in the job:</p>
+<pre><code class="language-yaml">- uses: actions/checkout@v7
+- run: npm ci
+- run: npm run compile
+- run: npm test
+  env:
+    UTPLSQL_CONN: ${{ secrets.UTPLSQL_CONN }}
+</code></pre>
+<h3 id="why-are-my-integration-tests-skipped">Why are my integration tests skipped?</h3>
+<p>Tests that use a real database (<code>describeDB</code> in <code>extension.test.ts</code>) require
+the environment variable to be defined in <code>.env</code>:</p>
+<pre><code class="language-bash">UTPLSQL_CONN=...
+</code></pre>
+<p>Without it, <code>describeDB</code> is automatically skipped with <code>describe.skip</code>.</p>
+<h3 id="can-i-publish-the-extension-locally">Can I publish the extension locally?</h3>
+<p>Use <code>npm run package</code> to generate a <code>.vsix</code> for internal testing. Publishing
+to the Marketplace is done <strong>exclusively</strong> via a GitHub release (through the
+<code>publish.yml</code> workflow).</p>
+<pre><code class="language-bash">npm run package
+# generates: vscode-utplsql-&lt;version&gt;.vsix
+code --install-extension &quot;$(ls -t vscode-utplsql-*.vsix | head -1)&quot;
+</code></pre>
+<hr>
+<h2 id="direct-oracle-streaming">Direct Oracle (streaming)</h2>
+<h3 id="do-i-need-to-install-anything-to-use-direct-oracle">Do I need to install anything to use Direct Oracle?</h3>
+<p>No — the VSIX already includes the <code>oracledb</code> <strong>thin</strong> driver (pure JavaScript,
+no Instant Client). Exception: databases with <strong>NNE (Native Network Encryption)</strong>
+or legacy <strong>11.2 (11g)</strong> are not supported by thin mode — set
+<code>utplsql.oracleClientMode</code> to <code>thick</code> and point <code>utplsql.oracleClientLibDir</code>
+(or the <code>ORACLE_CLIENT_LIB_DIR</code> env fallback) to a local Oracle Instant Client
+<strong>19c+</strong>, then reload the window.</p>
+<h3 id="does-it-work-with-a-shared-install-ut3">Does it work with a shared install (UT3)?</h3>
+<p>Yes, but it requires grants on the buffer tables:</p>
+<pre><code class="language-sql">GRANT SELECT, INSERT, UPDATE, DELETE ON UT3.UT_OUTPUT_BUFFER_TMP TO &lt;schema&gt;;
+GRANT SELECT, INSERT, UPDATE, DELETE ON UT3.UT_OUTPUT_BUFFER_INFO_TMP TO &lt;schema&gt;;
+</code></pre>
+<p>Without these grants, direct execution will not work. The test code also needs
+the <code>UT</code> synonym, and coverage needs <code>DBMSPCC_*</code> synonyms (the coverage packages
+use <code>AUTHID CURRENT_USER</code>); grants alone do not create synonyms. See
+<a href="Database-requirements.html#shared-install--runner-coverage-and-synonyms">Database requirements</a>.</p>
+<hr>
+<h2 id="diagnostics">Diagnostics</h2>
+<h3 id="how-do-i-see-pl-sql-compilation-errors-in-the-editor">How do I see PL/SQL compilation errors in the editor?</h3>
+<p>Compilation diagnostics are <strong>wired and on by default</strong>. After each run, the
+extension queries <code>ALL_ERRORS</code> for the connection schema and publishes errors
+(<code>PLS-*</code>/<code>ORA-*</code>) to the <strong>Problems Panel</strong> under the source
+<strong><code>utPLSQL Compilation</code></strong>, mapped to the owning suite when possible. Controlled
+by <code>utplsql.compilationDiagnostics.enabled</code> (default <code>true</code>); the query lives in
+<code>checkCompilationErrors()</code>. See
+<a href="Diagnostics-and-quick-fix.html">Diagnostics and quick-fix</a>.</p>
+<h3 id="how-do-i-validate-that-my-configuration-is-correct">How do I validate that my configuration is correct?</h3>
+<p>Run <code>utPLSQL: Validate setup</code> (palette <code>Ctrl+Shift+P</code>). The extension
+checks the Oracle connection, utPLSQL version, and the <strong>installation integrity</strong>
+(invalid objects in the utPLSQL schema). Results appear in the Problems Panel
+with <strong>quick-fix actions</strong> (💡 icon) — including <strong>&quot;Recompile UT3&quot;</strong> when there
+are invalid objects.</p>
+<h3 id="how-do-i-get-the-coverage-grants-without-typing">How do I get the coverage grants without typing?</h3>
+<p>Use <code>utPLSQL: Copy Coverage Grants to Clipboard</code> — copies the ready-to-use SQL
+to the clipboard. Paste it in SQL*Plus/SQL Developer as DBA.</p>
+<hr>
+<h2 id="tree-organization">Tree organization</h2>
+<h3 id="how-do-i-organize-tests-by-schema">How do I organize tests by schema?</h3>
+<p>Change <code>utplsql.organization</code> to <code>schema</code> and configure <code>organization.schemaPattern</code>:</p>
+<pre><code class="language-jsonc">{
+  &quot;utplsql.organization&quot;: &quot;schema&quot;,
+  &quot;utplsql.organization.schemaPattern&quot;: &quot;db/{schema}/**&quot;
+}
+</code></pre>
+<p>With a <code>db/APP/tests/</code> and <code>db/LOGIC/tests/</code> structure, the Test Explorer shows
+<code>Schema: APP</code> and <code>Schema: LOGIC</code> as root nodes. See <a href="Tree-organization.html">Tree Organization</a>.</p>
+<h3 id="do-tests-appear-even-without-the-pks-files-in-the-workspace">Do tests appear even without the <code>.pks</code> files in the workspace?</h3>
+<p>Yes — with a connection configured, the refresh also discovers suites directly
+from the database (<code>ut_runner.get_suites_info</code>, falling back to
+<code>ALL_OBJECTS</code>/<code>ALL_SOURCE</code>) for schemas in the directories under the base of the
+<code>schemaPattern</code> (e.g., <code>db/*</code>). These suites appear with a virtual URI
+(<code>utplsql-db:/</code>) and execute normally; the virtual document (read-only) also
+supports <strong>jump to failure</strong>. They have <strong>no CodeLens and no inline
+decorations</strong>.</p>
+<h3 id="does-it-work-with-multi-root-workspaces">Does it work with multi-root workspaces?</h3>
+<p>Yes. Each workspace folder maintains its own schemas. The <code>schemaPattern</code> is
+applied to the relative path within each folder.</p>
+<hr>
+<h2 id="navigation-and-productivity">Navigation and productivity</h2>
+<h3 id="how-do-i-jump-directly-to-the-failed-assertion-line">How do I jump directly to the failed assertion line?</h3>
+<p>When a test fails, VS Code shows a <strong>&quot;Go to Error&quot;</strong> button in the Test
+Explorer (arrow icon). Clicking it opens the <code>.pks</code>/<code>.pkb</code> file at the exact
+line of the failure. This works automatically — the extension extracts the stack
+trace from the JUnit output and resolves it to the source file.</p>
+</main>
+  </div>
+  <footer class="foot">Generated from the project vault · <a href="../">home</a></footer>
+</body>
+</html>
