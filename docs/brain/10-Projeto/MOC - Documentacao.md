@@ -17,7 +17,7 @@ enumerations geradas (`npm run brain:sync`).
 - [README.md](../../../README.md) — _2026-12-04_
 - [MARKETPLACE.md](../../../MARKETPLACE.md) — _2026-12-04_
 - [CHANGELOG.md](../../../CHANGELOG.md) — _2026-12-04_
-- [CONTRIBUTING.md](../../../CONTRIBUTING.md) — _2026-12-03_
+- [CONTRIBUTING.md](../../../CONTRIBUTING.md) — _2026-12-04_
 - [SECURITY.md](../../../SECURITY.md) — _2026-12-03_
 - [CODE_OF_CONDUCT.md](../../../CODE_OF_CONDUCT.md) — _2026-07-01_
 <!-- brain:auto:end -->

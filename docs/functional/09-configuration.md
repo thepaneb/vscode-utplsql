@@ -84,7 +84,9 @@ interface UtConfig {
     | 'sr'
     | 'th'
     | 'uk'
-    | 'vi';                           // default: "auto"
+    | 'vi'
+    | 'ar'
+    | 'he';                          // default: "auto"
 
   // Descoberta
   includePatterns: string[];          // default: ["**/*.pks"]
@@ -312,7 +314,7 @@ function t(locale: ExtensionLocale, key: string, params?): string
 
 | Setting | Valores | Default |
 |---|---|---|
-| `utplsql.language` | `auto` \| `pt-br` \| `en` \| `en-gb` \| `es` \| `zh-cn` \| `zh-tw` \| `ja` \| `de` \| `fr` \| `it` \| `ko` \| `ru` \| `tr` \| `pl` \| `cs` \| `hu` \| `bg` \| `el` \| `id` \| `ro` \| `sr` \| `th` \| `uk` \| `vi` | `auto` |
+| `utplsql.language` | `auto` \| `pt-br` \| `en` \| `en-gb` \| `es` \| `zh-cn` \| `zh-tw` \| `ja` \| `de` \| `fr` \| `it` \| `ko` \| `ru` \| `tr` \| `pl` \| `cs` \| `hu` \| `bg` \| `el` \| `id` \| `ro` \| `sr` \| `th` \| `uk` \| `vi` \| `ar` \| `he` | `auto` |
 
 `package.nls*.json` traduzem os títulos de comandos; o motor i18n cobre as
 mensagens de runtime (prompts, outputs, diagnósticos).

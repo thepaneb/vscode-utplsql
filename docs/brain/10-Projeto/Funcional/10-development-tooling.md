@@ -33,12 +33,12 @@ O gate `npm run marketplace:check` (`scripts/marketplace-images.cjs`) valida o m
 | Script | Descrição |
 |---|---|
 | `npm install` | Instala dependências (inclui `oracledb` em `dependencies`) |
-| `npm run compile` | `tsc -p ./` → compila para `out/` |
-| `npm run typecheck` | `tsc -p ./ --noEmit` (usado no CI) |
-| `npm run watch` | Compilação incremental |
-| `npm run lint` | `biome check src/` |
-| `npm run lint:fix` | `biome check --write src/` |
-| `npm run format` | `biome format --write src/` |
+| `npm run compile` | `tsc -p ./ && tsc -p tsconfig.test.json` → compila para `out/` |
+| `npm run typecheck` | `tsc -p ./ --noEmit && tsc -p tsconfig.test.json --noEmit` (usado no CI) |
+| `npm run watch` | `tsc -watch -p tsconfig.test.json` (incremental) |
+| `npm run lint` | `biome check .` |
+| `npm run lint:fix` | `biome check --write .` |
+| `npm run format` | `biome format --write .` |
 | `npm test` | = `test:unit` |
 | `npm run test:unit` | `pretest:unit` (compile + lint) → `node scripts/run-tests.cjs` |
 | `npm run test:coverage` | `compile` → `c8 node --experimental-test-module-mocks --require ./scripts/test-setup.cjs --test out/test/unit/**/*.test.js` |
@@ -113,7 +113,7 @@ extensão normalmente.
 
 ```json
 {
-  "exclude": ["out/test/**", "src/test/**"],
+  "exclude": ["out/test/**", "src/test/**", "scripts/brain-gaps.cjs", "scripts/docs-check.cjs", "scripts/version-check.cjs"],
   "reporter": ["text", "lcov", "html"],
   "check-coverage": true,
   "lines": 97,
@@ -158,7 +158,7 @@ extensão normalmente.
 
 ```
 src/test/
-├── unit/                       (109 arquivos .test.ts + setup.ts)
+├── unit/                       (125 arquivos .test.ts + setup.ts)
 │   ├── cobertura / codelens / config / connectionProfiles / coverage
 │   ├── dbSourceProvider / dbmsDebug / debounce / debugger / decorations
 │   ├── discovery / i18n / junit / logger / matching / oracleClient / oracleRunner

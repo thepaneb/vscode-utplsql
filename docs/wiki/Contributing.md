@@ -114,7 +114,7 @@ vscode-utplsql/
 │   └── test/
 │       ├── unit/            ← tests with node --test
 │       └── integration/     ← tests with @vscode/test-cli
-├── dist/                    ← esbuild bundle (generated; main = dist/extension.js)
+├── dist/                    ← esbuild bundle (generated; main = dist/extension.mjs)
 ├── docs/
 │   ├── prd/                 ← Product Requirements Documents
 │   ├── functional/          ← functional specification
@@ -131,11 +131,11 @@ vscode-utplsql/
 
 ```sh
 npm install              # dependencies
-npm run compile          # tsc → out/
-npm run watch            # incremental compilation
-npm run lint             # biome check src/
-npm run lint:fix         # biome check --write src/
-npm run format           # biome format --write src/
+npm run compile          # tsc -p ./ && tsc -p tsconfig.test.json → out/
+npm run watch            # incremental compilation (tsc -watch -p tsconfig.test.json)
+npm run lint             # biome check .
+npm run lint:fix         # biome check --write .
+npm run format           # biome format --write .
 npm run test:unit        # pretest:unit (compile+lint) → node scripts/run-tests.cjs
 npm run test:integration # pretest:integration (compile+bundle) → vscode-test
 npm run test:coverage    # compile → c8 node --test (thresholds 97/94/98)

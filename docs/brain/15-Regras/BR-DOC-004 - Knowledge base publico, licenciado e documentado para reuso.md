@@ -20,7 +20,7 @@ tags: [docs, brain, licenca]
 
 O vault `docs/brain/` é um **knowledge base público**, versionado no repositório
 e licenciado sob **MIT** (como o código). O `README` do projeto — a nota canônica
-e as 23 variantes — aponta para [`docs/brain/README.md`](../../docs/brain/README.md),
+e as 25 variantes - aponta para [`docs/brain/README.md`](../../docs/brain/README.md),
 e a página wiki `Knowledge-base` publica o guia de uso/reuso: o que copiar
 (estrutura, `_templates/`, pipeline `brain*`, convenções de frontmatter/IDs), o
 que adaptar e como começar um cérebro em outro projeto.

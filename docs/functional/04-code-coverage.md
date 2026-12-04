@@ -215,11 +215,12 @@ function deriveDeclarationCoverage(
 - `deriveDeclarationCoverage` agrega os hits por escopo: da declaração até a
   próxima (ou fim do arquivo); `executed = true` se qualquer linha do escopo
   tem hits > 0
-- `applyCoverageFromXml` (src/results.ts) lê o fonte local e emite
-  `vscode.DeclarationCoverage` junto dos `StatementCoverage`:
+- `applyCoverageFromXml` (src/results.ts) usa o índice de fontes por run
+  (`buildCoverageSourceIndex`), lê o fonte com `await fs.promises.readFile(uri.fsPath, 'utf-8')`
+  e emite `vscode.DeclarationCoverage` junto dos `StatementCoverage`:
 
 ```typescript
-const srcText = fs.readFileSync(uri.fsPath, 'utf-8');
+const srcText = await fs.promises.readFile(uri.fsPath, 'utf-8');
 const declarations = deriveDeclarationCoverage(srcText, f.lines);
 for (const d of declarations) {
   details.push(
