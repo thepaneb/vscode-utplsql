@@ -5,7 +5,7 @@ locale: cs
 titulo: "README (cs)"
 publicar: README.cs.md
 origem: ["README (extensão)","MOC - I18n"]
-verificado: 2026-09-23
+verificado: 2026-12-04
 tags: [readme]
 ---
 
@@ -36,6 +36,8 @@ tags: [readme]
 # utPLSQL Test Runner
 
 Spouštějte a laďte testy **utPLSQL** (Oracle PL/SQL) přímo ve VS Code — nativní **Test Explorer**, vizuální pokrytí, ladicí program PL/SQL a **přímé spuštění Oracle** přes `node-oracledb`. K dispozici ve **26 jazycích**; vyžaduje **VS Code 1.125+** (Node 24).
+
+> 📚 **Knowledge base:** rules, PRDs, ADRs, glossary and templates live in [docs/brain/README.md](https://github.com/thepaneb/vscode-utplsql/blob/main/docs/brain/README.md) and are reusable under the MIT license.
 
 ### Test Explorer a spouštění
 

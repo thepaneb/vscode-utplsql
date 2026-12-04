@@ -28,6 +28,8 @@
 
 Uruchamiaj i debuguj testy **utPLSQL** (Oracle PL/SQL) bezpośrednio w VS Code — natywny **Test Explorer**, wizualne pokrycie, debugger PL/SQL i **bezpośrednie wykonanie Oracle** przez `node-oracledb`. Dostępne w **26 językach**; wymaga **VS Code 1.125+** (Node 24).
 
+> 📚 **Knowledge base:** rules, PRDs, ADRs, glossary and templates live in [docs/brain/README.md](https://github.com/thepaneb/vscode-utplsql/blob/main/docs/brain/README.md) and are reusable under the MIT license.
+
 ### Test Explorer i uruchamianie
 
 - 🧪 **Natywny Test Explorer** — suite'y i testy pojawiają się w widoku testów; uruchamiaj według testu, suite'a, pliku lub folderu.

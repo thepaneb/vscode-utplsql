@@ -28,6 +28,8 @@
 
 Запускайте та налагоджуйте тести **utPLSQL** (Oracle PL/SQL) прямо у VS Code — нативний **Test Explorer**, візуальне покриття, налагоджувач PL/SQL і **пряме виконання Oracle** через `node-oracledb`. Доступно **26 мовами**; потрібен **VS Code 1.125+** (Node 24).
 
+> 📚 **Knowledge base:** rules, PRDs, ADRs, glossary and templates live in [docs/brain/README.md](https://github.com/thepaneb/vscode-utplsql/blob/main/docs/brain/README.md) and are reusable under the MIT license.
+
 ### Test Explorer і виконання
 
 - 🧪 **Нативний Test Explorer** — набори та тести з'являються у поданні тестування; запуск за тестом, набором, файлом або папкою.

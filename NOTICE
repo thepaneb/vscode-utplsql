@@ -1,0 +1,14 @@
+utPLSQL Test Runner
+Copyright (c) 2026 Gil Cleber Barboza
+
+This repository is licensed under the MIT License; see LICENSE.
+
+Documentation and knowledge base
+The documents under docs/ (including docs/brain/) are licensed under the MIT
+License as well. You may reuse and adapt them; if they are useful, please cite
+the project and link back (optional, not a condition of the license).
+
+Third-party material
+Trademarks such as utPLSQL, Oracle and Visual Studio Code belong to their
+respective owners. Screenshots, images and quoted content from third parties are
+not relicensed by this project.

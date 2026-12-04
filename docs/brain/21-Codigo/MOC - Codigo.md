@@ -115,6 +115,7 @@ SORT id ASC
 - [[COD - jev-review.cjs]] — `COD-jev-review.cjs`
 - [[COD - jevReview.ts]] — `COD-jevReview.ts`
 - [[COD - junit.ts]] — `COD-junit.ts`
+- [[COD - Knowledge-base.md]] — `COD-Knowledge-base.md`
 - [[COD - ko.ts]] — `COD-ko.ts`
 - [[COD - languageIdentity.ts]] — `COD-languageIdentity.ts`
 - [[COD - launch.json]] — `COD-launch.json`
@@ -129,6 +130,7 @@ SORT id ASC
 - [[COD - matching.ts]] — `COD-matching.ts`
 - [[COD - matrix.env]] — `COD-matrix.env`
 - [[COD - metadataCache.ts]] — `COD-metadataCache.ts`
+- [[COD - NOTICE]] — `COD-NOTICE`
 - [[COD - obsidian-mcp.py]] — `COD-obsidian-mcp.py`
 - [[COD - obsidian-portproxy.cmd]] — `COD-obsidian-portproxy.cmd`
 - [[COD - og.png]] — `COD-og.png`
@@ -156,6 +158,7 @@ SORT id ASC
 - [[COD - publish.yml]] — `COD-publish.yml`
 - [[COD - quickfix.ts]] — `COD-quickfix.ts`
 - [[COD - README (extensão).md]] — `COD-README-extens-o-.md`
+- [[COD - README.md]] — `COD-README.md`
 - [[COD - redact.ts]] — `COD-redact.ts`
 - [[COD - Referencia - descricoes de comandos.md]] — `COD-Referencia---descricoes-de-comandos.md`
 - [[COD - Referencia - descricoes de settings.md]] — `COD-Referencia---descricoes-de-settings.md`

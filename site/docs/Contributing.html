@@ -55,6 +55,7 @@
 <li><strong>Development</strong>
 <ul>
 <li><a href="Architecture.html">Architecture</a></li>
+<li><a href="Knowledge-base.html">Knowledge base</a></li>
 <li><a href="Contributing.html">Contributing</a></li>
 <li><a href="Tests.html">Tests</a></li>
 <li><a href="PRDs.html">PRDs and Roadmap</a></li>
@@ -77,6 +78,7 @@
 <!-- prd:PRD-114 --> <!-- prd:PRD-126 -->
 <!-- prd:PRD-118 -->
 <!-- prd:PRD-119 -->
+<!-- prd:PRD-99 -->
 <h2 id="ci-and-supply-chain">CI and supply chain</h2>
 <p>Actions are pinned by <strong>commit SHA</strong> (with the version in a comment), every
 workflow declares least-privilege <code>permissions:</code> at the top, and Dependabot
@@ -85,6 +87,13 @@ production dependencies with <code>npm audit --omit=dev --audit-level=high</code
 wiki token is never embedded in the clone URL (it uses an ephemeral
 <code>http.extraheader</code>). CodeQL runs via GitHub's <strong>default setup</strong> — there is no
 committed <code>codeql.yml</code>.</p>
+<h2 id="knowledge-base">Knowledge base</h2>
+<p>The project keeps a public second brain in <a href="https://github.com/thepaneb/vscode-utplsql/tree/main/docs/brain"><code>docs/brain/</code></a>:
+rules, NFRs, ADRs, errors, glossary, templates, PRDs and MOCs. It is the source
+of truth for the human-written docs; <code>brain:build</code> regenerates the README, wiki,
+functional docs, PRDs and the site, and <code>brain:ci</code> + <code>git diff --exit-code</code>
+prevent drift. The vault is MIT-licensed and reusable by other projects — see
+<a href="Knowledge-base.html">Knowledge base</a> for the reuse guide. <!-- prd:PRD-99 --></p>
 <h2 id="lint-and-formatting">Lint and formatting</h2>
 <p><code>npm run lint</code> runs <strong><code>biome check .</code></strong> over the manifests (<code>package.json</code>,
 <code>package.nls*.json</code>), configs and <code>scripts/**</code>; generated/vendorized directories

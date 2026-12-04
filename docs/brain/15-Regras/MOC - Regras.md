@@ -96,6 +96,7 @@ SORT id ASC
 - [[BR-DOC-001 - Tabelas de settings e comandos são geradas do package.json]] — `BR-DOC-001`
 - [[BR-DOC-002 - PRD concluída vincula docs e registro de features]] — `BR-DOC-002`
 - [[BR-DOC-003 - Marketplace usa MARKETPLACE.md gerado e README do GitHub segue como referencia]] — `BR-DOC-003`
+- [[BR-DOC-004 - Knowledge base publico, licenciado e documentado para reuso]] — `BR-DOC-004`
 - [[BR-ERR-001 - Erros de domínio são tipados e carregam chave de mensagem]] — `BR-ERR-001`
 - [[BR-EXEC-001 - Execução usa duas conexões dedicadas (conn1 runner, conn2 poll)]] — `BR-EXEC-001`
 - [[BR-EXEC-002 - Conexões do runner têm callTimeout zerado]] — `BR-EXEC-002`
