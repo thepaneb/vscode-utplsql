@@ -9,7 +9,7 @@ severidade: alta
 fonte: codigo
 erros: [ERR-010]
 verificado: 2026-11-07
-implementacao: ["src/oracleRunner.ts:1214", "src/oracleRunner.ts:1223", "src/oracleRunner.ts:1226"]
+implementacao: ["src/oracleRunner.ts:854", "src/oracleRunner.ts:899"]
 testes: ["src/test/unit/oracleRunner.test.ts", "src/test/unit/coverageHtml.test.ts"]
 prds: ["PRD-11", "PRD-12", "PRD-108"]
 requisitos: ["PRD-11/RF5", "PRD-108/RF1"]

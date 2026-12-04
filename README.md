@@ -34,6 +34,8 @@ Run and debug **utPLSQL** (Oracle PL/SQL) tests right in VS Code — native **Te
 
 > 📚 **Knowledge base:** rules, PRDs, ADRs, glossary and templates live in [docs/brain/README.md](https://github.com/thepaneb/vscode-utplsql/blob/main/docs/brain/README.md) and are reusable under the MIT license.
 
+<!-- prd:PRD-99 -->
+
 ### Test Explorer & execution
 
 - 🧪 **Native Test Explorer** — suites and tests appear in the testing view; run by test, suite, file, or folder.

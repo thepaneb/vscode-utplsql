@@ -8,7 +8,7 @@ codigo: UTPLSQL_NO_COVERAGE
 status: ativo
 severidade: alta
 verificado: 2026-10-21
-implementacao: ["src/quickfix.ts:152", "src/quickfix.ts:164", "src/runner.ts:204", "src/oracleRunner.ts:1008", "src/commands/utility.ts:13"]
+implementacao: ["src/quickfix.ts:152", "src/quickfix.ts:164", "src/runner.ts:204", "src/oracleSchema.ts:117", "src/commands/utility.ts:13"]
 testes: ["src/test/unit/quickfix.test.ts", "src/test/unit/runner.test.ts"]
 regras: ["BR-COB-001", "BR-EXEC-013"]
 tags: [erros, cobertura]
@@ -34,7 +34,7 @@ automaticamente quando a cobertura volta a ser gerada.
 <!-- brain:auto:start:conexoes -->
 - 🗺️ [[MOC - Erros]]
 - 📐 Regras: [[BR-COB-001 - Cobertura Oracle exige GRANT EXECUTE ON SYS.DBMS_PROFILER|BR-COB-001]] · [[BR-EXEC-013 - Reporter de cobertura só entra se existir no banco|BR-EXEC-013]]
-- 🧩 Código: [[COD - quickfix.ts]] · [[COD - runner.ts]] · [[COD - oracleRunner.ts]] · [[COD - utility.ts]]
+- 🧩 Código: [[COD - quickfix.ts]] · [[COD - runner.ts]] · [[COD - oracleSchema.ts]] · [[COD - utility.ts]]
 - 🧪 Testes: [[TST - quickfix.test.ts]] · [[TST - runner.test.ts]]
 - ↩️ Referenciada por: [[BR-COB-001 - Cobertura Oracle exige GRANT EXECUTE ON SYS.DBMS_PROFILER|BR-COB-001]] · [[BR-EXEC-013 - Reporter de cobertura só entra se existir no banco|BR-EXEC-013]]
 <!-- brain:auto:end -->

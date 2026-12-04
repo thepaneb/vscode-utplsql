@@ -2,7 +2,7 @@
 tipo: prd
 id: PRD-97
 aliases: [PRD-97]
-status: in-progress
+status: completed
 titulo: "Documentação no site (Fase 2 da PRD-96)"
 versao: "0.23.0"
 data: "2026-10-07"
@@ -176,7 +176,6 @@ como arquivo `noindex`. `wiki/Architecture.md` documenta o gerador e o
 - 📐 Regras: [[BR-SITE-001 - Landing page gerada de site e publicada no GitHub Pages, sem noindex|BR-SITE-001]] · [[BR-SITE-002 - Documentacao do projeto publicada no site com links reescritos|BR-SITE-002]]
 - 🔗 PRDs relacionados: [[prd-96-public-landing-page-github-pages|PRD-96]]
 - ⚙️ Pipelines: [[PIPE-pages - Deploy Pages|PIPE-pages]]
-- 🔗 Mesma versão (0.23.0): [[prd-99-brain-reuse|PRD-99]] · [[prd-112-error-handling-audit|PRD-112]] · [[prd-116-direct-module-tests|PRD-116]] · [[prd-117-split-script-property-tests|PRD-117]] · [[prd-126-branch-coverage-cli-tests|PRD-126]]
 - 🎯 RF1 — Portar `docs/wiki/**` para `site/docs/**` → [[BR-SITE-002 - Documentacao do projeto publicada no site com links reescritos|BR-SITE-002]]
 - 🎯 RF2 — Reescrita de links wiki → web → [[BR-SITE-002 - Documentacao do projeto publicada no site com links reescritos|BR-SITE-002]]
 - 🎯 RF3 — Sitemap completo → [[BR-SITE-002 - Documentacao do projeto publicada no site com links reescritos|BR-SITE-002]]

@@ -4,7 +4,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Em desenvolvimento |
+| Status | Concluído |
 | Autor | Gil Cleber Barboza |
 | Data | 2026-11-07 |
 | Componente | Extensão `paneb.vscode-utplsql` |
@@ -199,8 +199,9 @@ Regras criadas/ajustadas nesta versão:
 - [[BR-ARCH-004 - Orquestrador separa conexao, pool e schema; scripts usam lib comum|BR-ARCH-004]]
   — RF7 (`implementacao:` + `testes:`); `oracleRunner` mantém o contrato público
   e os módulos extraídos concentram pool/schema/conexão.
-- As demais RFs seguem em follow-up; as regras correspondentes entram quando a
-  fatia for concluída.
+- RFs concluídas nesta versão; a migração das flags estritas nos testes fica em
+  follow-up.
+- RNFs sem regra: RNF1, RNF2, RNF3 (suíte/cobertura verdes, sem dependência nova e números no CHANGELOG).
 
 ## Impacto nas docs
 

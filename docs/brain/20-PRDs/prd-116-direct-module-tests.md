@@ -2,13 +2,13 @@
 tipo: prd
 id: PRD-116
 aliases: [PRD-116]
-status: in-progress
+status: completed
 titulo: "Testes diretos dos módulos sem cobertura dedicada"
 versao: "0.23.0"
 data: "2026-10-10"
 autor: "Gil Cleber Barboza"
 versao_titulo: "0.23.0 — Docs e qualidade residual"
-verificado: 2026-12-03
+verificado: 2026-12-04
 regras: ["BR-QUAL-001", "BR-TEST-006"]
 docs: ["CHANGELOG", "functional/10-development-tooling.md"]
 tags: [prd]
@@ -168,7 +168,6 @@ isenção de módulos type-only. A entrada do `CHANGELOG.md` entra no release da
 - 🗺️ [[MOC - PRDs]]
 - 📐 Regras: [[BR-QUAL-001 - Thresholds de cobertura (c8) sao globais e bloqueiam o CI|BR-QUAL-001]] · [[BR-TEST-006 - Modulos puros tem teste direto e isencoes sao documentadas|BR-TEST-006]]
 - 🔗 PRDs relacionados: [[prd-04-expand-tests|PRD-04]] · [[prd-53-debug-test-variants|PRD-53]] · [[prd-115-split-i18n-locales|PRD-115]]
-- 🔗 Mesma versão (0.23.0): [[prd-97-doc-no-site|PRD-97]] · [[prd-99-brain-reuse|PRD-99]] · [[prd-112-error-handling-audit|PRD-112]] · [[prd-117-split-script-property-tests|PRD-117]] · [[prd-126-branch-coverage-cli-tests|PRD-126]]
 - 🎯 RF1 — `annotation.ts` → [[BR-TEST-006 - Modulos puros tem teste direto e isencoes sao documentadas|BR-TEST-006]]
 - 🎯 RF2 — `charset.ts` → [[BR-TEST-006 - Modulos puros tem teste direto e isencoes sao documentadas|BR-TEST-006]]
 - 🎯 RF5 — `src/i18n/locales/index.ts` (barrel) → [[BR-TEST-006 - Modulos puros tem teste direto e isencoes sao documentadas|BR-TEST-006]]

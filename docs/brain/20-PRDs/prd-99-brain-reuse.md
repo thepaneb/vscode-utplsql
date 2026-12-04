@@ -2,7 +2,7 @@
 tipo: prd
 id: PRD-99
 aliases: [PRD-99]
-status: in-progress
+status: completed
 titulo: "Cérebro reutilizável: guia de uso e reuso do knowledge base"
 versao: "0.23.0"
 data: "2026-10-09"
@@ -196,7 +196,6 @@ exceções. `CHANGELOG` é atualizado no release da 0.23.0.
 - 🗺️ [[MOC - PRDs]]
 - 📐 Regras: [[BR-DOC-004 - Knowledge base publico, licenciado e documentado para reuso|BR-DOC-004]]
 - 🔗 PRDs relacionados: [[prd-97-doc-no-site|PRD-97]]
-- 🔗 Mesma versão (0.23.0): [[prd-97-doc-no-site|PRD-97]] · [[prd-112-error-handling-audit|PRD-112]] · [[prd-116-direct-module-tests|PRD-116]] · [[prd-117-split-script-property-tests|PRD-117]] · [[prd-126-branch-coverage-cli-tests|PRD-126]]
 - 🎯 RF1 — Guia de reuso no `docs/brain/README.md` → [[BR-DOC-004 - Knowledge base publico, licenciado e documentado para reuso|BR-DOC-004]]
 - 🎯 RF2 — Descoberta (README principal e wiki/site) → [[BR-DOC-004 - Knowledge base publico, licenciado e documentado para reuso|BR-DOC-004]]
 - 🎯 RF3 — Licença e atribuição → [[BR-DOC-004 - Knowledge base publico, licenciado e documentado para reuso|BR-DOC-004]]

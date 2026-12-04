@@ -20,12 +20,13 @@ from VS Code — no Java, no Instant Client required in thin mode.**
 
 _Native Test Explorer: run, debug and see results without leaving VS Code._
 
-## What's new in 0.22.0
+## What's new in 0.23.0
 
-Localization release: catalogs split per locale, locale-aware numbers and
-durations, CLDR plurals, pseudo-localization and a hardcoded-string scanner,
-structural README parity with a locale registry, **Arabic/Hebrew (RTL, beta)**
-and an export/import pipeline. The full release notes are in the
+Documentation and quality release: the full wiki documentation is now published
+on the public site, the reusable knowledge base is documented for third parties,
+error handling and tests were audited, and performance is measured in CI (real
+harness/budget, adaptive polling, Windows job, strict production TypeScript and a
+bundle budget). The full release notes are in the
 [CHANGELOG](https://github.com/thepaneb/vscode-utplsql/blob/main/CHANGELOG.md).
 
 ## Why use this extension?
