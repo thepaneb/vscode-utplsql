@@ -58,7 +58,7 @@ export function parseSuiteText(text: string): ParsedSuite | null {
   if (!pkgMatch) {
     return null;
   }
-  const packageName = pkgMatch[2];
+  const packageName = pkgMatch[2]!;
 
   const suiteMatch = RE_SUITE.exec(text);
   const suiteDescription = (suiteMatch?.[1] ?? packageName).trim();
@@ -77,7 +77,7 @@ export function parseSuiteText(text: string): ParsedSuite | null {
   let hasAfterEach = false;
 
   for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
+    const line = lines[i] ?? '';
 
     if (suiteLine < 0 && RE_SUITE.test(line)) {
       suiteLine = i;
@@ -102,12 +102,12 @@ export function parseSuiteText(text: string): ParsedSuite | null {
       }
       const throwsMatch = RE_THROWS.exec(line);
       if (throwsMatch) {
-        pending.expectedError = Math.abs(parseInt(throwsMatch[1], 10));
+        pending.expectedError = Math.abs(Number.parseInt(throwsMatch[1]!, 10));
         continue;
       }
       const tagsMatch = RE_TAGS.exec(line);
       if (tagsMatch) {
-        pending.tags = tagsMatch[1]
+        pending.tags = (tagsMatch[1] ?? '')
           .split(',')
           .map((t) => t.trim())
           .filter(Boolean);
@@ -115,7 +115,7 @@ export function parseSuiteText(text: string): ParsedSuite | null {
       }
       const displayMatch = RE_DISPLAYNAME.exec(line);
       if (displayMatch) {
-        pending.displayName = displayMatch[1].trim() || undefined;
+        pending.displayName = (displayMatch[1] ?? '').trim() || undefined;
         continue;
       }
     } else if (suiteLine >= 0) {
@@ -125,7 +125,7 @@ export function parseSuiteText(text: string): ParsedSuite | null {
       }
       const suiteTagsMatch = RE_TAGS.exec(line);
       if (suiteTagsMatch) {
-        suiteTags = suiteTagsMatch[1]
+        suiteTags = (suiteTagsMatch[1] ?? '')
           .split(',')
           .map((t) => t.trim())
           .filter(Boolean);
@@ -135,10 +135,11 @@ export function parseSuiteText(text: string): ParsedSuite | null {
 
     if (pendingDescription !== null) {
       const procMatch = RE_PROC.exec(line);
-      if (procMatch) {
+      const procName = procMatch?.[1];
+      if (procName) {
         tests.push({
-          procName: procMatch[1],
-          description: pendingDescription || procMatch[1],
+          procName,
+          description: pendingDescription || procName,
           line: i,
           ...(pending.disabled ? { disabled: true } : {}),
           ...(pending.expectedError !== undefined ? { expectedError: pending.expectedError } : {}),
