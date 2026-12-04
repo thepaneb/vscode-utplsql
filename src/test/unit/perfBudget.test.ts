@@ -5,7 +5,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { test } from 'node:test';
 
-const { baselineFromSummary, checkBudget, parseJsonl, run, summarize } =
+const { baselineFromSummary, checkBudget, parseArgs, parseJsonl, run, summarize } =
   require('../../../scripts/perf-budget.cjs') as {
     baselineFromSummary: (
       summary: Record<string, { unit: string; max: number }>,
@@ -23,6 +23,13 @@ const { baselineFromSummary, checkBudget, parseJsonl, run, summarize } =
         perTestMs?: Record<string, number>;
       },
     ) => { rows: { phase: string; ok: boolean }[]; failures: string[] };
+    parseArgs: (argv: string[]) => {
+      mode: string;
+      report: string;
+      baseline: string;
+      packages: number;
+      tests: number;
+    };
     parseJsonl: (text: string) => { phase: string; ms: number }[];
     run: (argv: string[]) => {
       summary: Record<string, { max: number }>;
@@ -125,6 +132,54 @@ test('perf-budget: --write grava baseline e --check compara o relatório', () =>
     const failed = run(['--check', '--report', report, '--baseline', baseline]);
     assert.strictEqual(failed.result.failures.length, 1);
     assert.match(failed.result.failures[0], /run/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('perf-budget: parseArgs aceita flags e rejeita desconhecida', () => {
+  const options = parseArgs([
+    '--check',
+    '--report',
+    'a.jsonl',
+    '--baseline',
+    'b.json',
+    '--packages',
+    '4',
+    '--tests',
+    '2',
+  ]);
+  assert.strictEqual(options.mode, 'check');
+  assert.ok(options.report.endsWith('a.jsonl'));
+  assert.ok(options.baseline.endsWith('b.json'));
+  assert.strictEqual(options.packages, 4);
+  assert.strictEqual(options.tests, 2);
+  assert.throws(() => parseArgs(['--nope']), /argumento desconhecido/);
+  assert.strictEqual(parseArgs(['--packages', '-2']).packages, 0);
+  assert.strictEqual(parseArgs(['--tests', 'x']).tests, 15);
+});
+
+test('perf-budget: run falha sem amostras ou baseline e ignora fase sem budget', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'perf-budget-empty-'));
+  try {
+    const report = path.join(dir, 'empty.jsonl');
+    const baseline = path.join(dir, 'baseline.json');
+    assert.throws(
+      () => run(['--check', '--report', report, '--baseline', baseline]),
+      /sem amostras/,
+    );
+    fs.writeFileSync(report, '{"phase":"run","ms":10}\n');
+    assert.throws(
+      () => run(['--check', '--report', report, '--baseline', baseline]),
+      /baseline ausente/,
+    );
+    fs.writeFileSync(baseline, '{"tolerance":3,"perTestMs":{}}');
+    assert.deepStrictEqual(
+      run(['--check', '--report', report, '--baseline', baseline]).result.failures,
+      [],
+    );
+    assert.deepStrictEqual(summarize([]), {});
+    assert.deepStrictEqual(checkBudget(summarize([]), { tolerance: 1 }).rows, []);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

@@ -323,7 +323,7 @@ export function parseArgs(argv: string[]): CliOptions {
   let fallbacksProvided = false;
 
   for (let index = 0; index < argv.length; index++) {
-    const arg = argv[index];
+    const arg = argv[index] ?? '';
     if (arg === '--help' || arg === '-h') {
       options.help = true;
       continue;
@@ -445,7 +445,7 @@ export function parseEnvValue(contents: string, name: string): string | undefine
     if (!line || line.startsWith('#')) continue;
     const match = line.match(/^(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/);
     if (!match || match[1] !== name) continue;
-    return unquote(match[2].trim());
+    return unquote((match[2] ?? '').trim());
   }
   return undefined;
 }
@@ -560,11 +560,12 @@ export function splitDiff(diff: string): DiffBlock[] {
   const normalized = diff.replace(/\r\n/g, '\n');
   if (!normalized.trim()) return [];
   const parts = normalized.split(/^(?=diff --git )/m).filter((part) => part.trim().length > 0);
-  if (parts.length === 1 && !parts[0].startsWith('diff --git ')) {
-    return [{ path: undefined, text: parts[0] }];
+  const first = parts[0];
+  if (parts.length === 1 && first && !first.startsWith('diff --git ')) {
+    return [{ path: undefined, text: first }];
   }
   return parts.map((text) => ({
-    path: parseDiffHeaderPath(text.split('\n', 1)[0]),
+    path: parseDiffHeaderPath(text.split('\n', 1)[0] ?? ''),
     text,
   }));
 }
@@ -856,7 +857,7 @@ export function choiceValue(response: JevResponse, id: string): string | undefin
 function severityLabelFor(severity: number | undefined): string {
   if (severity === undefined) return 'desconhecida';
   const index = Math.max(0, Math.min(SEVERITY_LABELS.length - 1, Math.round(severity)));
-  return SEVERITY_LABELS[index];
+  return SEVERITY_LABELS[index] ?? 'desconhecida';
 }
 
 function pct(value: number): string {
@@ -989,7 +990,7 @@ export function combineResponses(responses: JevResponse[]): JevResponse {
   }
 
   return {
-    model: models.length === 1 ? models[0] : 'misto',
+    model: models.length === 1 ? (models[0] ?? 'misto') : 'misto',
     answers,
     usage: sumUsage(responses.map((response) => response.usage)),
   };
@@ -1262,6 +1263,7 @@ async function callJevWithFallback(chunk: DiffChunk, context: ReviewContext): Pr
   while (true) {
     const state = context.modelState;
     const model = state.chain[state.index];
+    if (!model) throw new Error('nenhum modelo disponível no fallback');
     if (!state.attempted.includes(model)) state.attempted.push(model);
     try {
       return await callJev({
@@ -1430,6 +1432,7 @@ export async function main(argv: string[], deps: MainDeps = {}): Promise<number>
   try {
     for (let index = 0; index < plan.chunks.length; index++) {
       const chunk = plan.chunks[index];
+      if (!chunk) continue;
       if (plan.chunks.length > 1) {
         stderr(
           `[jev] bloco ${index + 1}/${plan.chunks.length}: ${chunk.files.length} arquivo(s)\n`,

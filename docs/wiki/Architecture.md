@@ -184,6 +184,11 @@ versioned budget in `src/test/perf/perf-baseline.json` beyond the 3x tolerance.
 The fixture annotations use the blank-line layout required by utPLSQL and the
 CLI rebuilds the annotation cache after generate/drop. <!-- prd:PRD-149 -->
 
+The TypeScript **strict index gate** (PRD-149 RF6 / BR-QUAL-005) runs on
+production code via `tsconfig.json` (`noUncheckedIndexedAccess` and
+`noUnusedLocals`); tests use `tsconfig.test.json` with those two flags off until
+the follow-up migration (584 errors measured in 2026-12-04). <!-- prd:PRD-149 -->
+
 The public documentation site (`site/docs/**`) is generated from `docs/wiki/**`
 by `scripts/site-docs.cjs`; `docs-check` validates every page (title, canonical,
 h1, local links, sitemap). The GitHub Wiki remains a `noindex` archive

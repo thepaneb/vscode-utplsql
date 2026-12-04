@@ -198,7 +198,8 @@ async function applySqlCoverageCore(
     const executed = matchExecutedViews(sqlTexts, viewFiles);
 
     for (let i = 0; i < viewFiles.length; i++) {
-      const uri = viewFiles[i].uri;
+      const viewFile = viewFiles[i]!;
+      const uri = viewFile.uri;
       const lines = readLines(uri.fsPath);
       if (lines.length === 0) continue;
       const details: vscode.FileCoverageDetail[] = lines.map(

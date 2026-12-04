@@ -1506,9 +1506,9 @@ const COVERAGE_TARGETS: Record<string, { dir: string; ext: string }> = {
 export function mapDbPathsToFiles(covXml: string): string {
   return covXml.replace(
     /filename="(function|procedure|package body|package|type body|type|view|trigger)\s+(?:"[^"]+"|[\w$#]+)\.(?:"([^"]+)"|([\w$#]+))"/g,
-    (_match, type: string, quotedName: string | undefined, plainName: string) => {
-      const target = COVERAGE_TARGETS[type];
-      const name = quotedName ?? plainName;
+    (_match, type: string, quotedName: string | undefined, plainName: string | undefined) => {
+      const target = COVERAGE_TARGETS[type]!;
+      const name = quotedName ?? plainName ?? '';
       return `filename="${target.dir}/${name}${target.ext}"`;
     },
   );

@@ -164,6 +164,7 @@ SORT id ASC
 - [[TST - thickLegacyE2E.test.ts]] — `TST-thickLegacyE2E.test.ts`
 - [[TST - thickMode.test.ts]] — `TST-thickMode.test.ts`
 - [[TST - tnsnames.test.ts]] — `TST-tnsnames.test.ts`
+- [[TST - tsconfigStrict.test.ts]] — `TST-tsconfigStrict.test.ts`
 - [[TST - unit-compileForDebug.test.ts]] — `TST-unit-compileForDebug.test.ts`
 - [[TST - utilityCommands.test.ts]] — `TST-utilityCommands.test.ts`
 - [[TST - utilityCommandsDriverMissing.test.ts]] — `TST-utilityCommandsDriverMissing.test.ts`

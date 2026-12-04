@@ -322,10 +322,11 @@ async function resolveSchemaNodeCore(
   }
   const locale = getExtensionLocale();
   for (const [pkg, list] of byPackage) {
+    const firstSuite = list[0]!;
     const pkgItem = controller.createTestItem(
       `package:${schema}:${pkg}`,
       t(locale, 'testTree.packageNode', { package: pkg }),
-      list[0].uri,
+      firstSuite.uri,
     );
     pkgItem.canResolveChildren = true;
     item.children.add(pkgItem);
