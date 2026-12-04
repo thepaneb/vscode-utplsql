@@ -46,7 +46,7 @@ async function executeRunOracle(options: OracleRunOptions, token: CancellationTo
 3. **Schema discovery**: `discoverUtplsqlSchema(conn1)` — resolve o owner do utPLSQL (schema atual → synonym privado → synonym público → pacote acessível em `ALL_OBJECTS`)
 4. **Limpeza**: `DELETE FROM ${utSchema}UT_OUTPUT_BUFFER_TMP` + `UT_OUTPUT_BUFFER_INFO_TMP`
 5. **Execução**: `conn1.execute('BEGIN ${utSchema}ut_runner.run(...) END;')` — bloqueante (`ut_runner`, `ut_reporters` e `ut_varchar2_list` qualificados com o schema descoberto)
-6. **Polling**: `conn2.execute('SELECT ... FROM UT_OUTPUT_BUFFER_TMP WHERE message_id > :last')` a cada 200ms
+6. **Polling**: `conn2.execute('SELECT ... FROM UT_OUTPUT_BUFFER_TMP WHERE message_id > :last')` com primeira consulta imediata e backoff adaptativo (50→500 ms)
 7. **Separação por `output_id`**: cada reporter escreve em um grupo próprio,
    classificado como `html`, `xml` ou `console`; um chunk inicial só com brancos
    aguarda o primeiro texto real. O HTML nunca entra no buffer XML
@@ -128,7 +128,7 @@ Parse da string `user/pass@//host:port/service` para objeto de configuração do
 ```
 conn1 (run)                              conn2 (poll)
     │                                        │
-    ├─► ut_runner.run(...)                   ├─► LOOP a cada 200ms:
+    ├─► ut_runner.run(...)                   ├─► LOOP adaptativo 50→500 ms:
     │       ├─► doc_reporter                 │       SELECT message_id, text, is_finished
     │       ├─► junit_reporter               │       FROM UT_OUTPUT_BUFFER_TMP
     │       └─► coverage_reporter            │       WHERE message_id > :last

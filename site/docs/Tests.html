@@ -71,7 +71,7 @@
 </aside>
     <main class="doc"><!-- GENERATED FROM docs/brain/70-Wiki/Tests.md — DO NOT EDIT -->
 <h1 id="tests">Tests</h1>
-<!-- prd:PRD-106 --> <!-- prd:PRD-107 --> <!-- prd:PRD-125 --> <!-- prd:PRD-147 --> <!-- prd:PRD-150 -->
+<!-- prd:PRD-106 --> <!-- prd:PRD-107 --> <!-- prd:PRD-125 --> <!-- prd:PRD-147 --> <!-- prd:PRD-150 --> <!-- prd:PRD-149 -->
 <p>O gate <code>src/test/unit/marketplaceImages.test.ts</code> valida o manifesto de imagens do Marketplace.</p>
 <!-- prd:PRD-125 -->
 <p>Overview of the extension's tests and how to run them.</p>
@@ -101,7 +101,7 @@
 </tbody>
 </table>
 <h2 id="unit-tests">Unit tests</h2>
-<p>Unit tests live in <code>src/test/unit/</code> (109 files). They cover pure
+<p>Unit tests live in <code>src/test/unit/</code> (125 files). They cover pure
 modules and modules that depend on <code>vscode</code>, using <code>src/test/vscode-stub.ts</code>.
 The folder is the source of truth for the current list; run
 <code>npm run test:unit</code> to execute it.</p>
@@ -111,7 +111,7 @@ The folder is the source of truth for the current list; run
 That flag is already wired into <code>npm run test:unit</code> and <code>npm run test:coverage</code>.</p>
 </blockquote>
 <p>There is also <strong>TypeScript coverage</strong> with <code>c8</code>:</p>
-<pre><code class="language-bash">npm run test:coverage   # thresholds: 97% lines/statements/functions, 93% branches
+<pre><code class="language-bash">npm run test:coverage   # thresholds: 97% lines/statements, 94% branches, 98% functions
 </code></pre>
 <h3 id="how-to-create-a-test">How to create a test</h3>
 <ol>
@@ -166,7 +166,8 @@ require Oracle + environment variables</li>
 <code>v017-features</code> (CodeLens/associations/snippets/HTML coverage), ~1 min.</li>
 <li><code>npm run test:integration:thick</code> — thick mode (Instant Client) in an isolated
 host; needs <code>ORACLE_CLIENT_LIB_DIR</code> (Oracle Client 19c+).</li>
-<li><code>npm run test:integration:thick-full</code> — thick suite (experimental; PRD-125).
+<li><code>npm run test:integration:thick-full</code> - thick suite (23ai nightly; 11g
+experimental; PRD-125/PRD-150).
 Excludes the thin-only tests (<code>prd70-sqlplus</code>, <code>v014-tns</code>), <code>thickMode</code>
 (reinicializa o cliente), os testes de UI/comandos (<code>extension</code>,
 <code>commandsE2E</code>) e o debugger de function standalone. It needs

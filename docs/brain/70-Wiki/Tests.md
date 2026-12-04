@@ -4,14 +4,14 @@ status: ativo
 titulo: "Tests"
 publicar: docs/wiki/Tests.md
 origem: ["01-test-discovery","02-test-execution","03-results-and-reporting"]
-verificado: 2026-11-08
+verificado: 2026-12-04
 regras: ["BR-TEST-001", "BR-TEST-002", "BR-TEST-004", "BR-TEST-005", "BR-CONN-024"]
 tags: [wiki]
 ---
 
 # Tests
 
-<!-- prd:PRD-106 --> <!-- prd:PRD-107 --> <!-- prd:PRD-125 --> <!-- prd:PRD-147 --> <!-- prd:PRD-150 -->
+<!-- prd:PRD-106 --> <!-- prd:PRD-107 --> <!-- prd:PRD-125 --> <!-- prd:PRD-147 --> <!-- prd:PRD-150 --> <!-- prd:PRD-149 -->
 
 O gate `src/test/unit/marketplaceImages.test.ts` valida o manifesto de imagens do Marketplace.
 
@@ -28,7 +28,7 @@ Overview of the extension's tests and how to run them.
 
 ## Unit tests
 
-Unit tests live in `src/test/unit/` (109 files). They cover pure
+Unit tests live in `src/test/unit/` (125 files). They cover pure
 modules and modules that depend on `vscode`, using `src/test/vscode-stub.ts`.
 The folder is the source of truth for the current list; run
 `npm run test:unit` to execute it.
@@ -40,7 +40,7 @@ The folder is the source of truth for the current list; run
 There is also **TypeScript coverage** with `c8`:
 
 ```bash
-npm run test:coverage   # thresholds: 97% lines/statements/functions, 93% branches
+npm run test:coverage   # thresholds: 97% lines/statements, 94% branches, 98% functions
 ```
 
 ### How to create a test
@@ -103,7 +103,8 @@ Fast subsets / modes:
   `v017-features` (CodeLens/associations/snippets/HTML coverage), ~1 min.
 - `npm run test:integration:thick` — thick mode (Instant Client) in an isolated
   host; needs `ORACLE_CLIENT_LIB_DIR` (Oracle Client 19c+).
-- `npm run test:integration:thick-full` — thick suite (experimental; PRD-125).
+- `npm run test:integration:thick-full` - thick suite (23ai nightly; 11g
+  experimental; PRD-125/PRD-150).
   Excludes the thin-only tests (`prd70-sqlplus`, `v014-tns`), `thickMode`
   (reinicializa o cliente), os testes de UI/comandos (`extension`,
   `commandsE2E`) e o debugger de function standalone. It needs

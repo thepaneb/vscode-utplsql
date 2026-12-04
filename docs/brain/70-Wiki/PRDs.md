@@ -4,7 +4,7 @@ status: ativo
 titulo: "PRDs and roadmap"
 publicar: docs/wiki/PRDs.md
 origem: ["MOC - PRDs"]
-verificado: 2026-11-08
+verificado: 2026-12-04
 tags: [wiki]
 ---
 

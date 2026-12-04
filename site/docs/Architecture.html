@@ -81,13 +81,15 @@ functions live in <code>src/results.ts</code> (<code>applyResultsFromCases</code
 <code>applyCoverageFromXml</code>, <code>countResults</code>, <code>resolveStackFrameToUri</code>).</p>
 <ul>
 <li><code>oracleRunner.ts</code>: conn1 executes <code>ut_runner.run(...)</code> (blocking); conn2 polls
-<code>UT_OUTPUT_BUFFER_TMP</code> every 200ms (real-time documentation +
+<code>UT_OUTPUT_BUFFER_TMP</code> with an immediate first query and adaptive backoff
+(50→500 ms; real-time documentation +
 JUnit/Cobertura XML and the HTML coverage report at the end). Each reporter
 writes to its own <code>output_id</code>; the router classifies it as console/XML/HTML,
 so the HTML report never contaminates the JUnit/Cobertura XML.</li>
 <li><code>oracleRunCall.ts</code>: pure builders for the <code>ut_runner.run</code> call
 (<code>buildReporterList</code>, <code>buildCoverageScope</code>, <code>buildRandomOrderParams</code>,
-<code>buildRunCall</code>); <code>oraclePoll.ts</code>: the 200ms buffer poll. <code>executeRunOracle</code> is
+<code>buildRunCall</code>); <code>oraclePoll.ts</code>: adaptive buffer poll (immediate first query,
+50→500 ms). <code>executeRunOracle</code> is
 the orchestrator (PRD-111).</li>
 <li><strong>Run serialization (PRD-148 RF1)</strong>: <code>commands/run.ts</code> keeps the pending
 execution promise, cancels the previous run and waits for its unwind before
@@ -337,12 +339,12 @@ testable with <code>node --test</code> without any setup. Full list: <code>src/*
 <tr>
 <td><code>utplsql.oraclePoolMin/Max/Increment/PingInterval</code></td>
 <td><code>cfg.oraclePool*</code></td>
-<td><code>oracleRunner.ts</code> (<code>ensurePool</code>)</td>
+<td><code>oraclePool.ts</code> (<code>ensurePool</code>)</td>
 </tr>
 <tr>
 <td><code>utplsql.oraclePoolCloseAfterRun</code></td>
 <td><code>cfg.oraclePoolCloseAfterRun</code></td>
-<td><code>oracleRunner.ts</code> (<code>beginOracleActivity</code>/<code>closeIdleOraclePool</code>, PRD-101)</td>
+<td><code>oraclePool.ts</code> (<code>beginOracleActivity</code>/<code>closeIdleOraclePool</code>, PRD-101)</td>
 </tr>
 <tr>
 <td><code>utplsql.trace</code></td>
@@ -362,12 +364,12 @@ testable with <code>node --test</code> without any setup. Full list: <code>src/*
 <tr>
 <td><code>utplsql.connections.tnsAdminPath</code></td>
 <td><code>cfg.tnsAdminPath</code></td>
-<td><code>oracleRunner.ts</code> (<code>resolveConnectString</code> → <code>tnsnames.ora</code>); fallback: SQL Developer user path, <code>TNS_ADMIN</code></td>
+<td><code>oracleConnection.ts</code> (<code>resolveConnectString</code> → <code>tnsnames.ora</code>); fallback: SQL Developer user path, <code>TNS_ADMIN</code></td>
 </tr>
 <tr>
 <td><code>utplsql.profiles</code> (<code>walletLocation</code>)</td>
 <td><code>cfg.walletLocation</code>/<code>cfg.walletPassword</code></td>
-<td><code>oracleRunner.ts</code> (<code>ensurePool</code> → <code>createPool</code>); password in SecretStorage</td>
+<td><code>oraclePool.ts</code> (<code>ensurePool</code> → <code>createPool</code>); password in SecretStorage</td>
 </tr>
 <tr>
 <td><code>utplsql.codeLens/statusBar/decorations.enabled</code></td>

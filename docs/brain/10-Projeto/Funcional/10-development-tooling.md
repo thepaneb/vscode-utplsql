@@ -4,7 +4,7 @@ status: ativo
 numero: 10
 titulo: "10 — Development Tooling"
 publicar: docs/functional/10-development-tooling.md
-verificado: 2026-10-21
+verificado: 2026-12-04
 regras: ["BR-SITE-001", "BR-QUAL-001", "BR-QUAL-002", "BR-DEP-001", "BR-PKG-001", "BR-PLAT-005", "BR-QUAL-004", "BR-CONN-021", "BR-CONN-024", "BR-TEST-004", "BR-TEST-005", "BR-TEST-006", "BR-TEST-007", "BR-DOC-003", "BR-PKG-002"]
 implementacao: ["scripts/brain.cjs", "scripts/brain-build.cjs", "scripts/brain-rules.cjs", "scripts/brain-gaps.cjs", "scripts/docs-check.cjs", "scripts/docs-fidelity.cjs", "scripts/version-check.cjs", "scripts/run-tests.cjs", "scripts/test-setup.cjs", "scripts/sync-prds.cjs", "scripts/create-pr.cjs", "scripts/create-release.cjs", "scripts/publish.cjs", "scripts/vsce.cjs", "scripts/package-target.cjs", "scripts/gen-icon.cjs", "scripts/gen-diagrams.cjs", "scripts/gen-social-preview.cjs", "scripts/obsidian-mcp.py", "scripts/db-matrix/bootstrap.sh", "scripts/db-matrix/wait-ready.sh", "scripts/db-matrix/parse-version.cjs", "scripts/marketplace-images.cjs"]
 testes: ["src/test/unit/brainBuild.test.ts", "src/test/unit/brainRules.test.ts", "src/test/unit/brainScripts.test.ts", "src/test/unit/docsFidelity.test.ts", "src/test/unit/docsFidelityNls.test.ts", "src/test/unit/packageTarget.test.ts", "src/test/unit/vsixIgnore.test.ts"]
@@ -117,8 +117,8 @@ extensão normalmente.
   "reporter": ["text", "lcov", "html"],
   "check-coverage": true,
   "lines": 97,
-  "branches": 93,
-  "functions": 97,
+  "branches": 94,
+  "functions": 98,
   "statements": 97
 }
 ```
@@ -147,10 +147,10 @@ extensão normalmente.
 
 | Metrics | Threshold | Current |
 |---|---|---|
-| Lines | 97% | 97.98% |
-| Branches | 93% | 93.78% |
-| Functions | 97% | 97.77% |
-| Statements | 97% | 97.98% |
+| Lines | 97% | 98.2% |
+| Branches | 94% | 94.0% |
+| Functions | 98% | 98.1% |
+| Statements | 97% | 98.2% |
 
 ## Testes unitários
 

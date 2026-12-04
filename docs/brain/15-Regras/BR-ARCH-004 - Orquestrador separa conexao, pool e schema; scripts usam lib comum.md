@@ -46,7 +46,7 @@ se necessário.
 
 ## Justificativa
 
-O arquivo de 1.400+ linhas misturava pool, schema, reporters e execução; a
+O orquestrador misturava pool, schema, reporters e execução; a
 extração reduz o acoplamento, permite testes focados e deixa o contrato público
 no orquestrador. Os helpers de scripts eliminam leituras duplicadas de
 manifesto/git sem mudar a saída dos CLIs.

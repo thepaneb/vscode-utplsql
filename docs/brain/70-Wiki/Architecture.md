@@ -4,7 +4,7 @@ status: ativo
 titulo: "Architecture"
 publicar: docs/wiki/Architecture.md
 origem: ["MOC - Arquitetura"]
-verificado: 2026-11-08
+verificado: 2026-12-04
 regras: ["SEC-014", "SEC-015", "BR-EXEC-017", "BR-CONN-020", "BR-CONN-023", "BR-LOG-002", "BR-PARSE-020", "BR-EXEC-018", "BR-STATE-001", "BR-STATE-002", "BR-DISC-001", "BR-ERR-001", "BR-CONN-025", "BR-DISC-002", "BR-STATE-003", "BR-ARCH-002", "BR-ARCH-001", "BR-ARCH-003", "BR-ARCH-004", "BR-STATE-004", "BR-PERF-001", "BR-PERF-002", "BR-QUAL-005", "BR-SITE-001", "BR-SITE-002"]
 tags: [wiki]
 ---
@@ -25,13 +25,15 @@ functions live in `src/results.ts` (`applyResultsFromCases`,
 `applyCoverageFromXml`, `countResults`, `resolveStackFrameToUri`).
 
 - `oracleRunner.ts`: conn1 executes `ut_runner.run(...)` (blocking); conn2 polls
-  `UT_OUTPUT_BUFFER_TMP` every 200ms (real-time documentation +
+  `UT_OUTPUT_BUFFER_TMP` with an immediate first query and adaptive backoff
+  (50→500 ms; real-time documentation +
   JUnit/Cobertura XML and the HTML coverage report at the end). Each reporter
   writes to its own `output_id`; the router classifies it as console/XML/HTML,
   so the HTML report never contaminates the JUnit/Cobertura XML.
 - `oracleRunCall.ts`: pure builders for the `ut_runner.run` call
   (`buildReporterList`, `buildCoverageScope`, `buildRandomOrderParams`,
-  `buildRunCall`); `oraclePoll.ts`: the 200ms buffer poll. `executeRunOracle` is
+  `buildRunCall`); `oraclePoll.ts`: adaptive buffer poll (immediate first query,
+50→500 ms). `executeRunOracle` is
   the orchestrator (PRD-111).
 - **Run serialization (PRD-148 RF1)**: `commands/run.ts` keeps the pending
   execution promise, cancels the previous run and waits for its unwind before
@@ -114,7 +116,7 @@ bundled.
 | | `dbmsDebug.ts`, `debugger.ts` — PL/SQL debugging via DBMS_DEBUG |
 | `tnsnames.ts` — `tnsnames.ora` alias resolution (thin driver) | `oracleClient.ts` — thin/thick mode init |
 | | `oracleConnection.ts` — connection string, TNS resolution and connection user; `oraclePool.ts` — pool lifecycle/activity; `oracleSchema.ts` — schema discovery, reporters and annotation cache; `oracleRunner.ts` — orchestrator + re-exports |
-| | `debugTargets.ts` — alvo das variações de debug; `coverageDecision.ts` — cobertura efetiva (explícito ?? `coverageAlways`); `tagFilter.ts` — filtro por `%tags` (inclusão/exclusão); `autoRun.ts` — debounce por arquivo + guarda de concorrência do auto-run (watch) | `annotation.ts` — `findAnnotationAtLine` (run/debug at cursor); `virtualSource.ts` — URIs virtuais `utplsql-source:`; `oracleRunner.ts` — pool, `executeRunOracle`, discovery helpers |
+| | `debugTargets.ts` — alvo das variações de debug; `coverageDecision.ts` — cobertura efetiva (explícito ?? `coverageAlways`); `tagFilter.ts` — filtro por `%tags` (inclusão/exclusão); `autoRun.ts` — debounce por arquivo + guarda de concorrência do auto-run (watch) | `annotation.ts` — `findAnnotationAtLine` (run/debug at cursor); `virtualSource.ts` — URIs virtuais `utplsql-source:`; `oracleRunner.ts` — orquestrador (`executeRunOracle`), reexporta pool/schema/conexão |
 
 Modules in the left column **do not import `vscode`** (at runtime) and are
 testable with `node --test` without any setup. Full list: `src/*.ts`.
@@ -148,13 +150,13 @@ testable with `node --test` without any setup. Full list: `src/*.ts`.
 | `utplsql.coverage.includeSchemaExpr`/`…ObjectExpr`/`exclude…Expr` | `cfg.coverage*Expr` | `a_include_*_expr`/`a_exclude_*_expr` binds of `ut_runner.run` |
 | `utplsql.coverage.htmlReport` | `cfg.coverageHtmlReport` | `oracleRunner.ts` grava `test-results/coverage.html`; `runner.ts` notifica após o `run.end()` |
 | `utplsql.discovery.source` | `cfg.discoverySource` | `auto` \| `file` \| `database` — DB-first discovery (`testTree.ts`/`discovery.ts`) |
-| `utplsql.oraclePoolMin/Max/Increment/PingInterval` | `cfg.oraclePool*` | `oracleRunner.ts` (`ensurePool`) |
-| `utplsql.oraclePoolCloseAfterRun` | `cfg.oraclePoolCloseAfterRun` | `oracleRunner.ts` (`beginOracleActivity`/`closeIdleOraclePool`, PRD-101) |
+| `utplsql.oraclePoolMin/Max/Increment/PingInterval` | `cfg.oraclePool*` | `oraclePool.ts` (`ensurePool`) |
+| `utplsql.oraclePoolCloseAfterRun` | `cfg.oraclePoolCloseAfterRun` | `oraclePool.ts` (`beginOracleActivity`/`closeIdleOraclePool`, PRD-101) |
 | `utplsql.trace` | `cfg.trace` | `logger.ts` (`setTraceEnabled`/`logger.trace`, PRD-102) |
 | `utplsql.perf.enabled`/`perf.reportFile` | `cfg.perfEnabled`/`cfg.perfReportFile` | `extension.ts` + `perf.ts` (probe de fases/JSONL, PRD-102) |
 | `utplsql.oracleClientMode`/`oracleClientLibDir`/`oracleClientConfigDir` | `cfg.oracleClient*` | `oracleClient.ts` (`ensureOracleClient`, called from `ensurePool`) |
-| `utplsql.connections.tnsAdminPath` | `cfg.tnsAdminPath` | `oracleRunner.ts` (`resolveConnectString` → `tnsnames.ora`); fallback: SQL Developer user path, `TNS_ADMIN` |
-| `utplsql.profiles` (`walletLocation`) | `cfg.walletLocation`/`cfg.walletPassword` | `oracleRunner.ts` (`ensurePool` → `createPool`); password in SecretStorage |
+| `utplsql.connections.tnsAdminPath` | `cfg.tnsAdminPath` | `oracleConnection.ts` (`resolveConnectString` → `tnsnames.ora`); fallback: SQL Developer user path, `TNS_ADMIN` |
+| `utplsql.profiles` (`walletLocation`) | `cfg.walletLocation`/`cfg.walletPassword` | `oraclePool.ts` (`ensurePool` → `createPool`); password in SecretStorage |
 | `utplsql.codeLens/statusBar/decorations.enabled` | `cfg.*Enabled` | UX providers (inclui o item de toggle de cobertura, PRD-54) |
 | `utplsql.compilationDiagnostics.enabled` | `cfg.compilationDiagnosticsEnabled` | `compilationDiagnostics.ts` — ALL_ERRORS → Problems Panel (after each run) |
 | `utplsql.setupDiagnostics.enabled` | `cfg.setupDiagnosticsEnabled` | `quickfix.ts` |

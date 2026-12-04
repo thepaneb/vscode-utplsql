@@ -105,8 +105,8 @@ extensão normalmente.
   "reporter": ["text", "lcov", "html"],
   "check-coverage": true,
   "lines": 97,
-  "branches": 93,
-  "functions": 97,
+  "branches": 94,
+  "functions": 98,
   "statements": 97
 }
 ```
@@ -135,10 +135,10 @@ extensão normalmente.
 
 | Metrics | Threshold | Current |
 |---|---|---|
-| Lines | 97% | 97.98% |
-| Branches | 93% | 93.78% |
-| Functions | 97% | 97.77% |
-| Statements | 97% | 97.98% |
+| Lines | 97% | 98.2% |
+| Branches | 94% | 94.0% |
+| Functions | 98% | 98.1% |
+| Statements | 97% | 98.2% |
 
 ## Testes unitários
 

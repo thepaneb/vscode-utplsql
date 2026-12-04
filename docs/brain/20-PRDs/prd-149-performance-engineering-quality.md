@@ -8,7 +8,7 @@ versao: "0.23.0"
 data: "2026-11-07"
 autor: "Gil Cleber Barboza"
 verificado: 2026-12-04
-regras: ["BR-ARCH-004", "BR-PERF-001", "BR-PERF-002", "BR-QUAL-005"]
+regras: ["BR-ARCH-004", "BR-EXEC-007", "BR-PERF-001", "BR-PERF-002", "BR-QUAL-005", "BR-TEST-005"]
 docs: ["CHANGELOG", "wiki/Architecture.md"]
 tags: [prd]
 ---
@@ -225,10 +225,11 @@ Regras criadas/ajustadas nesta versão:
 
 <!-- brain:auto:start:conexoes -->
 - 🗺️ [[MOC - PRDs]]
-- 📐 Regras: [[BR-ARCH-004 - Orquestrador separa conexao, pool e schema; scripts usam lib comum|BR-ARCH-004]] · [[BR-PERF-001 - Bundle tem budget de tamanho no CI|BR-PERF-001]] · [[BR-PERF-002 - Harness de performance mede fases reais e falha em regressao|BR-PERF-002]] · [[BR-QUAL-005 - tsconfig estrito separa producao e testes|BR-QUAL-005]]
+- 📐 Regras: [[BR-ARCH-004 - Orquestrador separa conexao, pool e schema; scripts usam lib comum|BR-ARCH-004]] · [[BR-EXEC-007 - Poll adaptativo do buffer por message_id incremental|BR-EXEC-007]] · [[BR-PERF-001 - Bundle tem budget de tamanho no CI|BR-PERF-001]] · [[BR-PERF-002 - Harness de performance mede fases reais e falha em regressao|BR-PERF-002]] · [[BR-QUAL-005 - tsconfig estrito separa producao e testes|BR-QUAL-005]] · [[BR-TEST-005 - Harness de perf usa fixture por seed e fica fora do caminho critico|BR-TEST-005]]
 - 🔗 PRDs relacionados: [[prd-115-split-i18n-locales|PRD-115]] · [[prd-126-branch-coverage-cli-tests|PRD-126]] · [[prd-129-orchestration-strategy|PRD-129]] · [[prd-130-config-validation-typed-errors|PRD-130]] · [[prd-131-discovery-resilience-cache|PRD-131]] · [[prd-139-state-store-slicing-lru|PRD-139]]
 - ⚙️ Pipelines: [[PIPE-ci - CI|PIPE-ci]]
-- 🎯 RF1 — Harness de perf real → [[BR-PERF-002 - Harness de performance mede fases reais e falha em regressao|BR-PERF-002]]
+- 🎯 RF1 — Harness de perf real → [[BR-PERF-002 - Harness de performance mede fases reais e falha em regressao|BR-PERF-002]] · [[BR-TEST-005 - Harness de perf usa fixture por seed e fica fora do caminho critico|BR-TEST-005]]
+- 🎯 RF2 — Poll adaptativo → [[BR-EXEC-007 - Poll adaptativo do buffer por message_id incremental|BR-EXEC-007]]
 - 🎯 RF6 — `tsconfig` estrito incremental → [[BR-QUAL-005 - tsconfig estrito separa producao e testes|BR-QUAL-005]]
 - 🎯 RF7 — Fatiar o restante de `oracleRunner.ts` e `scripts/lib` → [[BR-ARCH-004 - Orquestrador separa conexao, pool e schema; scripts usam lib comum|BR-ARCH-004]]
 - 🎯 RF8 — Orçamento de bundle → [[BR-PERF-001 - Bundle tem budget de tamanho no CI|BR-PERF-001]]
