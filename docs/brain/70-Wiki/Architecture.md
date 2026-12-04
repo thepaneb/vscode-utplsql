@@ -5,7 +5,7 @@ titulo: "Architecture"
 publicar: docs/wiki/Architecture.md
 origem: ["MOC - Arquitetura"]
 verificado: 2026-11-08
-regras: ["SEC-014", "SEC-015", "BR-EXEC-017", "BR-CONN-020", "BR-CONN-023", "BR-LOG-002", "BR-PARSE-020", "BR-EXEC-018", "BR-STATE-001", "BR-STATE-002", "BR-DISC-001", "BR-ERR-001", "BR-CONN-025", "BR-DISC-002", "BR-STATE-003", "BR-ARCH-002", "BR-ARCH-001", "BR-ARCH-003", "BR-STATE-004", "BR-PERF-001", "BR-QUAL-005", "BR-SITE-001", "BR-SITE-002"]
+regras: ["SEC-014", "SEC-015", "BR-EXEC-017", "BR-CONN-020", "BR-CONN-023", "BR-LOG-002", "BR-PARSE-020", "BR-EXEC-018", "BR-STATE-001", "BR-STATE-002", "BR-DISC-001", "BR-ERR-001", "BR-CONN-025", "BR-DISC-002", "BR-STATE-003", "BR-ARCH-002", "BR-ARCH-001", "BR-ARCH-003", "BR-STATE-004", "BR-PERF-001", "BR-PERF-002", "BR-QUAL-005", "BR-SITE-001", "BR-SITE-002"]
 tags: [wiki]
 ---
 
@@ -185,6 +185,13 @@ gates only on 24) and a `unit-windows` job (Node 24) covering
 on Windows too (PRD-149 RF5). The Linux Node 24 job also runs `npm run bundle` +
 `npm run bundle:check`, enforcing the 1.000.000-byte budget on
 `dist/extension.mjs` (PRD-149 RF8 / BR-PERF-001). <!-- prd:PRD-149 -->
+
+The **performance harness** (PRD-149 RF1 / BR-PERF-002) generates a database
+fixture, measures `discovery`, `buildTree`, `run`, `poll` and `parseXml` through
+`executeRunOracle`, and the `Performance` workflow fails when a phase exceeds the
+versioned budget in `src/test/perf/perf-baseline.json` beyond the 3x tolerance.
+The fixture annotations use the blank-line layout required by utPLSQL and the
+CLI rebuilds the annotation cache after generate/drop. <!-- prd:PRD-149 -->
 
 The TypeScript **strict index gate** (PRD-149 RF6 / BR-QUAL-005) runs on
 production code via `tsconfig.json` (`noUncheckedIndexedAccess` and

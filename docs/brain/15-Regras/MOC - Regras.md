@@ -148,6 +148,7 @@ SORT id ASC
 - [[BR-PARSE-019 - Descoberta e CodeLens respeitam discovery.languageIds e files.associations]] — `BR-PARSE-019`
 - [[BR-PARSE-020 - Mudanca de arquivo reindexa so o URI e caso incerto faz full refresh]] — `BR-PARSE-020`
 - [[BR-PERF-001 - Bundle tem budget de tamanho no CI]] — `BR-PERF-001`
+- [[BR-PERF-002 - Harness de performance mede fases reais e falha em regressao]] — `BR-PERF-002`
 - [[BR-PKG-001 - VSIX nao inclui fontes, scripts nem segredos]] — `BR-PKG-001`
 - [[BR-PKG-002 - VSIX publica apenas o README do Marketplace]] — `BR-PKG-002`
 - [[BR-PLAT-001 - Piso de VS Code e runtime Node do host sao coerentes]] — `BR-PLAT-001`
