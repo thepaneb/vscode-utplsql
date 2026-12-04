@@ -16,6 +16,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { packageVersion } = require('./lib/pkg.cjs');
 
 const REPO = path.resolve(__dirname, '..');
 const PRD_DIR = path.join(REPO, 'docs', 'prd');
@@ -246,7 +247,7 @@ function checkSite() {
     problems.push('index.html com token {{...}} não resolvido');
   }
 
-  const version = JSON.parse(fs.readFileSync(path.join(REPO, 'package.json'), 'utf8')).version;
+  const version = packageVersion();
   if (!html.includes(`"softwareVersion": "${version}"`)) {
     problems.push(`softwareVersion de index.html ≠ package.json (${version})`);
   }
@@ -291,7 +292,7 @@ function checkSite() {
       const page = path.join(docsDir, file);
       const text = fs.readFileSync(page, 'utf8');
       const expected = file === 'index.html' ? `${SITE_URL}docs/` : `${SITE_URL}docs/${file}`;
-      if (!new RegExp(`<title>[^<]{3,}</title>`, 'i').test(text)) {
+      if (!/<title>[^<]{3,}<\/title>/i.test(text)) {
         problems.push(`docs/${file} sem title`);
       }
       if (!/<meta\s+name="description"\s+content="[^"]{20,}"/i.test(text)) {

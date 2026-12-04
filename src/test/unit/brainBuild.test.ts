@@ -493,6 +493,7 @@ test('brain-build.cjs: CLI sem vault termina sem gerar', () => {
   withTempDir('bb-no-vault-', (dir) => {
     const script = path.join(dir, 'brain-build.cjs');
     fs.copyFileSync(path.join(ROOT, 'scripts', 'brain-build.cjs'), script);
+    fs.cpSync(path.join(ROOT, 'scripts', 'lib'), path.join(dir, 'lib'), { recursive: true });
     const r = spawnSync(process.execPath, [script], { cwd: dir, encoding: 'utf8' });
     assert.strictEqual(r.status, 0, `${r.stdout}\n${r.stderr}`);
     assert.match(r.stdout, /Vault docs\/brain ausente — nada a gerar\./);

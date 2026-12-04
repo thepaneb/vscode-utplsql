@@ -96,6 +96,7 @@ SORT id ASC
 - [[COD - gen-diagrams.cjs]] — `COD-gen-diagrams.cjs`
 - [[COD - gen-icon.cjs]] — `COD-gen-icon.cjs`
 - [[COD - gen-social-preview.cjs]] — `COD-gen-social-preview.cjs`
+- [[COD - git.cjs]] — `COD-git.cjs`
 - [[COD - github-about.cjs]] — `COD-github-about.cjs`
 - [[COD - google-index.yml]] — `COD-google-index.yml`
 - [[COD - google408e9fc32b68946a.html]] — `COD-google408e9fc32b68946a.html`
@@ -136,10 +137,13 @@ SORT id ASC
 - [[COD - obsidian-portproxy.cmd]] — `COD-obsidian-portproxy.cmd`
 - [[COD - og.png]] — `COD-og.png`
 - [[COD - oracleClient.ts]] — `COD-oracleClient.ts`
+- [[COD - oracleConnection.ts]] — `COD-oracleConnection.ts`
 - [[COD - oracleIdentifiers.ts]] — `COD-oracleIdentifiers.ts`
 - [[COD - oraclePoll.ts]] — `COD-oraclePoll.ts`
+- [[COD - oraclePool.ts]] — `COD-oraclePool.ts`
 - [[COD - oracleRunCall.ts]] — `COD-oracleRunCall.ts`
 - [[COD - oracleRunner.ts]] — `COD-oracleRunner.ts`
+- [[COD - oracleSchema.ts]] — `COD-oracleSchema.ts`
 - [[COD - package-target.cjs]] — `COD-package-target.cjs`
 - [[COD - package.json]] — `COD-package.json`
 - [[COD - pages.yml]] — `COD-pages.yml`
@@ -153,6 +157,7 @@ SORT id ASC
 - [[COD - perfFixture.ts]] — `COD-perfFixture.ts`
 - [[COD - performance.yml]] — `COD-performance.yml`
 - [[COD - persisted.ts]] — `COD-persisted.ts`
+- [[COD - pkg.cjs]] — `COD-pkg.cjs`
 - [[COD - pl.ts]] — `COD-pl.ts`
 - [[COD - plsqlDeclarations.ts]] — `COD-plsqlDeclarations.ts`
 - [[COD - profile.ts]] — `COD-profile.ts`

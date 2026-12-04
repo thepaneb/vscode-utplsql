@@ -13,6 +13,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { packageVersion } = require('./lib/pkg.cjs');
 
 const REPO = path.resolve(__dirname, '..');
 const VAULT = path.join(REPO, 'docs', 'brain');
@@ -32,7 +33,7 @@ function bannerFor(rel, target) {
 function siteTokens(repo = REPO) {
   let version = '';
   try {
-    version = JSON.parse(fs.readFileSync(path.join(repo, 'package.json'), 'utf8')).version || '';
+    version = packageVersion(repo);
   } catch {
     version = '';
   }
