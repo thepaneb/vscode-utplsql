@@ -4,7 +4,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Aprovado |
+| Status | Em desenvolvimento |
 | Autor | Gil Cleber |
 | Data | 2026-10-09 |
 | Componente | Documentação pública (vault + README + wiki/site) |
@@ -150,18 +150,29 @@ Nenhuma setting/comando da extensão. Eventual script de doc (nenhum obrigatóri
 - `NOTICE`/seção de licença deixa claro o MIT e as exceções.
 - `brain:ci`/`docs:check`/`brain:gaps` verdes; sem drift.
 
-## 11. Questões em aberto
+## 11. Questões em aberto (resolvidas)
 
-- Licença dos **docs**: manter MIT (simples) ou adotar **CC BY 4.0** para o texto e
-  MIT para o código? (preferência: MIT, para simplicidade).
-- Nível de detalhe do "kit" (só documentar × incluir um exemplo/`_templates`
-  mínimo copiável).
-- Publicar o guia no **site** já na 0.23.0 ou só na fase 2 (PRD-97).
-- Mencionar o cérebro **também** na página do Marketplace? (README já resolve.)
+- Licença dos **docs**: **MIT** para texto e código, com pedido opcional de
+  atribuição no `NOTICE`.
+- Nível de detalhe do "kit": documentar o pipeline e apontar templates/MOCs,
+  com um checklist curto; sem exemplo executável separado.
+- Publicar o guia no site já na 0.23.0: **sim**, via PRD-97 (a página entra no
+  `brain:build` e no `site/docs`).
+- Marketplace: o README (e o link para o cérebro) já é a vitrine; sem ação extra.
 
 ## 12. Impacto no cérebro
 
-Nenhuma regra nesta proposta (PRD `proposed`). Na **conclusão**, criar a regra que a
-materializa — provavelmente `BR-DOC-*` ("o knowledge base é público, licenciado e
-documentado para reuso por terceiros") — com `prds: ["PRD-99"]`, `implementacao:` e
-`testes:`, e confirmar o vínculo bidirecional com `npm run brain:rules`.
+Regra: [[BR-DOC-004 - Knowledge base publico, licenciado e documentado para reuso|BR-DOC-004]]
+— RF1–RF4 (`implementacao:` + `testes:`), com vínculo bidirecional PRD ↔ regra.
+
+RNFs sem regra: RNF1 (sem dependências), RNF2 (drift no CI) e RNF3 (markdown puro)
+são verificados por `brain:ci`/`docs:check` e revisão manual.
+
+## Impacto nas docs
+
+O `README` (24 variantes) passa a apontar para o cérebro público; o guia de reuso
+vive em `wiki/Knowledge-base.md` (publicado no site pela PRD-97) e é linkado em
+`wiki/Contributing.md`; o `NOTICE` declara a licença MIT dos documentos e as
+exceções. `CHANGELOG` é atualizado no release da 0.23.0.
+
+<!-- prd:PRD-99 -->

@@ -5,7 +5,7 @@ locale: he
 titulo: "README (he)"
 publicar: README.he.md
 origem: ["MOC - Documentacao"]
-verificado: 2026-11-25
+verificado: 2026-12-04
 tags: [readme]
 ---
 
@@ -40,6 +40,8 @@ tags: [readme]
 <!-- prd:PRD-101 --> <!-- prd:PRD-102 --> <!-- prd:PRD-103 --> <!-- prd:PRD-120 -->
 
 Run and debug **utPLSQL** (Oracle PL/SQL) tests right in VS Code — native **Test Explorer**, visual coverage, a PL/SQL debugger and **Oracle-direct** execution via `node-oracledb`. Available in **26 UI languages**; requires **VS Code 1.125+** (Node 24).
+
+> 📚 **Knowledge base:** rules, PRDs, ADRs, glossary and templates live in [docs/brain/README.md](https://github.com/thepaneb/vscode-utplsql/blob/main/docs/brain/README.md) and are reusable under the MIT license.
 
 ### Test Explorer & execution
 

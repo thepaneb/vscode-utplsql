@@ -5,7 +5,7 @@ locale: ja
 titulo: "README (ja)"
 publicar: README.ja.md
 origem: ["README (extensão)","MOC - I18n"]
-verificado: 2026-09-23
+verificado: 2026-12-04
 tags: [readme]
 ---
 
@@ -36,6 +36,8 @@ tags: [readme]
 # utPLSQL Test Runner
 
 **utPLSQL**（Oracle PL/SQL）のテストを VS Code 上で実行・デバッグ — ネイティブの **Test Explorer**、視覚的なカバレッジ、PL/SQL デバッガー、`node-oracledb` による **Oracle 直接実行**。**26 言語**対応。**VS Code 1.125+** (Node 24).
+
+> 📚 **Knowledge base:** rules, PRDs, ADRs, glossary and templates live in [docs/brain/README.md](https://github.com/thepaneb/vscode-utplsql/blob/main/docs/brain/README.md) and are reusable under the MIT license.
 
 ### Test Explorer と実行
 

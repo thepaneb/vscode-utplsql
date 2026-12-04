@@ -24,6 +24,7 @@
   - [Database Requirements (Grants)](Database-requirements)
 - **Development**
   - [Architecture](Architecture)
+  - [Knowledge base](Knowledge-base)
   - [Contributing](Contributing)
   - [Tests](Tests)
   - [PRDs and Roadmap](PRDs)

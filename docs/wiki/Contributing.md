@@ -10,6 +10,7 @@
 <!-- prd:PRD-114 --> <!-- prd:PRD-126 -->
 <!-- prd:PRD-118 -->
 <!-- prd:PRD-119 -->
+<!-- prd:PRD-99 -->
 
 ## CI and supply chain
 
@@ -20,6 +21,15 @@ production dependencies with `npm audit --omit=dev --audit-level=high`; the
 wiki token is never embedded in the clone URL (it uses an ephemeral
 `http.extraheader`). CodeQL runs via GitHub's **default setup** — there is no
 committed `codeql.yml`.
+
+## Knowledge base
+
+The project keeps a public second brain in [`docs/brain/`](https://github.com/thepaneb/vscode-utplsql/tree/main/docs/brain):
+rules, NFRs, ADRs, errors, glossary, templates, PRDs and MOCs. It is the source
+of truth for the human-written docs; `brain:build` regenerates the README, wiki,
+functional docs, PRDs and the site, and `brain:ci` + `git diff --exit-code`
+prevent drift. The vault is MIT-licensed and reusable by other projects — see
+[Knowledge base](Knowledge-base.md) for the reuse guide. <!-- prd:PRD-99 -->
 
 ## Lint and formatting
 

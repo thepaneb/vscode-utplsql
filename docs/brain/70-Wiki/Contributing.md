@@ -4,8 +4,8 @@ status: ativo
 titulo: "Contributing"
 publicar: docs/wiki/Contributing.md
 origem: ["MOC - Documentacao"]
-verificado: 2026-11-08
-regras: ["BR-PLAT-002", "BR-PLAT-003", "BR-PLAT-004", "BR-QUAL-001", "BR-QUAL-002", "BR-TEST-003", "BR-DOC-001", "BR-DOC-002", "BR-CONN-024", "BR-I18N-003", "BR-I18N-005", "BR-I18N-007"]
+verificado: 2026-12-04
+regras: ["BR-PLAT-002", "BR-PLAT-003", "BR-PLAT-004", "BR-QUAL-001", "BR-QUAL-002", "BR-TEST-003", "BR-DOC-001", "BR-DOC-002", "BR-DOC-004", "BR-CONN-024", "BR-I18N-003", "BR-I18N-005", "BR-I18N-007"]
 tags: [wiki]
 ---
 
@@ -19,6 +19,7 @@ tags: [wiki]
 <!-- prd:PRD-114 --> <!-- prd:PRD-126 -->
 <!-- prd:PRD-118 -->
 <!-- prd:PRD-119 -->
+<!-- prd:PRD-99 -->
 
 ## CI and supply chain
 
@@ -29,6 +30,15 @@ production dependencies with `npm audit --omit=dev --audit-level=high`; the
 wiki token is never embedded in the clone URL (it uses an ephemeral
 `http.extraheader`). CodeQL runs via GitHub's **default setup** — there is no
 committed `codeql.yml`.
+
+## Knowledge base
+
+The project keeps a public second brain in [`docs/brain/`](https://github.com/thepaneb/vscode-utplsql/tree/main/docs/brain):
+rules, NFRs, ADRs, errors, glossary, templates, PRDs and MOCs. It is the source
+of truth for the human-written docs; `brain:build` regenerates the README, wiki,
+functional docs, PRDs and the site, and `brain:ci` + `git diff --exit-code`
+prevent drift. The vault is MIT-licensed and reusable by other projects — see
+[Knowledge base](Knowledge-base.md) for the reuse guide. <!-- prd:PRD-99 -->
 
 ## Lint and formatting
 
