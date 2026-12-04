@@ -25,11 +25,15 @@ SORT id ASC
 <!-- brain:auto:start:moc-index -->
 - [[Análise de cobertura - 0.20.0]]
 - [[Mapa - matriz de bancos]]
+- [[TST - annotation.test.ts]] — `TST-annotation.test.ts`
 - [[TST - anyBudget.test.ts]] — `TST-anyBudget.test.ts`
 - [[TST - autoRun.test.ts]] — `TST-autoRun.test.ts`
 - [[TST - brainBuild.test.ts]] — `TST-brainBuild.test.ts`
 - [[TST - brainRules.test.ts]] — `TST-brainRules.test.ts`
 - [[TST - brainScripts.test.ts]] — `TST-brainScripts.test.ts`
+- [[TST - bundleBudget.test.ts]] — `TST-bundleBudget.test.ts`
+- [[TST - catchConvention.test.ts]] — `TST-catchConvention.test.ts`
+- [[TST - charset.test.ts]] — `TST-charset.test.ts`
 - [[TST - charsetSupport.test.ts]] — `TST-charsetSupport.test.ts`
 - [[TST - cobertura.test.ts]] — `TST-cobertura.test.ts`
 - [[TST - codelens.test.ts]] — `TST-codelens.test.ts`
@@ -72,6 +76,7 @@ SORT id ASC
 - [[TST - fsErrorsCatch.test.ts]] — `TST-fsErrorsCatch.test.ts`
 - [[TST - githubAbout.test.ts]] — `TST-githubAbout.test.ts`
 - [[TST - i18n.test.ts]] — `TST-i18n.test.ts`
+- [[TST - i18nLocales.test.ts]] — `TST-i18nLocales.test.ts`
 - [[TST - i18nPipeline.test.ts]] — `TST-i18nPipeline.test.ts`
 - [[TST - i18nPseudo.test.ts]] — `TST-i18nPseudo.test.ts`
 - [[TST - integration-compileForDebug.test.ts]] — `TST-integration-compileForDebug.test.ts`
@@ -106,6 +111,7 @@ SORT id ASC
 - [[TST - packageTarget.test.ts]] — `TST-packageTarget.test.ts`
 - [[TST - pathContainment.test.ts]] — `TST-pathContainment.test.ts`
 - [[TST - perf.test.ts]] — `TST-perf.test.ts`
+- [[TST - perfBudget.test.ts]] — `TST-perfBudget.test.ts`
 - [[TST - perfFixture.test.ts]] — `TST-perfFixture.test.ts`
 - [[TST - perfHarness.test.ts]] — `TST-perfHarness.test.ts`
 - [[TST - plsqlDeclarations.test.ts]] — `TST-plsqlDeclarations.test.ts`
@@ -141,9 +147,13 @@ SORT id ASC
 - [[TST - scriptRunner.test.ts]] — `TST-scriptRunner.test.ts`
 - [[TST - scriptsCli.test.ts]] — `TST-scriptsCli.test.ts`
 - [[TST - scriptsHardening.test.ts]] — `TST-scriptsHardening.test.ts`
+- [[TST - scriptsLib.test.ts]] — `TST-scriptsLib.test.ts`
+- [[TST - scriptsSecurity.test.ts]] — `TST-scriptsSecurity.test.ts`
 - [[TST - selectReporterCommand.test.ts]] — `TST-selectReporterCommand.test.ts`
+- [[TST - siteDocs.test.ts]] — `TST-siteDocs.test.ts`
 - [[TST - snippets.test.ts]] — `TST-snippets.test.ts`
 - [[TST - splitScript.fuzz.js]] — `TST-splitScript.fuzz.js`
+- [[TST - splitScript.property.test.ts]] — `TST-splitScript.property.test.ts`
 - [[TST - state.test.ts]] — `TST-state.test.ts`
 - [[TST - stateStore.test.ts]] — `TST-stateStore.test.ts`
 - [[TST - statusBar.test.ts]] — `TST-statusBar.test.ts`
@@ -155,6 +165,7 @@ SORT id ASC
 - [[TST - thickLegacyE2E.test.ts]] — `TST-thickLegacyE2E.test.ts`
 - [[TST - thickMode.test.ts]] — `TST-thickMode.test.ts`
 - [[TST - tnsnames.test.ts]] — `TST-tnsnames.test.ts`
+- [[TST - tsconfigStrict.test.ts]] — `TST-tsconfigStrict.test.ts`
 - [[TST - unit-compileForDebug.test.ts]] — `TST-unit-compileForDebug.test.ts`
 - [[TST - utilityCommands.test.ts]] — `TST-utilityCommands.test.ts`
 - [[TST - utilityCommandsDriverMissing.test.ts]] — `TST-utilityCommandsDriverMissing.test.ts`

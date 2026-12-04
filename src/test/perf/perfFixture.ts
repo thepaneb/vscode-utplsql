@@ -11,7 +11,7 @@ export interface PerfFixtureOptions {
   mode?: PerfMode;
 }
 
-export const PERF_DEFAULT_PREFIX = 'UT_PERF_';
+export const PERF_DEFAULT_PREFIX = 'PERF_';
 
 export function perfPackageName(index: number, prefix = PERF_DEFAULT_PREFIX): string {
   return `${prefix}${String(index).padStart(4, '0')}`;
@@ -46,8 +46,17 @@ export function generatePerfSql(options: PerfFixtureOptions): string {
   const prefix = assertPrefix(options.prefix ?? PERF_DEFAULT_PREFIX);
   const seed = Number.isInteger(options.seed) ? Number(options.seed) : 0;
   const mode = options.mode ?? 'mixed';
-  const failMode =
-    mode === 'tree' ? 'false' : mode === 'full' ? 'true' : `mod(i * 31 + j * 17 + ${seed}, 10) = 0`;
+  // O corpo do teste precisa de um booleano *literal*: `i`/`j` só existem no
+  // bloco gerador. No modo mixed, o CASE avalia a condição no gerador e escolhe
+  // um corpo já resolvido (evita `PLS-00201: identifier 'I' must be declared`).
+  const failBody = (flag: 'true' | 'false'): string =>
+    `'IF (${flag}) THEN ut.expect(1).to_equal(0); ELSE ut.expect(1).to_equal(1); END IF;'`;
+  const failBodyExpression =
+    mode === 'tree'
+      ? failBody('false')
+      : mode === 'full'
+        ? failBody('true')
+        : `CASE WHEN (mod(i * 31 + j * 17 + ${seed}, 10) = 0) THEN ${failBody('true')} ELSE ${failBody('false')} END`;
 
   return `
 DECLARE
@@ -56,16 +65,15 @@ DECLARE
 BEGIN
   FOR i IN 1..${packages} LOOP
     v_spec := 'CREATE OR REPLACE PACKAGE ${prefix}' || LPAD(i, 4, '0') || ' AS' || CHR(10) ||
-      '  -- %suite(PERF ' || i || ')' || CHR(10) ||
-      '  -- %suitepath(PERF)' || CHR(10) ||
-      '  -- %tags(perf)' || CHR(10);
+      '  --%suite(PERF ' || i || ')' || CHR(10) || CHR(10) ||
+      '  --%suitepath(PERF)' || CHR(10) || CHR(10) ||
+      '  --%tags(perf)' || CHR(10) || CHR(10);
     v_body := 'CREATE OR REPLACE PACKAGE BODY ${prefix}' || LPAD(i, 4, '0') || ' AS' || CHR(10);
     FOR j IN 1..${tests} LOOP
-      v_spec := v_spec || '  -- %test(case ' || j || ')' || CHR(10) ||
+      v_spec := v_spec || '  --%test(case ' || j || ')' || CHR(10) ||
         '  PROCEDURE t_' || j || ';' || CHR(10);
       v_body := v_body || '  PROCEDURE t_' || j || ' IS BEGIN ' ||
-        'IF (${failMode}) THEN ut.expect(1).to_equal(0); ELSE ut.expect(1).to_equal(1); END IF;' ||
-        ' END;' || CHR(10);
+        ${failBodyExpression} || ' END;' || CHR(10);
     END LOOP;
     v_spec := v_spec || 'END;';
     v_body := v_body || 'END;';

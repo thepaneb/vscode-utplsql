@@ -5,7 +5,7 @@ locale: zh-tw
 titulo: "README (zh-tw)"
 publicar: README.zh-TW.md
 origem: ["README (extensão)","MOC - I18n"]
-verificado: 2026-09-23
+verificado: 2026-12-04
 tags: [readme]
 ---
 
@@ -36,6 +36,8 @@ tags: [readme]
 # utPLSQL Test Runner
 
 在 VS Code 中直接執行與偵錯 **utPLSQL**（Oracle PL/SQL）測試 — 原生 **Test Explorer**、視覺化覆蓋率、PL/SQL 偵錯工具，以及透過 `node-oracledb` 的 **Oracle 直連執行**。支援 **26 種語言**；需要 **VS Code 1.125+** (Node 24).
+
+> 📚 **Knowledge base:** rules, PRDs, ADRs, glossary and templates live in [docs/brain/README.md](https://github.com/thepaneb/vscode-utplsql/blob/main/docs/brain/README.md) and are reusable under the MIT license.
 
 ### Test Explorer 與執行
 

@@ -37,6 +37,10 @@ Campos:
 >
 > A 0.20.1 é uma release de **confiabilidade** (PRD-148/PRD-150), também com
 > itens `interno: true`; não há feature de usuário individual no registro.
+>
+> A 0.23.0 é uma release de **docs e qualidade residual** (PRD-97/99/112/116/
+> 117/126/60/149); todos os itens são enablers internos/documentação, sem bullet
+> individual no README.
 
 ```json
 [
@@ -78,6 +82,14 @@ Campos:
   { "id": "pseudo-localization-scanner", "prd": "PRD-89", "interno": true },
   { "id": "readme-parity-locale-registry", "prd": "PRD-91", "interno": true },
   { "id": "rtl-ar-he", "prd": "PRD-92", "interno": true },
-  { "id": "i18n-pipeline", "prd": "PRD-93", "interno": true }
+  { "id": "i18n-pipeline", "prd": "PRD-93", "interno": true },
+  { "id": "error-handling-audit", "prd": "PRD-112", "interno": true },
+  { "id": "direct-module-tests", "prd": "PRD-116", "interno": true },
+  { "id": "split-script-property-tests", "prd": "PRD-117", "interno": true },
+  { "id": "branch-coverage-cli-tests", "prd": "PRD-126", "interno": true },
+  { "id": "branch-coverage-investigation", "prd": "PRD-60", "interno": true },
+  { "id": "performance-engineering-quality", "prd": "PRD-149", "interno": true },
+  { "id": "docs-on-site", "prd": "PRD-97", "interno": true },
+  { "id": "reusable-knowledge-base", "prd": "PRD-99", "interno": true }
 ]
 ```

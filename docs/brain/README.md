@@ -13,6 +13,63 @@ os artefatos do repo (`README*`, `docs/wiki/`, `docs/functional/`, `docs/prd/`) 
 **gerados** a partir dele. Segredos, estado do app e binários de plugin ficam fora do
 controle de versão — ver `.gitignore` e [[ADR-002 - Vault como fonte da verdade]].
 
+## Reutilizar este cérebro (para outros projetos)
+
+Este vault é um **knowledge base público e versionado**: a fonte da verdade do
+texto humano do projeto (regras, PRDs, decisões, NFRs, erros, glossário, wiki,
+READMEs e site). Dá para lê-lo **sem Obsidian** — os arquivos são Markdown puro,
+navegáveis pelo GitHub — mas o Obsidian adiciona grafo, backlinks e Dataview.
+
+Comece por [Home](Home.md) e pelos MOCs de cada camada:
+
+- [MOC - Projeto](https://github.com/thepaneb/vscode-utplsql/blob/main/docs/brain/10-Projeto/MOC%20-%20vscode-utplsql.md) · [MOC - Arquitetura](https://github.com/thepaneb/vscode-utplsql/blob/main/docs/brain/10-Projeto/MOC%20-%20Arquitetura.md) · [MOC - Funcional](https://github.com/thepaneb/vscode-utplsql/blob/main/docs/brain/10-Projeto/MOC%20-%20Funcional.md)
+- [MOC - Stack](https://github.com/thepaneb/vscode-utplsql/blob/main/docs/brain/11-Stack/MOC%20-%20Stack.md) · [MOC - Padrões](https://github.com/thepaneb/vscode-utplsql/blob/main/docs/brain/13-Padroes/MOC%20-%20Padroes.md) · [MOC - NFR](https://github.com/thepaneb/vscode-utplsql/blob/main/docs/brain/14-NFR/MOC%20-%20NFR.md)
+- [MOC - Regras](https://github.com/thepaneb/vscode-utplsql/blob/main/docs/brain/15-Regras/MOC%20-%20Regras.md) · [MOC - Segurança](https://github.com/thepaneb/vscode-utplsql/blob/main/docs/brain/16-Seguranca/MOC%20-%20Seguranca.md) · [MOC - Erros](https://github.com/thepaneb/vscode-utplsql/blob/main/docs/brain/18-Erros/MOC%20-%20Erros.md)
+- [MOC - PRDs](https://github.com/thepaneb/vscode-utplsql/blob/main/docs/brain/20-PRDs/MOC%20-%20PRDs.md) · [MOC - Decisões](https://github.com/thepaneb/vscode-utplsql/blob/main/docs/brain/30-Decisoes/MOC%20-%20Decisoes.md) · [MOC - Código](https://github.com/thepaneb/vscode-utplsql/blob/main/docs/brain/21-Codigo/MOC%20-%20Codigo.md)
+
+Os IDs são estáveis e rastreáveis: `BR-*`/`SEC-*` (regras), `NFR-*`, `ADR-*`
+(decisões), `ERR-*`, `GLOSS-*`, `PAT-*`, `TPL-*` e `PRD-*`. Cada nota declara
+`implementacao:` (arquivos que a materializam) e, quando aplicável, `testes:`.
+
+### O que copiar
+
+- **Estrutura de pastas** (`00-Inbox` … `90-Daily`, incluindo `_templates/`) e as
+  convenções de frontmatter/IDs — ver [Convenções](#convenções).
+- **Templates** em [`_templates/`](_templates/template-nota.md): regra, segurança,
+  NFR, ADR, erro, glossário, componente, padrão, PRD, bug e daily.
+- **Pipeline** em `scripts/`: [`brain.cjs`](../../scripts/brain.cjs) (sync/check),
+  [`brain-build.cjs`](../../scripts/brain-build.cjs) (vault → README/wiki/site/PRDs),
+  [`brain-rules.cjs`](../../scripts/brain-rules.cjs) (schema e vínculos) e
+  [`brain-gaps.cjs`](../../scripts/brain-gaps.cjs) (cobertura do repo). Os comandos
+  estão em [Pipeline](#pipeline-fonte--gerado).
+- **Blocos automáticos** `<!-- brain:auto:start:... -->` e os campos `publicar:`,
+  `regras:`, `implementacao:`, `testes:`, `prds:` e `requisitos:`.
+
+### O que adaptar
+
+- **Camadas e IDs** ao domínio do seu projeto (ex.: trocar `SEC-*`/`ERR-*` por
+  equivalentes) e os **MOCs** para a sua estrutura.
+- **Scripts**: caminhos de origem/destino, lista de artefatos gerados e as regras
+  de `brain:rules`/`brain:gaps` (camadas obrigatórias, links, baselines).
+- **Conteúdo**: o vault deste projeto descreve uma extensão VS Code para utPLSQL;
+  copie o **método**, não os fatos.
+
+### Checklist: comece um cérebro no seu projeto
+
+1. Copie `_templates/`, este `README.md`, `Home.md` e um MOC por camada.
+2. Adapte `scripts/brain.cjs` + `brain-build.cjs` para as suas fontes e artefatos.
+3. Defina as camadas/IDs e ligue `brain:rules` (schema) e `brain:gaps` (cobertura).
+4. Adicione `brain:ci` ao CI com `git diff --exit-code` para impedir drift.
+5. Publique o vault no repositório; Obsidian, MCP e Dataview são opcionais.
+
+### Licença e atribuição
+
+Os **documentos deste cérebro** são licenciados sob a **MIT**, a mesma do código
+— ver [`LICENSE`](../../LICENSE) e [`NOTICE`](../../NOTICE). A reutilização é
+livre; se ela for útil, **cite o projeto e linke de volta** (pedido opcional, não
+condição da licença). Marcas (`utPLSQL`, `Oracle`, `VS Code`), screenshots de
+terceiros e conteúdo externo **não** são relicenciados por este projeto.
+
 ## Abrir no Obsidian
 
 1. Obsidian → **Open folder as vault** → selecione esta pasta (`docs/brain`).

@@ -114,6 +114,24 @@ test('ci: roda em push e PR da branch de integração release/**', () => {
   assert.match(text, /pull_request:\s*\n\s*branches:\s*\[main, 'release\/\*\*'\]/);
 });
 
+test('ci: job Windows (Node 24) roda compile, lint, typecheck e test:unit', () => {
+  const text = readWorkflow('ci.yml');
+  const job = text.split(/^  unit-windows:/m)[1] ?? '';
+  assert.ok(job, 'job unit-windows ausente');
+  assert.match(job, /runs-on:\s*windows-latest/);
+  assert.match(job, /node-version:\s*24/);
+  assert.match(job, /git config --global core\.autocrlf false/);
+  for (const command of [
+    'npm ci',
+    'npm run compile',
+    'npm run lint',
+    'npm run typecheck',
+    'npm run test:unit',
+  ]) {
+    assert.ok(job.includes(command), `unit-windows: comando ausente: ${command}`);
+  }
+});
+
 test('dependabot: npm + github-actions semanal, com grupos minor/patch', () => {
   const file = path.join(ROOT, '.github', 'dependabot.yml');
   assert.ok(fs.existsSync(file), 'dependabot.yml ausente');
@@ -126,6 +144,16 @@ test('dependabot: npm + github-actions semanal, com grupos minor/patch', () => {
   assert.match(text, /update-types:/);
   assert.match(text, /- minor/);
   assert.match(text, /- patch/);
+});
+
+test('bundle: budget roda no CI depois do bundle', () => {
+  const text = readWorkflow('ci.yml');
+  assert.match(text, /npm run bundle\b/);
+  assert.match(text, /npm run bundle:check/);
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')) as {
+    scripts: Record<string, string>;
+  };
+  assert.match(pkg.scripts['bundle:check'], /bundle-budget\.cjs/);
 });
 
 test('audit: gate de produção no package.json, CI e publish', () => {

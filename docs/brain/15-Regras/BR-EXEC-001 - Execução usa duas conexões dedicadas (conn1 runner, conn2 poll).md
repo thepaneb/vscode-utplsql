@@ -7,8 +7,8 @@ dominio: execucao
 status: ativo
 severidade: critica
 fonte: codigo
-verificado: 2026-09-23
-implementacao: ["src/oracleRunner.ts:137", "src/oracleRunner.ts:141", "src/oracleRunner.ts:513"]
+verificado: 2026-12-04
+implementacao: ["src/oraclePool.ts:71", "src/oraclePool.ts:198", "src/oraclePool.ts:204", "src/oracleRunner.ts:617"]
 testes: ["src/test/unit/oracleRunner.test.ts:485", "src/test/unit/oracleRunner.test.ts:502"]
 prds: ["PRD-11"]
 requisitos: ["PRD-11/RF3"]
@@ -36,7 +36,7 @@ O ut_runner.run bloqueia a sessão até o fim dos testes; uma segunda sessão é
 - 🗺️ [[MOC - Regras]]
 - 📄 PRDs: [[prd-11-streaming-results|PRD-11]]
 - 🎯 Requisitos: [[prd-11-streaming-results|PRD-11 RF3]]
-- 🧩 Código: [[COD - oracleRunner.ts]]
+- 🧩 Código: [[COD - oraclePool.ts]] · [[COD - oracleRunner.ts]]
 - 🧪 Testes: [[TST - oracleRunner.test.ts]]
 - ↩️ Referenciada por: [[02-test-execution]] · [[ADR-001 - Execucao via Oracle direto|ADR-001]] · [[DEP-oracledb - node-oracledb|DEP-oracledb]] · [[ENT-001 - Run|ENT-001]] · [[Oracle-direct-execution]] · [[TPL-ORACLEDB - node-oracledb|TPL-ORACLEDB]] · [[prd-11-streaming-results|PRD-11]]
 <!-- brain:auto:end -->

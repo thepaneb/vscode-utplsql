@@ -141,7 +141,7 @@ export function splitScript(text: string): SqlStatement[] {
 
   let i = 0;
   while (i < text.length) {
-    const c = text[i];
+    const c = text[i] ?? '';
     const next = i + 1 < text.length ? text[i + 1] : '';
 
     // Diretiva SQL*Plus no início de um statement (buffer só com brancos/
@@ -308,7 +308,7 @@ export function splitScript(text: string): SqlStatement[] {
 
 /** Primeira linha do statement, truncada — usada no resumo da saída. */
 export function summarizeStatement(text: string, max = 80): string {
-  const first = text.split('\n')[0].trim();
+  const first = (text.split('\n')[0] ?? '').trim();
   return first.length > max ? `${first.slice(0, max - 1)}…` : first;
 }
 
@@ -328,9 +328,9 @@ function extractExtensions(filePattern: string): string[] {
   const m = /\{([^}]+)\}/.exec(filePattern);
   if (!m) {
     const single = /\.([A-Za-z0-9]+)\s*$/.exec(filePattern);
-    return single ? [`.${single[1].toLowerCase()}`] : [...SUPPORTED_SCRIPT_EXTS];
+    return single ? [`.${single[1]!.toLowerCase()}`] : [...SUPPORTED_SCRIPT_EXTS];
   }
-  const exts = m[1]
+  const exts = (m[1] ?? '')
     .split(',')
     .map((s) => s.trim().replace(/^\*\./, '').replace(/^\./, '').toLowerCase())
     .filter(Boolean)

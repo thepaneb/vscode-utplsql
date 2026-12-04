@@ -2,14 +2,15 @@
 tipo: prd
 id: PRD-97
 aliases: [PRD-97]
-status: proposed
+status: completed
 titulo: "Documentação no site (Fase 2 da PRD-96)"
 versao: "0.23.0"
 data: "2026-10-07"
 autor: "Gil Cleber"
 versao_titulo: "0.23.0 — Docs e qualidade residual"
-verificado: 2026-10-07
-regras: []
+verificado: 2026-12-04
+regras: ["BR-SITE-001", "BR-SITE-002"]
+docs: ["CHANGELOG", "wiki/Architecture.md"]
 tags: [prd]
 ---
 
@@ -93,12 +94,16 @@ passando a ser o site. Se mantiver, apontar `canonical` do Wiki para o site.
 
 ## 5. Solução proposta
 
-- **Geração**: alvo de publicação no `brain:build` que renderiza Markdown →
-  HTML a partir das notas `70-Wiki` (ou migrar para um SSG — Jekyll/Astro — se a
-  reescrita de links ficar custosa; ver PRD-96 §5.3).
-- **Estrutura**: `site/docs/<slug>.html` + `site/docs/_nav.html` (da `_Sidebar`).
-- **Links**: etapa de reescrita no `brain:build` (regex dos links wiki → relativos).
-- **Sitemap**: gerar do conjunto de páginas publicadas.
+- **Geração**: `scripts/site-docs.cjs` renderiza o `docs/wiki/**` (já gerado do
+  vault) com **markdown-it** (devDependency) e layout comum; o `brain:build`
+  chama a geração e o `-- check` detecta drift.
+- **Estrutura**: `site/docs/<slug>.html` + `site/docs/docs.css`; a navegação vem
+  da `_Sidebar`.
+- **Links**: reescrita no renderer (`Page` → `Page.html`, `Home` → `index.html`,
+  `.md` → `.html`, `../../prd` → GitHub, imagens preservadas).
+- **Sitemap**: `site/sitemap.xml` completo (home + docs), com `lastmod` do
+  frontmatter `verificado`.
+- **Wiki**: mantido como arquivo `noindex`; a versão canônica/indexável é o site.
 
 ## 6. Configuração
 
@@ -135,25 +140,47 @@ Nenhuma setting/comando novo. `pages.yml` passa a publicar também `site/docs/**
 - [ ] `brain:ci` + `docs:check` verdes; `brain:gaps` cobre `site/**`
 - [ ] Decisão sobre o Wiki registrada (manter com `canonical` ou aposentar)
 
-## 11. Questões em aberto
+## 11. Questões em aberto (resolvidas)
 
-- Markdown→HTML próprio vs SSG (Jekyll/Astro)?
-- `hreflang` por página ou só na home?
-- Busca no site (Pagefind/Lunr)?
+- Markdown→HTML próprio vs SSG? **markdown-it** (CJS, build-time) + reescrita
+  própria de links; sem SSG.
+- `hreflang` por página ou só na home? **Adiado**: a doc é publicada só em
+  inglês; os READMEs representam os idiomas da extensão, não traduções da doc.
+- Busca no site (Pagefind/Lunr)? **Fora do escopo** desta fase.
 
 ## 12. Impacto no cérebro
 
-PRD proposta. Na conclusão deve materializar uma regra de implementação
-(proposta: `BR-SITE-002` — doc do projeto publicada no site, links reescritos e
-sitemap completo) e atualizar a `BR-SITE-001`. `regras:` é derivado pelo
-`brain:sync`. Por ora: **nenhuma**.
+Regras:
+
+- [[BR-SITE-002 - Documentacao do projeto publicada no site com links reescritos|BR-SITE-002]]
+  — RF1/RF2/RF3/RF5 (`implementacao:` + `testes:`).
+- [[BR-SITE-001 - Landing page gerada de site e publicada no GitHub Pages, sem noindex|BR-SITE-001]]
+  — ampliada para cobrir `site/docs` e o gerador `site-docs.cjs`.
+
+RNFs sem regra: RNF1 (VSIX), RNF3 (Lighthouse) — verificados por `.vscodeignore`
+e auditoria manual/CI.
+
+## Impacto nas docs
+
+`site/docs/**` publica as 26 páginas originais da wiki (a página Knowledge-base
+da PRD-99 é adicional) com navegação, links reescritos e canonical;
+`site/sitemap.xml` passa a listar home + docs; o GitHub Wiki fica
+como arquivo `noindex`. `wiki/Architecture.md` documenta o gerador e o
+`docs-check` valida cada página. `CHANGELOG` entra no release da 0.23.0.
+
+<!-- prd:PRD-97 -->
 
 ## Conexões
 
 <!-- brain:auto:start:conexoes -->
 - 🗺️ [[MOC - PRDs]]
-- 🔗 PRDs relacionados: [[prd-96-public-landing-page-github-pages|PRD-96]]
+- 📐 Regras: [[BR-SITE-001 - Landing page gerada de site e publicada no GitHub Pages, sem noindex|BR-SITE-001]] · [[BR-SITE-002 - Documentacao do projeto publicada no site com links reescritos|BR-SITE-002]]
+- 🔗 PRDs relacionados: [[prd-96-public-landing-page-github-pages|PRD-96]] · [[prd-99-brain-reuse|PRD-99]]
 - ⚙️ Pipelines: [[PIPE-pages - Deploy Pages|PIPE-pages]]
-- 🔗 Mesma versão (0.23.0): [[prd-99-brain-reuse|PRD-99]] · [[prd-112-error-handling-audit|PRD-112]] · [[prd-116-direct-module-tests|PRD-116]] · [[prd-117-split-script-property-tests|PRD-117]] · [[prd-126-branch-coverage-cli-tests|PRD-126]]
+- 🎯 RF1 — Portar `docs/wiki/**` para `site/docs/**` → [[BR-SITE-002 - Documentacao do projeto publicada no site com links reescritos|BR-SITE-002]]
+- 🎯 RF2 — Reescrita de links wiki → web → [[BR-SITE-002 - Documentacao do projeto publicada no site com links reescritos|BR-SITE-002]]
+- 🎯 RF3 — Sitemap completo → [[BR-SITE-002 - Documentacao do projeto publicada no site com links reescritos|BR-SITE-002]]
+- 🎯 RF5 — Decisão sobre o GitHub Wiki → [[BR-SITE-002 - Documentacao do projeto publicada no site com links reescritos|BR-SITE-002]]
+- 🎯 RNF2 — `brain:ci` + `docs:check` verdes; `docs/wiki/**` continua íntegro → [[BR-SITE-001 - Landing page gerada de site e publicada no GitHub Pages, sem noindex|BR-SITE-001]]
 - 🚀 ⬅️ release anterior: [[prd-115-split-i18n-locales|PRD-115 (0.22.0)]] · ➡️ próxima release: [[prd-121-auditable-package-sourcemap|PRD-121 (0.24.0)]]
 <!-- brain:auto:end -->

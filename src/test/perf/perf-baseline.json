@@ -1,0 +1,12 @@
+{
+  "tolerance": 3,
+  "perSuiteMs": {
+    "discovery": 40.1875
+  },
+  "perTestMs": {
+    "buildTree": 0.0488,
+    "run": 23.7667,
+    "poll": 23.7333,
+    "parseXml": 0.3
+  }
+}

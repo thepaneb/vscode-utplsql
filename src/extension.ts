@@ -50,6 +50,11 @@ let statusBar: UtplsqlStatusBar | undefined;
 let decorationManager: DecorationManager | undefined;
 let cancelCurrentRun: (() => void) | undefined;
 
+/** RF6 (PRD-112): falha de refresh é registrada e a árvore anterior permanece. */
+function reportRefreshFailure(e: unknown): void {
+  logger.warn('refresh: falha ao atualizar a árvore', { error: String(e) });
+}
+
 export function activate(context: vscode.ExtensionContext) {
   void vscode.commands.executeCommand('setContext', 'utplsql:activated', true);
 
@@ -125,6 +130,11 @@ export function activate(context: vscode.ExtensionContext) {
   context.subscriptions.push(controller);
 
   const refresh = createRefresher(controller, state, perfProxy);
+  // RF6 (PRD-112): refresh é fire-and-forget em watchers/config; nunca pode
+  // virar unhandled rejection. O erro é registrado e a árvore anterior fica.
+  const refreshSafely = (): void => {
+    void refresh().catch(reportRefreshFailure);
+  };
   const runEvents = createRunEventBus();
   context.subscriptions.push({ dispose: () => runEvents.dispose() });
 
@@ -262,7 +272,7 @@ export function activate(context: vscode.ExtensionContext) {
         watcherRegistration?.dispose();
         watcherRegistration = createWatcherRegistration();
       }
-      if (actions.refreshTree) queueMicrotask(() => void refresh());
+      if (actions.refreshTree) queueMicrotask(refreshSafely);
       if (actions.invalidatePool) invalidatePool();
       if (actions.resetSetupValidation) {
         // PRD-120 RF3: mudança de configuração invalida o memo da validação.
@@ -328,12 +338,15 @@ export function activate(context: vscode.ExtensionContext) {
         if (perKeyRefresh.size > 8) {
           perKeyRefresh.cancel();
           pendingWatcherActions.clear();
-          void refresh();
+          refreshSafely();
           return;
         }
         const uri = vscode.Uri.parse(key);
-        if (action === 'delete') void refresh.removeUri(uri);
-        else void refresh.refreshUri(uri);
+        if (action === 'delete') {
+          void refresh.removeUri(uri).catch(reportRefreshFailure);
+        } else {
+          void refresh.refreshUri(uri).catch(reportRefreshFailure);
+        }
       },
       () => readConfig().refreshDebounceMs,
     );
@@ -341,7 +354,7 @@ export function activate(context: vscode.ExtensionContext) {
       const key = (uri as { toString?: () => string } | undefined)?.toString?.();
       // Harnesses antigos disparam o watcher sem URI: full refresh é o fallback.
       if (!key) {
-        void refresh();
+        refreshSafely();
         return;
       }
       pendingWatcherActions.set(key, kind);
@@ -402,7 +415,9 @@ export function activate(context: vscode.ExtensionContext) {
         state.hasFailedResults(),
       );
       decorationManager?.update(state.getLastResults(), (id) => state.getItem(id));
-    });
+    })
+    // RF5/RF6: uma falha no refresh inicial não pode virar unhandled rejection.
+    .catch(reportRefreshFailure);
 }
 
 export async function deactivate() {

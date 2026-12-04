@@ -11,7 +11,7 @@ risco: baixo
 versao: "^12.0.0"
 url: https://github.com/bcoe/c8
 status: ativo
-verificado: 2026-09-23
+verificado: 2026-12-04
 implementacao: ["package.json", ".c8rc"]
 testes: []
 regras: [BR-QUAL-001]
@@ -21,7 +21,7 @@ tags: ["tooling"]
 ## Papel
 
 Cobertura dos testes TypeScript via source maps (`test:coverage`), com thresholds
-97% lines/statements, 93% branches, 97% functions (`.c8rc`); o Codecov usa o
+97% lines/statements, 94% branches, 98% functions (`.c8rc`); o Codecov usa o
 mesmo alvo no status de projeto.
 
 ## Riscos

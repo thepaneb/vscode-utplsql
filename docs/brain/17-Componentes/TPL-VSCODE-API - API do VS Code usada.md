@@ -59,7 +59,7 @@ host — o `docs-fidelity` cobra essa coerência.
 ## Inventário (gerado)
 
 <!-- brain:auto:start:vscode-api -->
-**`engines.vscode`:** `^1.125.0` · **`@types/vscode`:** `1.125.0` · **107 símbolos · 650 referências**
+**`engines.vscode`:** `^1.125.0` · **`@types/vscode`:** `1.125.0` · **106 símbolos · 650 referências**
 
 | Símbolo | Refs | Arquivos |
 |---|---|---|
@@ -80,10 +80,10 @@ host — o `docs-fidelity` cobra essa coerência.
 | `vscode.ExtensionContext` | 10 | `src/commands/connection.ts`, `src/commands/debug.ts`, `src/commands/profile.ts`, `src/commands/run.ts` +6 |
 | `vscode.window.activeTextEditor` | 10 | `src/commands/debug.ts`, `src/commands/run.ts`, `src/commands/scaffold.ts`, `src/commands/script.ts` |
 | `vscode.TestRun` | 9 | `src/oracleRunner.ts`, `src/results.ts`, `src/runStrategy.ts`, `src/viewCoverage.ts` |
+| `vscode.Uri.file` | 9 | `src/commands/scaffold.ts`, `src/commands/script.ts`, `src/coverage.ts`, `src/extension.ts` +1 |
 | `vscode.CodeAction` | 8 | `src/commands/scaffold.ts`, `src/quickfix.ts` |
 | `vscode.Range` | 8 | `src/codelens.ts`, `src/compilationDiagnostics.ts`, `src/decorations.ts`, `src/quickfix.ts` +1 |
 | `vscode.ThemeColor` | 8 | `src/decorations.ts` |
-| `vscode.Uri.file` | 8 | `src/commands/scaffold.ts`, `src/commands/script.ts`, `src/coverage.ts`, `src/extension.ts` +1 |
 | `vscode.Uri.joinPath` | 8 | `src/commands/debug.ts`, `src/commands/run.ts`, `src/commands/scaffold.ts`, `src/commands/script.ts` +2 |
 | `vscode.window.showQuickPick` | 8 | `src/commands/connection.ts`, `src/commands/debug.ts`, `src/commands/profile.ts`, `src/commands/run.ts` +1 |
 | `vscode.FileCoverageDetail` | 7 | `src/results.ts`, `src/state.ts`, `src/stateStore/coverageStore.ts`, `src/viewCoverage.ts` |
@@ -152,7 +152,6 @@ host — o `docs-fidelity` cobra essa coerência.
 | `vscode.extensions.all` | 1 | `src/languageIdentity.ts` |
 | `vscode.FileStat` | 1 | `src/commands/debug.ts` |
 | `vscode.languages.registerCodeLensProvider` | 1 | `src/extension.ts` |
-| `vscode.MarkdownString` | 1 | `src/decorations.ts` |
 | `vscode.open` | 1 | `src/quickfix.ts` |
 | `vscode.StatusBarAlignment.Left` | 1 | `src/statusBar.ts` |
 | `vscode.StatusBarAlignment.Right` | 1 | `src/statusBar.ts` |

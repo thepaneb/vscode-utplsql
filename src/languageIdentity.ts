@@ -26,7 +26,7 @@ function globToRegExp(glob: string): RegExp {
   const normalized = glob.replace(/\\/g, '/');
   let out = '';
   for (let i = 0; i < normalized.length; i++) {
-    const ch = normalized[i];
+    const ch = normalized[i] ?? '';
     if (ch === '*') {
       if (normalized[i + 1] === '*') {
         if (normalized[i + 2] === '/') {
@@ -170,7 +170,7 @@ export function buildWatcherGlob(
   for (const glob of buildLanguageGlobs(ids, contributions, associations)) {
     const extension = /^\*\*\/\*\.([A-Za-z0-9_]+)$/.exec(glob);
     if (extension) {
-      extensions.add(extension[1]);
+      extensions.add(extension[1]!);
       continue;
     }
     if (glob.startsWith('**/')) names.add(glob.slice(3));

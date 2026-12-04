@@ -7,9 +7,10 @@
 <!-- prd:PRD-98 -->
 <!-- prd:PRD-104 -->
 <!-- prd:PRD-113 -->
-<!-- prd:PRD-114 -->
+<!-- prd:PRD-114 --> <!-- prd:PRD-126 -->
 <!-- prd:PRD-118 -->
 <!-- prd:PRD-119 -->
+<!-- prd:PRD-99 -->
 
 ## CI and supply chain
 
@@ -20,6 +21,15 @@ production dependencies with `npm audit --omit=dev --audit-level=high`; the
 wiki token is never embedded in the clone URL (it uses an ephemeral
 `http.extraheader`). CodeQL runs via GitHub's **default setup** — there is no
 committed `codeql.yml`.
+
+## Knowledge base
+
+The project keeps a public second brain in [`docs/brain/`](https://github.com/thepaneb/vscode-utplsql/tree/main/docs/brain):
+rules, NFRs, ADRs, errors, glossary, templates, PRDs and MOCs. It is the source
+of truth for the human-written docs; `brain:build` regenerates the README, wiki,
+functional docs, PRDs and the site, and `brain:ci` + `git diff --exit-code`
+prevent drift. The vault is MIT-licensed and reusable by other projects — see
+[Knowledge base](Knowledge-base.md) for the reuse guide. <!-- prd:PRD-99 -->
 
 ## Lint and formatting
 
@@ -75,7 +85,10 @@ vscode-utplsql/
 ├── src/
 │   ├── extension.ts         ← orchestrator (entry point)
 │   ├── runner.ts            ← executeRun + applyResults/applyCoverage wrappers
-│   ├── oracleRunner.ts      ← executeRunOracle (streaming + pool) + utPLSQL schema discovery
+│   ├── oracleRunner.ts      ← executeRunOracle (streaming orchestration)
+│   ├── oracleConnection.ts  ← connection string/TNS/user
+│   ├── oraclePool.ts        ← pool lifecycle/activity
+│   ├── oracleSchema.ts      ← schema discovery, reporters and annotation cache
 │   ├── results.ts           ← canonical result/coverage functions (PRD-44)
 │   ├── config.ts            ← settings + env vars reading + resolveConnection
 │   ├── connectionProfiles.ts ← connection profile CRUD + picker
@@ -101,7 +114,7 @@ vscode-utplsql/
 │   └── test/
 │       ├── unit/            ← tests with node --test
 │       └── integration/     ← tests with @vscode/test-cli
-├── dist/                    ← esbuild bundle (generated; main = dist/extension.js)
+├── dist/                    ← esbuild bundle (generated; main = dist/extension.mjs)
 ├── docs/
 │   ├── prd/                 ← Product Requirements Documents
 │   ├── functional/          ← functional specification
@@ -118,19 +131,24 @@ vscode-utplsql/
 
 ```sh
 npm install              # dependencies
-npm run compile          # tsc → out/
-npm run watch            # incremental compilation
-npm run lint             # biome check src/
-npm run lint:fix         # biome check --write src/
-npm run format           # biome format --write src/
+npm run compile          # tsc -p ./ && tsc -p tsconfig.test.json → out/
+npm run watch            # incremental compilation (tsc -watch -p tsconfig.test.json)
+npm run lint             # biome check .
+npm run lint:fix         # biome check --write .
+npm run format           # biome format --write .
 npm run test:unit        # pretest:unit (compile+lint) → node scripts/run-tests.cjs
 npm run test:integration # pretest:integration (compile+bundle) → vscode-test
-npm run test:coverage    # compile → c8 node --test (thresholds 97/93/97)
+npm run test:coverage    # compile → c8 node --test (thresholds 97/94/98)
 npm test                 # = test:unit
 npm run bundle           # esbuild → dist/ (actual extension main)
 npm run package          # compile + bundle + vsce package → .vsix
 npm run sync-prds        # sync PRDs with GitHub issues
 ```
+
+Coverage is a hard gate: **97% lines/statements, 94% branches, 98% functions**
+(PRD-126 ratchet). The release CLIs (`create-release`/`create-pr`) are tested
+through injected fixtures; gate scripts not imported by any test are explicitly
+listed in `.c8rc` so the gate is not falsely green.
 
 Run a single unit test:
 

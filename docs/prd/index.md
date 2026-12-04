@@ -137,6 +137,7 @@ notas `prd-*`. O índice navegável do vault é a [[MOC - PRDs]].
 | 57 | [Multi-root: resolução de `root`/`sourcePath` por folder](completed/prd-57-multiroot-root-resolution.md) | 0.16.0 | 2026-09-06 |
 | 58 | [Run Related Tests](completed/prd-58-run-related-tests.md) | 0.16.0 | 2026-09-06 |
 | 59 | [Scaffold de suíte de teste](completed/prd-59-scaffold-suite.md) | 0.16.0 | 2026-09-06 |
+| 60 | [Cobertura de branch (investigação de viabilidade)](completed/prd-60-branch-coverage-investigation.md) | 0.23.0 | 2026-09-06 |
 | 62 | [Execução de scripts SQL contra perfil de conexão](completed/prd-62-run-scripts-against-profiles.md) | 0.12.0 | 2026-09-06 |
 | 63 | [Wiki bilíngue (pt-BR/en) + correção de links + limpeza de READMEs](completed/prd-63-diagram-i18n.md) | — | — |
 | 64 | [Migração para Oracle-Only: eliminação do utPLSQL-cli e Java](completed/prd-64-oracle-only-migration.md) | 0.12.0 | 2026-09-09 |
@@ -172,7 +173,9 @@ notas `prd-*`. O índice navegável do vault é a [[MOC - PRDs]].
 | 94 | [Piso de VS Code 1.101 e runtime Node 22](completed/prd-94-vscode-floor-1-101.md) | 0.14.0 | 2026-09-29 |
 | 95 | [Modernização do runtime: ESM (.mjs), ES2024 e stdlib Node 24](completed/prd-95-esm-es2023-node22.md) | 0.19.0 | 2026-09-29 |
 | 96 | [Site público e landing page via GitHub Pages](completed/prd-96-public-landing-page-github-pages.md) | 0.15.0 | 2026-10-07 |
+| 97 | [Documentação no site (Fase 2 da PRD-96)](completed/prd-97-doc-no-site.md) | 0.23.0 | 2026-10-07 |
 | 98 | [Anti-drift de documentação: tabelas geradas e vínculo PRD→docs](completed/prd-98-docs-anti-drift.md) | 0.18.0 | 2026-10-08 |
+| 99 | [Cérebro reutilizável: guia de uso e reuso do knowledge base](completed/prd-99-brain-reuse.md) | 0.23.0 | 2026-10-09 |
 | 100 | [Geração de suíte a partir do package (scaffold avançado)](completed/prd-100-generate-test-suite.md) | 0.16.0 | 2026-10-09 |
 | 101 | [Ciclo de vida de conexões: fechar pools ociosos após a execução](completed/prd-101-connection-pool-lifecycle.md) | 0.20.0 | 2026-10-09 |
 | 102 | [Observabilidade: tracing e instrumentação de desempenho](completed/prd-102-trace-and-perf-instrumentation.md) | 0.20.0 | 2026-10-09 |
@@ -185,15 +188,19 @@ notas `prd-*`. O índice navegável do vault é a [[MOC - PRDs]].
 | 109 | [Identidade de linguagem PL/SQL ampliada e languageIds configuráveis](completed/prd-109-language-identity.md) | 0.17.0 | 2026-10-09 |
 | 110 | [Hardening defensivo: identificador SQL, redaction de logs e scripts de desenvolvimento](completed/prd-110-defensive-hardening.md) | 0.18.0 | 2026-10-09 |
 | 111 | [Decompor `executeRunOracle` e agrupar `OracleRunOptions`](completed/prd-111-decompose-oracle-runner.md) | 0.19.0 | 2026-10-10 |
+| 112 | [Auditoria de tratamento de erros: `catch` silenciosos e robustez](completed/prd-112-error-handling-audit.md) | 0.23.0 | 2026-10-10 |
 | 113 | [Ampliar o escopo do lint (Biome) para além de `src/`](completed/prd-113-lint-scope.md) | 0.18.0 | 2026-10-10 |
 | 114 | [Modernizar o stub de `vscode` e reduzir `any` nos testes](completed/prd-114-vscode-stub-modernization.md) | 0.18.0 | 2026-10-10 |
 | 115 | [Fatiar `i18nLocales.ts` por locale](completed/prd-115-split-i18n-locales.md) | 0.22.0 | 2026-10-10 |
+| 116 | [Testes diretos dos módulos sem cobertura dedicada](completed/prd-116-direct-module-tests.md) | 0.23.0 | 2026-10-10 |
+| 117 | [Testes de propriedade do parser de scripts (`splitScript`)](completed/prd-117-split-script-property-tests.md) | 0.23.0 | 2026-10-10 |
 | 118 | [Assinatura de commits e verificação de origem no main](completed/prd-118-commit-signing.md) | 0.18.0 | 2026-10-13 |
 | 119 | [Postura de segurança verificável: OSSF Scorecard e proteção de main](completed/prd-119-security-posture-scorecard.md) | 0.18.0 | 2026-10-13 |
 | 120 | [Ativação enxuta e validação de setup preguiçosa](completed/prd-120-lean-activation-lazy-setup.md) | 0.20.0 | 2026-10-13 |
 | 123 | [Suporte oficial ao Oracle 11g (11.2) em thick mode](completed/prd-123-oracle-11g-support.md) | 0.18.0 | 2026-10-17 |
 | 124 | [Upgrade para node-oracledb 26 com matriz e packaging validados](completed/prd-124-oracledb-26-upgrade.md) | 0.19.0 | 2026-10-29 |
 | 125 | [Suíte completa em thick e matriz de bancos no CI](completed/prd-125-thick-full-matrix-ci.md) | 0.20.0 | 2026-10-29 |
+| 126 | [Cobertura de branches nos módulos críticos e CLIs de release](completed/prd-126-branch-coverage-cli-tests.md) | 0.23.0 | 2026-10-29 |
 | 127 | [Piso de VS Code 1.125 e runtime Node 24](completed/prd-127-vscode-floor-1-125.md) | 0.19.0 | 2026-10-30 |
 | 128 | [Event bus interno e desacoplamento de callbacks de execução](completed/prd-128-event-bus-internal.md) | 0.21.0 | 2026-10-30 |
 | 129 | [Orquestrador de execução com Strategy](completed/prd-129-orchestration-strategy.md) | 0.21.0 | 2026-10-30 |
@@ -205,6 +212,7 @@ notas `prd-*`. O índice navegável do vault é a [[MOC - PRDs]].
 | 146 | [Attestations de proveniência na publicação](completed/prd-146-attestations-publish.md) | 0.20.0 | 2026-11-05 |
 | 147 | [Marketplace: superfície dedicada, screenshots e metadata de conversão](completed/prd-147-marketplace-listing-page.md) | 0.20.0 | 2026-11-05 |
 | 148 | [Confiabilidade de execução e estado após a auditoria 0.20.0](completed/prd-148-execution-state-reliability.md) | 0.20.1 | 2026-11-07 |
+| 149 | [Performance mensurável e qualidade de engenharia](completed/prd-149-performance-engineering-quality.md) | 0.23.0 | 2026-11-07 |
 | 150 | [Thick-full verdadeiro: inicialização thick e recuperação do pool após break](completed/prd-150-thick-full-true-pool-recovery.md) | 0.20.1 | 2026-11-07 |
 
 ### 🟡 Em desenvolvimento
@@ -212,21 +220,15 @@ notas `prd-*`. O índice navegável do vault é a [[MOC - PRDs]].
 | # | PRD | Versão | Data |
 |---|---|---|---|
 | 153 | [Segurança de IA: injeção de prompt e vazamento de dados](in-progress/prd-153-ai-security-prompt-injection-data-egress.md) | 0.24.0 | 2026-11-27 |
+| 154 | [AI disclosure e proveniência no desenvolvimento](in-progress/prd-154-ai-disclosure-provenance.md) | 0.24.0 | 2026-11-27 |
 
 ### ⚪ Propostos
 
 | # | PRD | Versão | Data |
 |---|---|---|---|
-| 60 | [Cobertura de branch (investigação de viabilidade)](proposed/prd-60-branch-coverage-investigation.md) | 0.23.0 | 2026-09-06 |
 | 61 | [Auto-provisionamento do utPLSQL-cli](proposed/prd-61-cli-auto-provision.md) | Suspenso — a reavaliar (PRD-64 removeu o CLI) | 2026-09-06 |
-| 97 | [Documentação no site (Fase 2 da PRD-96)](proposed/prd-97-doc-no-site.md) | 0.23.0 | 2026-10-07 |
-| 99 | [Cérebro reutilizável: guia de uso e reuso do knowledge base](proposed/prd-99-brain-reuse.md) | 0.23.0 | 2026-10-09 |
-| 112 | [Auditoria de tratamento de erros: `catch` silenciosos e robustez](proposed/prd-112-error-handling-audit.md) | 0.23.0 | 2026-10-10 |
-| 116 | [Testes diretos dos módulos sem cobertura dedicada](proposed/prd-116-direct-module-tests.md) | 0.23.0 | 2026-10-10 |
-| 117 | [Testes de propriedade do parser de scripts (`splitScript`)](proposed/prd-117-split-script-property-tests.md) | 0.23.0 | 2026-10-10 |
 | 121 | [Pacote auditável: source map do bundle no VSIX](proposed/prd-121-auditable-package-sourcemap.md) | 0.24.0 | 2026-10-13 |
 | 122 | [Confiança na distribuição: publisher verificado e política de privacidade](proposed/prd-122-marketplace-trust-metadata.md) | 0.24.0 | 2026-10-13 |
-| 126 | [Cobertura de branches nos módulos críticos e CLIs de release](proposed/prd-126-branch-coverage-cli-tests.md) | 0.23.0 | 2026-10-29 |
 | 132 | [UX de execução: dry-run, perfil ativo e jump-to-failure](proposed/prd-132-ux-execution-dryrun-jump.md) | 0.25.0 | 2026-10-30 |
 | 133 | [Rate limiting e granularidade de atalhos](proposed/prd-133-rate-limiting-keybindings.md) | 0.25.0 | 2026-10-30 |
 | 140 | [Indicador de conexão/perfil no status bar e agrupamento de settings](proposed/prd-140-statusbar-settings-grouping.md) | 0.25.0 | 2026-10-30 |
@@ -235,9 +237,7 @@ notas `prd-*`. O índice navegável do vault é a [[MOC - PRDs]].
 | 143 | [Auditoria de ReDoS/regex e validação de entrada](proposed/prd-143-redos-regex-audit-input-validation.md) | 0.24.0 | 2026-10-30 |
 | 144 | [Hardening de segurança do runtime: parsers de relatório, path traversal em views e redação de credenciais](proposed/prd-144-security-runtime-hardening.md) | 0.24.0 | 2026-11-05 |
 | 145 | [Segurança do entregável: logging de credenciais, cadeia de build e triagem dos alertas do GitHub](proposed/prd-145-security-alerts-deliverable.md) | 0.24.0 | 2026-11-05 |
-| 149 | [Performance mensurável e qualidade de engenharia](proposed/prd-149-performance-engineering-quality.md) | 0.23.0 | 2026-11-07 |
 | 151 | [CodeLens de debug de teste e suíte](proposed/prd-151-codelens-debug-test.md) | 0.25.0 | 2026-11-07 |
-| 154 | [AI disclosure e proveniência no desenvolvimento](proposed/prd-154-ai-disclosure-provenance.md) | 0.24.0 | 2026-11-27 |
 | 155 | [Jev review: packs e profiles por domínio](proposed/prd-155-jev-review-packs-profiles.md) | 0.24.0 | 2026-11-27 |
 <!-- prd:roadmap:end -->
 
@@ -310,6 +310,7 @@ docs/prd/
 │   ├── prd-57-multiroot-root-resolution.md
 │   ├── prd-58-run-related-tests.md
 │   ├── prd-59-scaffold-suite.md
+│   ├── prd-60-branch-coverage-investigation.md
 │   ├── prd-62-run-scripts-against-profiles.md
 │   ├── prd-63-diagram-i18n.md
 │   ├── prd-64-oracle-only-migration.md
@@ -345,7 +346,9 @@ docs/prd/
 │   ├── prd-94-vscode-floor-1-101.md
 │   ├── prd-95-esm-es2023-node22.md
 │   ├── prd-96-public-landing-page-github-pages.md
+│   ├── prd-97-doc-no-site.md
 │   ├── prd-98-docs-anti-drift.md
+│   ├── prd-99-brain-reuse.md
 │   ├── prd-100-generate-test-suite.md
 │   ├── prd-101-connection-pool-lifecycle.md
 │   ├── prd-102-trace-and-perf-instrumentation.md
@@ -358,15 +361,19 @@ docs/prd/
 │   ├── prd-109-language-identity.md
 │   ├── prd-110-defensive-hardening.md
 │   ├── prd-111-decompose-oracle-runner.md
+│   ├── prd-112-error-handling-audit.md
 │   ├── prd-113-lint-scope.md
 │   ├── prd-114-vscode-stub-modernization.md
 │   ├── prd-115-split-i18n-locales.md
+│   ├── prd-116-direct-module-tests.md
+│   ├── prd-117-split-script-property-tests.md
 │   ├── prd-118-commit-signing.md
 │   ├── prd-119-security-posture-scorecard.md
 │   ├── prd-120-lean-activation-lazy-setup.md
 │   ├── prd-123-oracle-11g-support.md
 │   ├── prd-124-oracledb-26-upgrade.md
 │   ├── prd-125-thick-full-matrix-ci.md
+│   ├── prd-126-branch-coverage-cli-tests.md
 │   ├── prd-127-vscode-floor-1-125.md
 │   ├── prd-128-event-bus-internal.md
 │   ├── prd-129-orchestration-strategy.md
@@ -378,20 +385,15 @@ docs/prd/
 │   ├── prd-146-attestations-publish.md
 │   ├── prd-147-marketplace-listing-page.md
 │   ├── prd-148-execution-state-reliability.md
+│   ├── prd-149-performance-engineering-quality.md
 │   ├── prd-150-thick-full-true-pool-recovery.md
 ├── in-progress/        ← sendo implementados agora
 │   ├── prd-153-ai-security-prompt-injection-data-egress.md
+│   ├── prd-154-ai-disclosure-provenance.md
 ├── proposed/        ← em avaliação
-│   ├── prd-60-branch-coverage-investigation.md
 │   ├── prd-61-cli-auto-provision.md
-│   ├── prd-97-doc-no-site.md
-│   ├── prd-99-brain-reuse.md
-│   ├── prd-112-error-handling-audit.md
-│   ├── prd-116-direct-module-tests.md
-│   ├── prd-117-split-script-property-tests.md
 │   ├── prd-121-auditable-package-sourcemap.md
 │   ├── prd-122-marketplace-trust-metadata.md
-│   ├── prd-126-branch-coverage-cli-tests.md
 │   ├── prd-132-ux-execution-dryrun-jump.md
 │   ├── prd-133-rate-limiting-keybindings.md
 │   ├── prd-140-statusbar-settings-grouping.md
@@ -400,9 +402,7 @@ docs/prd/
 │   ├── prd-143-redos-regex-audit-input-validation.md
 │   ├── prd-144-security-runtime-hardening.md
 │   ├── prd-145-security-alerts-deliverable.md
-│   ├── prd-149-performance-engineering-quality.md
 │   ├── prd-151-codelens-debug-test.md
-│   ├── prd-154-ai-disclosure-provenance.md
 │   ├── prd-155-jev-review-packs-profiles.md
 ```
 <!-- prd:estrutura:end -->

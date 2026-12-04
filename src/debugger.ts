@@ -12,6 +12,7 @@ import {
 import { t } from './i18n';
 import { logger } from './logger';
 import { connectionUser, discoverUtplsqlSchema, parseConnString } from './oracleRunner';
+import { redactConnection } from './redact';
 
 // ---------------------------------------------------------------------------
 // Contratos injetáveis (testáveis com fake)
@@ -33,6 +34,8 @@ async function loadOracledb(): Promise<typeof import('oracledb') | undefined> {
       (mod as typeof import('oracledb'))
     );
   } catch {
+    // Driver ausente: o debugger fica indisponível e a UI informa no launch.
+    logger.debug('debugger: oracledb indisponível');
     return undefined;
   }
 }
@@ -65,7 +68,10 @@ export const liveRuntime: DebuggerRuntime = {
       const conn = await oracledb.getConnection(parseConnString(connection));
       conn.callTimeout = 0;
       return conn as unknown as DebugConnection;
-    } catch {
+    } catch (e) {
+      logger.debug('debugger.acquireConnection: falha ao conectar', {
+        error: redactConnection(e instanceof Error ? e.message : String(e), connection),
+      });
       return undefined;
     }
   },
@@ -93,13 +99,61 @@ export const liveRuntime: DebuggerRuntime = {
 export function extractParamNames(text: string, procName: string): string[] {
   if (!procName) return [];
   const esc = procName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const re = new RegExp(`\\b(?:PROCEDURE|FUNCTION)\\s+"?${esc}"?\\s*\\(([^)]*)\\)`, 'i');
-  const m = re.exec(text);
-  if (!m) return [];
-  return m[1]
-    .split(',')
-    .map((p) => p.trim().split(/\s+/)[0].replace(/^"|"$/g, ''))
+  const decl = new RegExp(`\\b(?:PROCEDURE|FUNCTION)\\s+"?${esc}"?\\s*\\(`, 'i').exec(text);
+  if (!decl) return [];
+  const open = decl.index + decl[0].length - 1;
+  const close = matchingParen(text, open);
+  if (close < 0) return [];
+  return splitTopLevel(text.slice(open + 1, close))
+    .map((p) => (p.trim().split(/\s+/)[0] ?? '').replace(/^"|"$/g, ''))
     .filter((n) => n && !/^(IN|OUT|IN\s+OUT|NOCOPY)$/i.test(n));
+}
+
+/** Índice do `)` que fecha o `(` em `open`, respeitando strings e aninhamento. */
+function matchingParen(text: string, open: number): number {
+  let depth = 0;
+  let quote: string | null = null;
+  for (let i = open; i < text.length; i++) {
+    const c = text[i];
+    if (quote) {
+      if (c === quote) {
+        if (text[i + 1] === quote) i++;
+        else quote = null;
+      }
+      continue;
+    }
+    if (c === "'" || c === '"') quote = c;
+    else if (c === '(') depth++;
+    else if (c === ')' && --depth === 0) return i;
+  }
+  return -1;
+}
+
+/** Divide a lista de parâmetros só nas vírgulas de nível 0. */
+function splitTopLevel(params: string): string[] {
+  const out: string[] = [];
+  let depth = 0;
+  let quote: string | null = null;
+  let start = 0;
+  for (let i = 0; i < params.length; i++) {
+    const c = params[i];
+    if (quote) {
+      if (c === quote) {
+        if (params[i + 1] === quote) i++;
+        else quote = null;
+      }
+      continue;
+    }
+    if (c === "'" || c === '"') quote = c;
+    else if (c === '(') depth++;
+    else if (c === ')') depth--;
+    else if (c === ',' && depth === 0) {
+      out.push(params.slice(start, i));
+      start = i + 1;
+    }
+  }
+  out.push(params.slice(start));
+  return out;
 }
 
 // ---------------------------------------------------------------------------
@@ -127,9 +181,10 @@ export function enclosingSubprogramName(text: string, line: number): string | un
   const lines = text.split(/\r?\n/);
   const start = Math.min(Math.max(1, line), lines.length) - 1;
   for (let i = start; i >= 0; i -= 1) {
+    const line = lines[i]!;
     const m =
       /\b(?:procedure|function)\s+"?([A-Za-z][\w$#]*)"?\s*(?:\(|\breturn\b|\bis\b|\bas\b)/i.exec(
-        lines[i],
+        line,
       );
     if (m) return m[1];
   }
@@ -378,7 +433,13 @@ export class UtplsqlDebugAdapter implements vscode.DebugAdapter {
         }
       }
     } catch (e) {
-      logger.debug('unitLineOffset falhou', { unit: key, error: String(e) });
+      logger.debug('unitLineOffset falhou', {
+        unit: key,
+        error: redactConnection(
+          e instanceof Error ? e.message : String(e),
+          this.config?.connection ?? '',
+        ),
+      });
       offset = 0;
     }
     this.offsetCache.set(key, offset);
@@ -427,6 +488,7 @@ export class UtplsqlDebugAdapter implements vscode.DebugAdapter {
         id = await this.setAlignedBreakpoint(target);
         verified = id >= 0;
       } catch {
+        // Alvo inválido: o breakpoint fica não verificado (o DAP reporta).
         verified = false;
       }
       const dapId = ++this.seq;
@@ -452,14 +514,14 @@ export class UtplsqlDebugAdapter implements vscode.DebugAdapter {
         throw new Error(t(getExtensionLocale(), 'debug.noConnection'));
       }
       const codes = await loadBindCodes();
-      this.debuggeeClient = new DbmsDebugClient(this.debuggeeConn, codes);
+      this.debuggeeClient = new DbmsDebugClient(this.debuggeeConn, codes, this.config?.connection);
       this.sessionId = await this.debuggeeClient.debugOn();
 
       this.debuggerConn = await this.runtime.acquireConnection();
       if (!this.debuggerConn) {
         throw new Error(t(getExtensionLocale(), 'debug.controlFail'));
       }
-      this.debuggerClient = new DbmsDebugClient(this.debuggerConn, codes);
+      this.debuggerClient = new DbmsDebugClient(this.debuggerConn, codes, this.config?.connection);
       const attached = await this.debuggerClient.attachSession(this.sessionId, 30);
       if (!attached) {
         throw new Error(t(getExtensionLocale(), 'debug.attachFail'));
@@ -498,7 +560,10 @@ export class UtplsqlDebugAdapter implements vscode.DebugAdapter {
       this.entryReady = true;
       this.trySendEntryStop();
     } catch (e) {
-      const msg = e instanceof Error ? e.message : String(e);
+      const msg = redactConnection(
+        e instanceof Error ? e.message : String(e),
+        this.config?.connection ?? '',
+      );
       this.sendEvent('output', { category: 'console', output: `${msg}\n` });
       this.sendEvent('terminated', {});
       void this.teardown();
@@ -530,7 +595,10 @@ export class UtplsqlDebugAdapter implements vscode.DebugAdapter {
     try {
       await this.runtime.runTest(this.debuggeeConn, cfg.packageName, cfg.testName);
     } catch (e) {
-      this.runFailure = e instanceof Error ? e.message : String(e);
+      this.runFailure = redactConnection(
+        e instanceof Error ? e.message : String(e),
+        this.config?.connection ?? '',
+      );
       this.runFailurePromise.resolve();
     }
   }
@@ -573,7 +641,10 @@ export class UtplsqlDebugAdapter implements vscode.DebugAdapter {
       }
       await this.reportStop(status);
     } catch (e) {
-      const msg = e instanceof Error ? e.message : String(e);
+      const msg = redactConnection(
+        e instanceof Error ? e.message : String(e),
+        this.config?.connection ?? '',
+      );
       this.sendEvent('output', { category: 'stderr', output: `${msg}\n` });
       this.sendEvent('terminated', {});
       void this.teardown();
@@ -636,7 +707,13 @@ export class UtplsqlDebugAdapter implements vscode.DebugAdapter {
       // DAP exige `variablesReference` (0 = folha), senão o VSCode mostra
       // "Invalid variable attributes".
       return vars.map((v) => ({ ...v, variablesReference: 0 }));
-    } catch {
+    } catch (e) {
+      logger.debug('debugger.readVariables: falha ao ler variáveis', {
+        error: redactConnection(
+          e instanceof Error ? e.message : String(e),
+          this.config?.connection ?? '',
+        ),
+      });
       return [];
     }
   }

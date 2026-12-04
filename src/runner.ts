@@ -1,16 +1,12 @@
 import * as vscode from 'vscode';
 import { getExtensionLocale, readConfig, resolveConnection } from './config';
-import { offerCoverageHtmlReport } from './coverage';
+import { offerCoverageHtmlReport, reportCoverageOfferFailure } from './coverage';
 import { formatUserError } from './errors';
 import { t } from './i18n';
 import { logger } from './logger';
 import { resolveRunRoots } from './matching';
-import {
-  beginOracleActivity,
-  executeRunOracle,
-  type OracleRunOptions,
-  RunAbortedError,
-} from './oracleRunner';
+import { beginOracleActivity } from './oraclePool';
+import { executeRunOracle, type OracleRunOptions, RunAbortedError } from './oracleRunner';
 import { setupValidator } from './quickfix';
 import type { RunEventBus } from './runEvents';
 import { selectRunStrategy } from './runStrategy';
@@ -100,7 +96,7 @@ export function deriveLastRun(
   const tests = metas.filter((m) => m.kind === 'test');
   const suites = metas.filter((m) => m.kind === 'suite');
   if (tests.length === 1 && suites.length === 0) {
-    const t = tests[0];
+    const t = tests[0]!;
     return {
       type: 'test',
       uri: t.uri,
@@ -110,10 +106,11 @@ export function deriveLastRun(
     };
   }
   if (suites.length === 1 && tests.length === 0) {
-    return { type: 'suite', uri: suites[0].uri, packageName: suites[0].packageName, coverage };
+    const suite = suites[0]!;
+    return { type: 'suite', uri: suite.uri, packageName: suite.packageName, coverage };
   }
   if (tests.length === 0 && suites.length === 0) return { type: 'all', coverage };
-  const first = suites[0] ?? tests[0];
+  const first = suites[0] ?? tests[0]!;
   return { type: 'file', uri: first.uri, coverage };
 }
 
@@ -315,7 +312,7 @@ export async function executeRun(
     // run.end(), então nunca segura o spinner do Test Explorer.
     if (htmlReportPath) {
       bus?.emit({ type: 'coverage:html:written', path: htmlReportPath });
-      void offerCoverageHtmlReport(htmlReportPath);
+      void offerCoverageHtmlReport(htmlReportPath).catch(reportCoverageOfferFailure);
     }
     // PRD-101: run/cobertura/export cobrem a atividade; fecha o pool ocioso.
     await activity.end();

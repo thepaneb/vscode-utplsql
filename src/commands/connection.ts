@@ -25,6 +25,7 @@ export function registerConnectionCommands(
           ((mod as Record<string, unknown>).default as typeof import('oracledb')) ??
           (mod as typeof import('oracledb'));
       } catch {
+        // Driver ausente: reportado ao usuário; não há o que logar.
         vscode.window.showErrorMessage(t(getExtensionLocale(), 'common.oracledbMissing'));
         return;
       }
@@ -68,6 +69,7 @@ export function registerConnectionCommands(
           ((mod as Record<string, unknown>).default as typeof import('oracledb')) ??
           (mod as typeof import('oracledb'));
       } catch {
+        // Driver ausente: reportado ao usuário; não há o que logar.
         vscode.window.showErrorMessage(t(getExtensionLocale(), 'common.oracledbMissing'));
         return;
       }

@@ -16,8 +16,8 @@ export function euroPreservedFromDump(dump: unknown): boolean {
   const text = Array.isArray(dump) ? String(dump?.[0] ?? '') : String(dump ?? '');
   const m = text.match(/len=(\d+):\s*([0-9,\s]+)/i);
   if (!m) return false;
-  const len = Number.parseInt(m[1], 10);
-  const bytes = m[2]
+  const len = Number.parseInt(m[1] ?? '', 10);
+  const bytes = (m[2] ?? '')
     .split(',')
     .map((b) => Number.parseInt(b, 10))
     .filter((n) => Number.isFinite(n));
