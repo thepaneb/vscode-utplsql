@@ -8,7 +8,7 @@ versao: "0.23.0"
 data: "2026-11-07"
 autor: "Gil Cleber Barboza"
 verificado: "2026-11-07"
-regras: ["BR-PERF-001", "BR-QUAL-005"]
+regras: ["BR-PERF-001", "BR-PERF-002", "BR-QUAL-005"]
 docs: ["CHANGELOG", "wiki/Architecture.md"]
 tags: [prd]
 ---
@@ -198,12 +198,14 @@ Regras criadas/ajustadas nesta versão:
 
 - [[BR-PERF-001 - Bundle tem budget de tamanho no CI|BR-PERF-001]] — RF8
   (`implementacao:` + `testes:`).
+- [[BR-PERF-002 - Harness de performance mede fases reais e falha em regressao|BR-PERF-002]]
+  — RF1 (`implementacao:` + `testes:`); o harness mede o `executeRunOracle` real
+  e o budget roda no workflow `Performance`.
 - [[BR-QUAL-005 - tsconfig estrito separa producao e testes|BR-QUAL-005]] — RF6
   (`implementacao:` + `testes:`); produção estrita e testes no config separado
   até a migração de follow-up.
-- As demais RFs (tsconfig nos testes e split do `oracleRunner`/`scripts/lib`)
-  seguem em follow-up; as regras `BR-PERF-*`/`BR-QUAL-*` correspondentes entram
-  quando a fatia for concluída.
+- As demais RFs (split do `oracleRunner`/`scripts/lib`) seguem em follow-up; as
+  regras correspondentes entram quando a fatia for concluída.
 
 ## Impacto nas docs
 
@@ -215,9 +217,10 @@ Regras criadas/ajustadas nesta versão:
 
 <!-- brain:auto:start:conexoes -->
 - 🗺️ [[MOC - PRDs]]
-- 📐 Regras: [[BR-PERF-001 - Bundle tem budget de tamanho no CI|BR-PERF-001]] · [[BR-QUAL-005 - tsconfig estrito separa producao e testes|BR-QUAL-005]]
+- 📐 Regras: [[BR-PERF-001 - Bundle tem budget de tamanho no CI|BR-PERF-001]] · [[BR-PERF-002 - Harness de performance mede fases reais e falha em regressao|BR-PERF-002]] · [[BR-QUAL-005 - tsconfig estrito separa producao e testes|BR-QUAL-005]]
 - 🔗 PRDs relacionados: [[prd-115-split-i18n-locales|PRD-115]] · [[prd-126-branch-coverage-cli-tests|PRD-126]] · [[prd-129-orchestration-strategy|PRD-129]] · [[prd-130-config-validation-typed-errors|PRD-130]] · [[prd-131-discovery-resilience-cache|PRD-131]] · [[prd-139-state-store-slicing-lru|PRD-139]]
 - ⚙️ Pipelines: [[PIPE-ci - CI|PIPE-ci]]
+- 🎯 RF1 — Harness de perf real → [[BR-PERF-002 - Harness de performance mede fases reais e falha em regressao|BR-PERF-002]]
 - 🎯 RF6 — `tsconfig` estrito incremental → [[BR-QUAL-005 - tsconfig estrito separa producao e testes|BR-QUAL-005]]
 - 🎯 RF8 — Orçamento de bundle → [[BR-PERF-001 - Bundle tem budget de tamanho no CI|BR-PERF-001]]
 - 🚀 ⬅️ release anterior: [[prd-115-split-i18n-locales|PRD-115 (0.22.0)]] · ➡️ próxima release: [[prd-121-auditable-package-sourcemap|PRD-121 (0.24.0)]]

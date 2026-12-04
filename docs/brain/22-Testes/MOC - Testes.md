@@ -111,6 +111,7 @@ SORT id ASC
 - [[TST - packageTarget.test.ts]] — `TST-packageTarget.test.ts`
 - [[TST - pathContainment.test.ts]] — `TST-pathContainment.test.ts`
 - [[TST - perf.test.ts]] — `TST-perf.test.ts`
+- [[TST - perfBudget.test.ts]] — `TST-perfBudget.test.ts`
 - [[TST - perfFixture.test.ts]] — `TST-perfFixture.test.ts`
 - [[TST - perfHarness.test.ts]] — `TST-perfHarness.test.ts`
 - [[TST - plsqlDeclarations.test.ts]] — `TST-plsqlDeclarations.test.ts`
