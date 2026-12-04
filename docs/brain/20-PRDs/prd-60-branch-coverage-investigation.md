@@ -2,13 +2,13 @@
 tipo: prd
 id: PRD-60
 aliases: [PRD-60]
-status: in-progress
+status: completed
 titulo: "Cobertura de branch (investigação de viabilidade)"
 versao: "0.23.0"
 data: "2026-09-06"
 autor: "Gil Cleber Barboza"
 versao_titulo: "0.23.0 — Qualidade e performance"
-verificado: 2026-12-03
+verificado: 2026-12-04
 regras: ["BR-COB-005"]
 docs: ["CHANGELOG", "README", "functional/04-code-coverage.md", "wiki/Coverage.md"]
 tags: [prd]

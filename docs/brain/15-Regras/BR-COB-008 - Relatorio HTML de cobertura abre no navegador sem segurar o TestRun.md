@@ -8,7 +8,7 @@ status: ativo
 severidade: alta
 fonte: codigo
 verificado: 2026-10-20
-implementacao: ["src/coverage.ts:85", "src/coverage.ts:93", "src/coverage.ts:106", "src/coverage.ts:117", "src/oracleRunner.ts:622", "src/oracleRunner.ts:682", "src/oracleRunner.ts:921", "src/oracleRunner.ts:1012", "src/runner.ts:193", "src/runner.ts:243", "package.json:212"]
+implementacao: ["src/coverage.ts:85", "src/coverage.ts:93", "src/coverage.ts:106", "src/coverage.ts:117", "src/oracleRunner.ts:622", "src/oracleRunner.ts:682", "src/oracleRunner.ts:921", "src/oracleRunner.ts:626", "src/runner.ts:193", "src/runner.ts:243", "package.json:212"]
 testes: ["src/test/unit/coverageHtml.test.ts", "src/test/unit/oracleRunner.test.ts", "src/test/unit/runner.test.ts", "src/test/integration/v017-features.test.ts"]
 prds: ["PRD-108"]
 requisitos: ["PRD-108/RF1", "PRD-108/RF2", "PRD-108/RF3", "PRD-108/RF4", "PRD-108/RNF1", "PRD-108/RNF2"]

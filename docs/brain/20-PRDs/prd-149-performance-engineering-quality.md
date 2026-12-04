@@ -2,12 +2,12 @@
 tipo: prd
 id: PRD-149
 aliases: [PRD-149]
-status: in-progress
+status: completed
 titulo: "Performance mensurável e qualidade de engenharia"
 versao: "0.23.0"
 data: "2026-11-07"
 autor: "Gil Cleber Barboza"
-verificado: "2026-11-07"
+verificado: 2026-12-04
 regras: ["BR-ARCH-004", "BR-PERF-001", "BR-PERF-002", "BR-QUAL-005"]
 docs: ["CHANGELOG", "wiki/Architecture.md"]
 tags: [prd]
@@ -211,8 +211,9 @@ Regras criadas/ajustadas nesta versão:
 - [[BR-ARCH-004 - Orquestrador separa conexao, pool e schema; scripts usam lib comum|BR-ARCH-004]]
   — RF7 (`implementacao:` + `testes:`); `oracleRunner` mantém o contrato público
   e os módulos extraídos concentram pool/schema/conexão.
-- As demais RFs seguem em follow-up; as regras correspondentes entram quando a
-  fatia for concluída.
+- RFs concluídas nesta versão; a migração das flags estritas nos testes fica em
+  follow-up.
+- RNFs sem regra: RNF1, RNF2, RNF3 (suíte/cobertura verdes, sem dependência nova e números no CHANGELOG).
 
 ## Impacto nas docs
 

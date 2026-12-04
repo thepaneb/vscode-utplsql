@@ -2,13 +2,13 @@
 tipo: prd
 id: PRD-126
 aliases: [PRD-126]
-status: in-progress
+status: completed
 titulo: "Cobertura de branches nos módulos críticos e CLIs de release"
 versao: "0.23.0"
 data: "2026-10-29"
 autor: "Gil Cleber Barboza"
 versao_titulo: "0.23.0 — Docs e qualidade residual"
-verificado: "2026-10-29"
+verificado: 2026-12-04
 regras: ["BR-QUAL-001"]
 docs: ["CHANGELOG", "wiki/Contributing.md"]
 tags: [prd]
@@ -238,7 +238,6 @@ registra na 0.23.0. Na conclusão, cada superfície cita `PRD-126` ou
 - 🗺️ [[MOC - PRDs]]
 - 📐 Regras: [[BR-QUAL-001 - Thresholds de cobertura (c8) sao globais e bloqueiam o CI|BR-QUAL-001]]
 - 🔗 PRDs relacionados: [[prd-04-expand-tests|PRD-04]] · [[prd-113-lint-scope|PRD-113]] · [[prd-114-vscode-stub-modernization|PRD-114]] · [[prd-116-direct-module-tests|PRD-116]]
-- 🔗 Mesma versão (0.23.0): [[prd-97-doc-no-site|PRD-97]] · [[prd-99-brain-reuse|PRD-99]] · [[prd-112-error-handling-audit|PRD-112]] · [[prd-116-direct-module-tests|PRD-116]] · [[prd-117-split-script-property-tests|PRD-117]]
 - 🎯 RNF4 — Cobertura medida no c8 com source maps, sem `/* c8 ignore */` novo. → [[BR-QUAL-001 - Thresholds de cobertura (c8) sao globais e bloqueiam o CI|BR-QUAL-001]]
 - 🚀 ⬅️ release anterior: [[prd-115-split-i18n-locales|PRD-115 (0.22.0)]] · ➡️ próxima release: [[prd-121-auditable-package-sourcemap|PRD-121 (0.24.0)]]
 <!-- brain:auto:end -->

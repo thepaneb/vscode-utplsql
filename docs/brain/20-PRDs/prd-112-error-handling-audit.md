@@ -2,13 +2,13 @@
 tipo: prd
 id: PRD-112
 aliases: [PRD-112]
-status: in-progress
+status: completed
 titulo: "Auditoria de tratamento de erros: `catch` silenciosos e robustez"
 versao: "0.23.0"
 data: "2026-10-10"
 autor: "Gil Cleber Barboza"
 versao_titulo: "0.23.0 — Docs e qualidade residual"
-verificado: 2026-12-03
+verificado: 2026-12-04
 regras: ["BR-CONN-020", "BR-LOG-003"]
 docs: ["CHANGELOG", "wiki/Troubleshooting.md"]
 tags: [prd]
@@ -212,7 +212,6 @@ skill `release`).
 - 🗺️ [[MOC - PRDs]]
 - 📐 Regras: [[BR-CONN-020 - Credencial é redigida em todo log do ciclo de conexão|BR-CONN-020]] · [[BR-LOG-003 - Catch best-effort registra a causa ou justifica a supressao|BR-LOG-003]]
 - 🔗 PRDs relacionados: [[prd-66-connection-robustness-logging|PRD-66]] · [[prd-102-trace-and-perf-instrumentation|PRD-102]]
-- 🔗 Mesma versão (0.23.0): [[prd-97-doc-no-site|PRD-97]] · [[prd-99-brain-reuse|PRD-99]] · [[prd-116-direct-module-tests|PRD-116]] · [[prd-117-split-script-property-tests|PRD-117]] · [[prd-126-branch-coverage-cli-tests|PRD-126]]
 - 🎯 RF1 — Inventário e classificação → [[BR-LOG-003 - Catch best-effort registra a causa ou justifica a supressao|BR-LOG-003]]
 - 🎯 RF2 — Padronização → [[BR-LOG-003 - Catch best-effort registra a causa ou justifica a supressao|BR-LOG-003]]
 - 🎯 RF3 — Critério documentado → [[BR-LOG-003 - Catch best-effort registra a causa ou justifica a supressao|BR-LOG-003]]
