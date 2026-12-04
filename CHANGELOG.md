@@ -34,7 +34,7 @@
   a follow-up); `oracleRunner` was split into connection/pool/schema modules and
   scripts share `scripts/lib/{pkg,git}`; the bundle budget is enforced at
   1,000,000 bytes.
-- **Quality gates**: 2,087 passing unit tests (4 DB-only skips), 98.2% line and
+- **Quality gates**: 2,088 passing unit tests (4 DB-only skips), 98.2% line and
   94.0% branch coverage, `brain:ci`/`docs:check`/`docs:features-check` green.
 
 ## 0.22.0

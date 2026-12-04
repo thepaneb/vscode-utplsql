@@ -105,7 +105,7 @@ SORT id ASC
 - [[BR-EXEC-004 - Prefixo de schema utPLSQL descoberto via ALL_SYNONYMS]] — `BR-EXEC-004`
 - [[BR-EXEC-005 - Buffer de saída é limpo antes de cada run]] — `BR-EXEC-005`
 - [[BR-EXEC-006 - Reporters gravam na mesma UT_OUTPUT_BUFFER_TMP; CLOB não é usada]] — `BR-EXEC-006`
-- [[BR-EXEC-007 - Poll do buffer a cada 200ms por message_id incremental]] — `BR-EXEC-007`
+- [[BR-EXEC-007 - Poll adaptativo do buffer por message_id incremental]] — `BR-EXEC-007`
 - [[BR-EXEC-008 - Roteamento por output_id separa console XML e HTML]] — `BR-EXEC-008`
 - [[BR-EXEC-009 - Separação do XML de cobertura do XML JUnit no mesmo buffer]] — `BR-EXEC-009`
 - [[BR-EXEC-010 - Cancelamento dispara conn.break() nas duas conexões]] — `BR-EXEC-010`

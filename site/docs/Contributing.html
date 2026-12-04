@@ -135,7 +135,10 @@ npm run compile
 ├── src/
 │   ├── extension.ts         ← orchestrator (entry point)
 │   ├── runner.ts            ← executeRun + applyResults/applyCoverage wrappers
-│   ├── oracleRunner.ts      ← executeRunOracle (streaming + pool) + utPLSQL schema discovery
+│   ├── oracleRunner.ts      ← executeRunOracle (streaming orchestration)
+│   ├── oracleConnection.ts  ← connection string/TNS/user
+│   ├── oraclePool.ts        ← pool lifecycle/activity
+│   ├── oracleSchema.ts      ← schema discovery, reporters and annotation cache
 │   ├── results.ts           ← canonical result/coverage functions (PRD-44)
 │   ├── config.ts            ← settings + env vars reading + resolveConnection
 │   ├── connectionProfiles.ts ← connection profile CRUD + picker

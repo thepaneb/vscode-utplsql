@@ -71,7 +71,7 @@
 </aside>
     <main class="doc"><!-- GENERATED FROM docs/brain/70-Wiki/Performance.md — DO NOT EDIT -->
 <h1 id="performance-and-tracing">Performance and tracing</h1>
-<!-- prd:PRD-102 -->
+<!-- prd:PRD-102 --> <!-- prd:PRD-149 -->
 <p>The extension keeps tracing and performance measurement <strong>opt-in</strong>. Both are
 off by default and have negligible overhead when disabled.</p>
 <h2 id="trace">Trace</h2>
@@ -103,7 +103,7 @@ enabled by <code>UTPLSQL_DEBUG=1</code>.</p>
 </tr>
 <tr>
 <td><code>poll</code></td>
-<td>200 ms buffer polling (documentation/JUnit/Cobertura/HTML)</td>
+<td>adaptive buffer polling (immediate first query, 50→500 ms) for documentation/JUnit/Cobertura/HTML</td>
 </tr>
 <tr>
 <td><code>parseXml</code></td>
@@ -115,6 +115,10 @@ enabled by <code>UTPLSQL_DEBUG=1</code>.</p>
 JSON line</strong> to that file (absolute, or relative to the first workspace folder).
 The file is created on demand; <code>test-results/perf-report.jsonl</code> is
 git-ignored and used by the performance harness.</p>
+<p>The <strong>Performance</strong> workflow (weekly/dispatch) runs the harness with a database
+fixture and compares the phase samples with <code>src/test/perf/perf-baseline.json</code>
+(3× tolerance). It fails when a phase exceeds its budget; the bundle has a
+separate 1,000,000-byte budget in <code>npm run bundle:check</code>.</p>
 <h2 id="safety">Safety</h2>
 <p>Tracing and performance samples never include passwords or unmasked connection
 strings (<code>SEC-002</code>, <code>BR-CONN-020</code>). A write failure in the report file becomes a
