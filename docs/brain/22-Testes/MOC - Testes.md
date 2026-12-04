@@ -31,6 +31,7 @@ SORT id ASC
 - [[TST - brainBuild.test.ts]] — `TST-brainBuild.test.ts`
 - [[TST - brainRules.test.ts]] — `TST-brainRules.test.ts`
 - [[TST - brainScripts.test.ts]] — `TST-brainScripts.test.ts`
+- [[TST - bundleBudget.test.ts]] — `TST-bundleBudget.test.ts`
 - [[TST - catchConvention.test.ts]] — `TST-catchConvention.test.ts`
 - [[TST - charset.test.ts]] — `TST-charset.test.ts`
 - [[TST - charsetSupport.test.ts]] — `TST-charsetSupport.test.ts`

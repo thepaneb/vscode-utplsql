@@ -146,6 +146,16 @@ test('dependabot: npm + github-actions semanal, com grupos minor/patch', () => {
   assert.match(text, /- patch/);
 });
 
+test('bundle: budget roda no CI depois do bundle', () => {
+  const text = readWorkflow('ci.yml');
+  assert.match(text, /npm run bundle\b/);
+  assert.match(text, /npm run bundle:check/);
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')) as {
+    scripts: Record<string, string>;
+  };
+  assert.match(pkg.scripts['bundle:check'], /bundle-budget\.cjs/);
+});
+
 test('audit: gate de produção no package.json, CI e publish', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')) as {
     scripts: Record<string, string>;

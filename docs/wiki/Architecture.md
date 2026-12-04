@@ -173,7 +173,9 @@ Requires a real Oracle database + `UTPLSQL_CONN` defined in `.env`.
 `ci.yml` runs the unit build on Ubuntu with Node **24/26** (docs/brain/audit
 gates only on 24) and a `unit-windows` job (Node 24) covering
 `compile`/`lint`/`typecheck`/`test:unit`, so path and CRLF behavior is exercised
-on Windows too (PRD-149 RF5). <!-- prd:PRD-149 -->
+on Windows too (PRD-149 RF5). The Linux Node 24 job also runs `npm run bundle` +
+`npm run bundle:check`, enforcing the 1.000.000-byte budget on
+`dist/extension.mjs` (PRD-149 RF8 / BR-PERF-001). <!-- prd:PRD-149 -->
 
 ## Result → test mapping
 

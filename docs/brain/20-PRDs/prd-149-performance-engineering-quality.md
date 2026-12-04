@@ -8,7 +8,7 @@ versao: "0.23.0"
 data: "2026-11-07"
 autor: "Gil Cleber Barboza"
 verificado: "2026-11-07"
-regras: []
+regras: ["BR-PERF-001"]
 docs: ["CHANGELOG", "wiki/Architecture.md"]
 tags: [prd]
 ---
@@ -190,9 +190,13 @@ Nenhuma setting nova obrigatória. Se o poll adaptativo precisar de controle,
 
 ## 12. Impacto no cérebro
 
-Criar/ajustar regras `BR-PERF-*` (orçamento de poll/cobertura/bundle) e
-`BR-QUAL-*` (CI Windows/tsconfig) com `prds: ["PRD-149"]`, `implementacao:` e
-`testes:`. Se alguma RF não gerar regra, registrar **nenhuma** e justificar.
+Regras criadas/ajustadas nesta versão:
+
+- [[BR-PERF-001 - Bundle tem budget de tamanho no CI|BR-PERF-001]] — RF8
+  (`implementacao:` + `testes:`).
+- As demais RFs (harness, poll, cobertura, Windows, tsconfig, split) seguem em
+  follow-up; as regras `BR-PERF-*`/`BR-QUAL-*` correspondentes entram quando a
+  fatia for concluída.
 
 ## Impacto nas docs
 
@@ -204,7 +208,9 @@ Criar/ajustar regras `BR-PERF-*` (orçamento de poll/cobertura/bundle) e
 
 <!-- brain:auto:start:conexoes -->
 - 🗺️ [[MOC - PRDs]]
+- 📐 Regras: [[BR-PERF-001 - Bundle tem budget de tamanho no CI|BR-PERF-001]]
 - 🔗 PRDs relacionados: [[prd-115-split-i18n-locales|PRD-115]] · [[prd-126-branch-coverage-cli-tests|PRD-126]] · [[prd-129-orchestration-strategy|PRD-129]] · [[prd-130-config-validation-typed-errors|PRD-130]] · [[prd-131-discovery-resilience-cache|PRD-131]] · [[prd-139-state-store-slicing-lru|PRD-139]]
 - ⚙️ Pipelines: [[PIPE-ci - CI|PIPE-ci]]
+- 🎯 RF8 — Orçamento de bundle → [[BR-PERF-001 - Bundle tem budget de tamanho no CI|BR-PERF-001]]
 - 🚀 ⬅️ release anterior: [[prd-115-split-i18n-locales|PRD-115 (0.22.0)]] · ➡️ próxima release: [[prd-121-auditable-package-sourcemap|PRD-121 (0.24.0)]]
 <!-- brain:auto:end -->
