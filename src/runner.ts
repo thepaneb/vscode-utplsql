@@ -100,7 +100,7 @@ export function deriveLastRun(
   const tests = metas.filter((m) => m.kind === 'test');
   const suites = metas.filter((m) => m.kind === 'suite');
   if (tests.length === 1 && suites.length === 0) {
-    const t = tests[0];
+    const t = tests[0]!;
     return {
       type: 'test',
       uri: t.uri,
@@ -110,10 +110,11 @@ export function deriveLastRun(
     };
   }
   if (suites.length === 1 && tests.length === 0) {
-    return { type: 'suite', uri: suites[0].uri, packageName: suites[0].packageName, coverage };
+    const suite = suites[0]!;
+    return { type: 'suite', uri: suite.uri, packageName: suite.packageName, coverage };
   }
   if (tests.length === 0 && suites.length === 0) return { type: 'all', coverage };
-  const first = suites[0] ?? tests[0];
+  const first = suites[0] ?? tests[0]!;
   return { type: 'file', uri: first.uri, coverage };
 }
 

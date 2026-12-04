@@ -99,6 +99,10 @@ Otimizar antes disso é arriscado. Além disso:
   PRs pequenos.
 - `exactOptionalPropertyTypes` e `noImplicitOverride` ficam para avaliação
   posterior, com PRD própria se o custo for alto.
+- **Status (2026-12-04):** flags ligadas no código de produção via
+  `tsconfig.json`; 86 erros corrigidos. Os testes usam `tsconfig.test.json` com
+  as duas flags desligadas nesta fase (584 erros medidos, majoritariamente
+  `TS2532`/`TS18048`); a migração fica em follow-up.
 
 ### RF7 — Fatiar o restante de `oracleRunner.ts` e `scripts/lib`
 
@@ -182,9 +186,12 @@ Regras criadas/ajustadas nesta versão:
 
 - [[BR-PERF-001 - Bundle tem budget de tamanho no CI|BR-PERF-001]] — RF8
   (`implementacao:` + `testes:`).
-- As demais RFs (harness, poll, cobertura, Windows, tsconfig, split) seguem em
-  follow-up; as regras `BR-PERF-*`/`BR-QUAL-*` correspondentes entram quando a
-  fatia for concluída.
+- [[BR-QUAL-005 - tsconfig estrito separa producao e testes|BR-QUAL-005]] — RF6
+  (`implementacao:` + `testes:`); produção estrita e testes no config separado
+  até a migração de follow-up.
+- As demais RFs (tsconfig nos testes e split do `oracleRunner`/`scripts/lib`)
+  seguem em follow-up; as regras `BR-PERF-*`/`BR-QUAL-*` correspondentes entram
+  quando a fatia for concluída.
 
 ## Impacto nas docs
 

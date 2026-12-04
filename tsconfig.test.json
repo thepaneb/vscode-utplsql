@@ -1,0 +1,13 @@
+{
+  // Testes compilam com as flags estritas de índice desligadas nesta fase
+  // (PRD-149 RF6); o código de produção usa o tsconfig.json estrito.
+  // O custo medido para ligar `noUncheckedIndexedAccess` nos testes foi de 584
+  // erros em 2026-12-04; a migração fica para a PRD de follow-up.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noUncheckedIndexedAccess": false,
+    "noUnusedLocals": false
+  },
+  "include": ["src/test/**/*.ts"],
+  "exclude": ["node_modules", ".vscode-test"]
+}

@@ -139,10 +139,12 @@ export function parseExpectedActual(message: string): ExpectedActual {
 
   const values: ExpectedActual = {};
   for (let i = 0; i < matches.length; i++) {
-    const from = matches[i].valueStart;
-    const to = i + 1 < matches.length ? matches[i + 1].labelStart : message.length;
+    const current = matches[i]!;
+    const next = matches[i + 1];
+    const from = current.valueStart;
+    const to = next ? next.labelStart : message.length;
     const value = trimValue(message.slice(from, to));
-    if (values[matches[i].key] === undefined) values[matches[i].key] = value;
+    if (values[current.key] === undefined) values[current.key] = value;
   }
 
   if (values.expected === undefined || values.actual === undefined) return {};
@@ -170,10 +172,11 @@ export function parseStackFrames(body: string): StackFrame[] | undefined {
   // biome-ignore lint/suspicious/noAssignInExpressions: idiomatic regex loop
   while ((match = regex.exec(body)) !== null) {
     const obj = match[1] ?? match[3] ?? match[4];
-    if (obj) {
+    const lineNumber = Number.parseInt(match[5] ?? '', 10);
+    if (obj && Number.isFinite(lineNumber)) {
       frames.push({
         objectName: obj,
-        line: parseInt(match[5], 10),
+        line: lineNumber,
       });
     }
   }

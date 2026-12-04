@@ -54,7 +54,8 @@ function resolveFolder(
       bestLen = len;
     }
   }
-  return best ?? folders[0];
+  const fallback = folders[0]!;
+  return best ?? fallback;
 }
 
 export function parseSuite(uri: vscode.Uri, text: string): ParsedSuite | null {
@@ -116,7 +117,7 @@ function normalizeFsPath(p: string): string {
 
 /** Letra de drive (`c:`) já normalizada, ou undefined em paths POSIX. */
 function driveOf(normPath: string): string | undefined {
-  return /^([a-zA-Z]:)/.exec(normPath)?.[1].toLowerCase();
+  return /^([a-zA-Z]:)/.exec(normPath)?.[1]?.toLowerCase();
 }
 
 export function extractSchemaFromPath(
@@ -367,8 +368,10 @@ export function mapSuitesInfoToSuiteFiles(
 
   const results: SuiteFile[] = [];
   for (const list of byPackage.values()) {
-    const owner = list[0].owner;
-    const packageName = list[0].packageName;
+    const first = list[0];
+    if (!first) continue;
+    const owner = first.owner;
+    const packageName = first.packageName;
     const suiteRow = list.find((r) => r.itemType === 'suite');
     if (suiteRow?.disabled) continue;
 

@@ -60,7 +60,8 @@ export function lastSegment(classname: string): string {
  */
 export function packageFromFrameObject(objectName: string): string {
   const segments = objectName.split('.');
-  return segments[segments.length <= 2 ? segments.length - 1 : segments.length - 2];
+  const index = segments.length <= 2 ? segments.length - 1 : segments.length - 2;
+  return segments[index]!;
 }
 
 /** Schema do frame quando qualificado (`SCHEMA.PACKAGE.PROCEDURE` → SCHEMA). */

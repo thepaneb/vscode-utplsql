@@ -63,12 +63,17 @@ async function databaseSource(locale: ExtensionLocale): Promise<ResolvedSource |
   if (!input) return undefined;
 
   const parts = input.split('.').filter(Boolean);
-  const schema = parts.length > 1 ? parts[0].toUpperCase() : '';
-  const object = (parts.length > 1 ? parts.slice(1).join('.') : parts[0]).toUpperCase();
+  const first = parts[0];
+  if (!first) return undefined;
+  const rest = parts.slice(1);
+  const schema = rest.length > 0 ? first.toUpperCase() : '';
+  const object = (rest.length > 0 ? rest.join('.') : first).toUpperCase();
   const text = await fetchDbObjectSource(virtualSourceUri(schema, object, 'pks'));
   if (!text.trim()) return undefined;
 
-  return { objectName: object, text, dir: folders[0].uri };
+  const folder = folders[0];
+  if (!folder) return undefined;
+  return { objectName: object, text, dir: folder.uri };
 }
 
 async function fileExists(uri: vscode.Uri): Promise<boolean> {
