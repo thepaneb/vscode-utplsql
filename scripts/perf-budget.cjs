@@ -159,7 +159,8 @@ function run(argv = process.argv.slice(2)) {
     console.log(`OK: baseline gravado em ${path.relative(REPO, options.baseline)}`);
     return { summary, baseline, result: { rows: [], failures: [] } };
   }
-  if (!samples.length) throw new Error(`sem amostras em ${options.report}; rode o harness primeiro`);
+  if (!samples.length)
+    throw new Error(`sem amostras em ${options.report}; rode o harness primeiro`);
   if (!fs.existsSync(options.baseline)) {
     throw new Error(`baseline ausente: ${path.relative(REPO, options.baseline)}`);
   }

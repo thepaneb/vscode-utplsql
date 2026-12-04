@@ -5,39 +5,34 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { test } from 'node:test';
 
-const {
-  baselineFromSummary,
-  checkBudget,
-  parseJsonl,
-  run,
-  summarize,
-} = require('../../../scripts/perf-budget.cjs') as {
-  baselineFromSummary: (
-    summary: Record<string, { unit: string; max: number }>,
-    tolerance?: number,
-  ) => {
-    tolerance: number;
-    perSuiteMs: Record<string, number>;
-    perTestMs: Record<string, number>;
-  };
-  checkBudget: (
-    summary: Record<string, { unit: string; max: number }>,
-    baseline: {
+const { baselineFromSummary, checkBudget, parseJsonl, run, summarize } =
+  require('../../../scripts/perf-budget.cjs') as {
+    baselineFromSummary: (
+      summary: Record<string, { unit: string; max: number }>,
+      tolerance?: number,
+    ) => {
       tolerance: number;
-      perSuiteMs?: Record<string, number>;
-      perTestMs?: Record<string, number>;
-    },
-  ) => { rows: { phase: string; ok: boolean }[]; failures: string[] };
-  parseJsonl: (text: string) => { phase: string; ms: number }[];
-  run: (argv: string[]) => {
-    summary: Record<string, { max: number }>;
-    result: { failures: string[] };
+      perSuiteMs: Record<string, number>;
+      perTestMs: Record<string, number>;
+    };
+    checkBudget: (
+      summary: Record<string, { unit: string; max: number }>,
+      baseline: {
+        tolerance: number;
+        perSuiteMs?: Record<string, number>;
+        perTestMs?: Record<string, number>;
+      },
+    ) => { rows: { phase: string; ok: boolean }[]; failures: string[] };
+    parseJsonl: (text: string) => { phase: string; ms: number }[];
+    run: (argv: string[]) => {
+      summary: Record<string, { max: number }>;
+      result: { failures: string[] };
+    };
+    summarize: (
+      samples: { phase: string; ms: number; meta?: Record<string, unknown> }[],
+      counts?: { suites?: number; tests?: number },
+    ) => Record<string, { unit: string; samples: number; max: number; p50: number; p95: number }>;
   };
-  summarize: (
-    samples: { phase: string; ms: number; meta?: Record<string, unknown> }[],
-    counts?: { suites?: number; tests?: number },
-  ) => Record<string, { unit: string; samples: number; max: number; p50: number; p95: number }>;
-};
 
 test('perf-budget: parseJsonl ignora vazias e rejeita amostra inválida', () => {
   const samples = parseJsonl(
@@ -126,10 +121,7 @@ test('perf-budget: --write grava baseline e --check compara o relatório', () =>
     assert.deepStrictEqual(checked.result.failures, []);
     assert.strictEqual(checked.summary.run.max, 10);
 
-    fs.writeFileSync(
-      report,
-      '{"phase":"run","ms":1000,"meta":{"tests":3}}\n',
-    );
+    fs.writeFileSync(report, '{"phase":"run","ms":1000,"meta":{"tests":3}}\n');
     const failed = run(['--check', '--report', report, '--baseline', baseline]);
     assert.strictEqual(failed.result.failures.length, 1);
     assert.match(failed.result.failures[0], /run/);

@@ -13,7 +13,6 @@ import { appendPerfSample, perfReportPath } from './support/timing';
 // A fixture é gerada por `npm run perf:generate` (ou pelo workflow) e o teste só
 // roda quando UTPLSQL_PERF_PACKAGES está setado.
 const packages = Number(process.env.UTPLSQL_PERF_PACKAGES ?? 0);
-const testsPerPackage = Number(process.env.UTPLSQL_PERF_TESTS ?? 15);
 const describePerf = packages > 0 && process.env.UTPLSQL_CONN ? describe : describe.skip;
 
 /** Stub mínimo do `TestRun` para o runner real (o harness não publica UI). */
