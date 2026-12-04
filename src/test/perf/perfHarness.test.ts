@@ -58,14 +58,16 @@ describePerf('PRD-149 RF1: harness de performance real', () => {
     });
 
     const startedDiscovery = Date.now();
-    const suites = await discoverDbSuites(connStr, user, folders);
+    const suites = await discoverDbSuites(connStr, user, folders, undefined, {
+      callTimeoutMs: 30_000,
+    });
     probe.record('discovery', Date.now() - startedDiscovery, { suites: suites.length, packages });
     assert.ok(
       suites.length >= packages,
       `discovery deveria achar >= ${packages} suites (achou ${suites.length}); a fixture foi gerada?`,
     );
-    const fixture = suites.find((suite) => suite.packageName.toUpperCase().startsWith('UT_PERF_'));
-    assert.ok(fixture, 'a fixture UT_PERF_* não foi descoberta; verifique as annotations');
+    const fixture = suites.find((suite) => suite.packageName.toUpperCase().startsWith('PERF_'));
+    assert.ok(fixture, 'a fixture PERF_* não foi descoberta; verifique as annotations');
 
     const controller = vscode.tests.createTestController('utplsql-perf', 'utPLSQL perf');
     const state = new TestStateManager();

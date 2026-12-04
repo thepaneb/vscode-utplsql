@@ -11,7 +11,7 @@ export interface PerfFixtureOptions {
   mode?: PerfMode;
 }
 
-export const PERF_DEFAULT_PREFIX = 'UT_PERF_';
+export const PERF_DEFAULT_PREFIX = 'PERF_';
 
 export function perfPackageName(index: number, prefix = PERF_DEFAULT_PREFIX): string {
   return `${prefix}${String(index).padStart(4, '0')}`;
