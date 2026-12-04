@@ -149,8 +149,9 @@ e auditoria manual/CI.
 
 ## Impacto nas docs
 
-`site/docs/**` publica as 26 páginas da wiki com navegação, links reescritos e
-canonical; `site/sitemap.xml` passa a listar home + docs; o GitHub Wiki fica
+`site/docs/**` publica as 26 páginas originais da wiki (a página Knowledge-base
+da PRD-99 é adicional) com navegação, links reescritos e canonical;
+`site/sitemap.xml` passa a listar home + docs; o GitHub Wiki fica
 como arquivo `noindex`. `wiki/Architecture.md` documenta o gerador e o
 `docs-check` valida cada página. `CHANGELOG` entra no release da 0.23.0.
 

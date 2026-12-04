@@ -220,6 +220,7 @@ notas `prd-*`. O índice navegável do vault é a [[MOC - PRDs]].
 | # | PRD | Versão | Data |
 |---|---|---|---|
 | 153 | [Segurança de IA: injeção de prompt e vazamento de dados](in-progress/prd-153-ai-security-prompt-injection-data-egress.md) | 0.24.0 | 2026-11-27 |
+| 154 | [AI disclosure e proveniência no desenvolvimento](in-progress/prd-154-ai-disclosure-provenance.md) | 0.24.0 | 2026-11-27 |
 
 ### ⚪ Propostos
 
@@ -237,7 +238,6 @@ notas `prd-*`. O índice navegável do vault é a [[MOC - PRDs]].
 | 144 | [Hardening de segurança do runtime: parsers de relatório, path traversal em views e redação de credenciais](proposed/prd-144-security-runtime-hardening.md) | 0.24.0 | 2026-11-05 |
 | 145 | [Segurança do entregável: logging de credenciais, cadeia de build e triagem dos alertas do GitHub](proposed/prd-145-security-alerts-deliverable.md) | 0.24.0 | 2026-11-05 |
 | 151 | [CodeLens de debug de teste e suíte](proposed/prd-151-codelens-debug-test.md) | 0.25.0 | 2026-11-07 |
-| 154 | [AI disclosure e proveniência no desenvolvimento](proposed/prd-154-ai-disclosure-provenance.md) | 0.24.0 | 2026-11-27 |
 | 155 | [Jev review: packs e profiles por domínio](proposed/prd-155-jev-review-packs-profiles.md) | 0.24.0 | 2026-11-27 |
 <!-- prd:roadmap:end -->
 
@@ -389,6 +389,7 @@ docs/prd/
 │   ├── prd-150-thick-full-true-pool-recovery.md
 ├── in-progress/        ← sendo implementados agora
 │   ├── prd-153-ai-security-prompt-injection-data-egress.md
+│   ├── prd-154-ai-disclosure-provenance.md
 ├── proposed/        ← em avaliação
 │   ├── prd-61-cli-auto-provision.md
 │   ├── prd-121-auditable-package-sourcemap.md
@@ -402,7 +403,6 @@ docs/prd/
 │   ├── prd-144-security-runtime-hardening.md
 │   ├── prd-145-security-alerts-deliverable.md
 │   ├── prd-151-codelens-debug-test.md
-│   ├── prd-154-ai-disclosure-provenance.md
 │   ├── prd-155-jev-review-packs-profiles.md
 ```
 <!-- prd:estrutura:end -->

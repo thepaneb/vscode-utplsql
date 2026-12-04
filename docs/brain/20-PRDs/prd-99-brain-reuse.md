@@ -156,7 +156,7 @@ Nenhuma setting/comando da extensão. Eventual script de doc (nenhum obrigatóri
 
 - `docs/brain/README.md` tem a seção de **reuso** (o que copiar/adaptar) e a de
   **licença/atribuição**.
-- O **README principal** menciona o cérebro com link; as **23 variantes** também
+- O **README principal** menciona o cérebro com link; as **25 variantes** também
   (via `brain:build`).
 - Existe uma página **publicada** no wiki (e, na fase 2, no site) explicando uso e
   reuso.

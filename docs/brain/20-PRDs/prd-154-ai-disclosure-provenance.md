@@ -2,13 +2,13 @@
 tipo: prd
 id: PRD-154
 aliases: [PRD-154]
-status: proposed
+status: in-progress
 titulo: "AI disclosure e proveniência no desenvolvimento"
 versao: "0.24.0"
 versao_titulo: "0.24.0 - Segurança e distribuição"
 data: "2026-11-27"
 autor: "Gil Cleber Barboza"
-verificado: "2026-11-27"
+verificado: "2026-12-04"
 regras: []
 docs: ["CHANGELOG", "CONTRIBUTING", "SECURITY", "README"]
 tags: [prd]
@@ -44,16 +44,20 @@ O projeto já usa IA de forma relevante e pública:
   revisão advisory de PRs.
 - Skills, MCPs e plugins versionados em `.opencode/` e `opencode.json`.
 
-A divulgação existente é **técnica e indireta**: a skill do Jev descreve o
-modelo, o workflow mostra o secret e o guia de ferramentas de agente no vault
-lista MCPs. Mas:
+Antes da fase 1 (0.22.0), a divulgação existente era **técnica e indireta**: a
+skill do Jev descreve o modelo, o workflow mostra o secret e o guia de
+ferramentas de agente no vault lista MCPs. Mas:
 
 - `CONTRIBUTING.md` não diz se IA é permitida, como declarar ou quem responde.
 - O template de PR não pergunta sobre assistência de IA.
 - Commits não têm trailer de proveniência (`Assisted-by`/equivalente).
 - `SECURITY.md` não declara o fluxo de dados do Jev nem a postura de IA.
 - `README.md` não afirma que a extensão não usa IA/telemetria.
-- O relatório do Jev mostra o modelo, mas não diz explicitamente “gerado por IA”.
+- O relatório do Jev mostra o modelo, mas não diz explicitamente "gerado por IA".
+
+A **fase 1 (0.22.0)** já entregou `AI_USAGE.md`, o campo no template de PR, a
+política em `CONTRIBUTING.md`/`SECURITY.md` e o rótulo do relatório do Jev. Este
+PRD segue `in-progress` para o restante do escopo na 0.24.0.
 
 Isso cria ambiguidade para contribuidores, revisores e adotantes: não fica claro
 o que foi assistido por IA, quem validou, o que sai da máquina e o que é sinal

@@ -8,8 +8,8 @@ from VS Code — no Java, no Instant Client required in thin mode.**
 `26 UI languages · VS Code 1.125+ · Oracle 12.1+ (thin) / 11.2+ (thick) · MIT`
 
 [Install from the Marketplace](https://marketplace.visualstudio.com/items?itemName=paneb.vscode-utplsql) ·
-[Quick start](https://github.com/thepaneb/vscode-utplsql#quick-start) ·
-[Documentation](https://github.com/thepaneb/vscode-utplsql/wiki) ·
+[Quick start](https://thepaneb.github.io/vscode-utplsql/docs/Quick-start.html) ·
+[Documentation](https://thepaneb.github.io/vscode-utplsql/docs/) ·
 [Issues](https://github.com/thepaneb/vscode-utplsql/issues)
 
 <!-- prd:PRD-147 -->
@@ -176,7 +176,7 @@ root for reports.
 
 **Where are the full settings and commands?** The Marketplace page is
 intentionally short. The complete generated reference lives in the
-[wiki](https://github.com/thepaneb/vscode-utplsql/wiki/Configuration), and the
+[configuration reference](https://thepaneb.github.io/vscode-utplsql/docs/Configuration.html), and the
 GitHub README keeps the full feature and configuration tables.
 
 ## Screenshots
@@ -229,15 +229,15 @@ no client installation.
 | Debugger does not stop | Compile the package with debug info (`PLSQL_OPTIMIZE_LEVEL <= 1`) and grant `DEBUG CONNECT SESSION` + `EXECUTE ON SYS.DBMS_DEBUG`. |
 | Thick mode fails | Confirm `utplsql.oracleClientLibDir`, a matching Instant Client architecture and a window reload after changing the mode. |
 
-More troubleshooting: [wiki/Troubleshooting](https://github.com/thepaneb/vscode-utplsql/wiki/Troubleshooting).
+More troubleshooting: [docs/Troubleshooting](https://thepaneb.github.io/vscode-utplsql/docs/Troubleshooting.html).
 
 ## Documentation and support
 
-- [Wiki](https://github.com/thepaneb/vscode-utplsql/wiki) — installation,
+- [Documentation](https://thepaneb.github.io/vscode-utplsql/docs/) - installation,
   configuration, coverage, debugger and FAQ.
-- [Commands and settings](https://github.com/thepaneb/vscode-utplsql/wiki/Commands) —
+- [Commands and settings](https://thepaneb.github.io/vscode-utplsql/docs/Commands.html) -
   the complete reference (the Marketplace page stays intentionally short).
-- [FAQ](https://github.com/thepaneb/vscode-utplsql/wiki/FAQ)
+- [FAQ](https://thepaneb.github.io/vscode-utplsql/docs/FAQ.html)
 - [Issues](https://github.com/thepaneb/vscode-utplsql/issues)
 - [Releases](https://github.com/thepaneb/vscode-utplsql/releases)
 - [Contributing](https://github.com/thepaneb/vscode-utplsql/blob/main/CONTRIBUTING.md)
@@ -245,9 +245,10 @@ More troubleshooting: [wiki/Troubleshooting](https://github.com/thepaneb/vscode-
 
 ## Languages
 
-The interface is available in 26 languages. The complete localized READMEs are
-in the [GitHub repository](https://github.com/thepaneb/vscode-utplsql#readme);
-the Marketplace page is English-only.
+The interface is available in 26 languages. The localized READMEs live in the
+[GitHub repository](https://github.com/thepaneb/vscode-utplsql/blob/main/README.md); the
+Marketplace page is English-only. Arabic and Hebrew are beta and currently use
+English fallback text until in-country review completes.
 
 ## Disclaimer
 

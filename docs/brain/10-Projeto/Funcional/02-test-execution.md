@@ -67,8 +67,7 @@ async function executeRunOracle(options: OracleRunOptions, token: CancellationTo
 
 ### Connection pooling (PRD-38)
 
-O pool é criado **lazy** no primeiro run e gerenciado por
-`oracleRunner.ts`:
+O pool é criado **lazy** no primeiro run e gerenciado por `oraclePool.ts`:
 
 ```typescript
 let currentPool: { pool: oracledb.Pool; key: string } | undefined;

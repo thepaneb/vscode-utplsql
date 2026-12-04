@@ -162,8 +162,9 @@ e auditoria manual/CI.
 
 ## Impacto nas docs
 
-`site/docs/**` publica as 26 páginas da wiki com navegação, links reescritos e
-canonical; `site/sitemap.xml` passa a listar home + docs; o GitHub Wiki fica
+`site/docs/**` publica as 26 páginas originais da wiki (a página Knowledge-base
+da PRD-99 é adicional) com navegação, links reescritos e canonical;
+`site/sitemap.xml` passa a listar home + docs; o GitHub Wiki fica
 como arquivo `noindex`. `wiki/Architecture.md` documenta o gerador e o
 `docs-check` valida cada página. `CHANGELOG` entra no release da 0.23.0.
 
@@ -174,7 +175,7 @@ como arquivo `noindex`. `wiki/Architecture.md` documenta o gerador e o
 <!-- brain:auto:start:conexoes -->
 - 🗺️ [[MOC - PRDs]]
 - 📐 Regras: [[BR-SITE-001 - Landing page gerada de site e publicada no GitHub Pages, sem noindex|BR-SITE-001]] · [[BR-SITE-002 - Documentacao do projeto publicada no site com links reescritos|BR-SITE-002]]
-- 🔗 PRDs relacionados: [[prd-96-public-landing-page-github-pages|PRD-96]]
+- 🔗 PRDs relacionados: [[prd-96-public-landing-page-github-pages|PRD-96]] · [[prd-99-brain-reuse|PRD-99]]
 - ⚙️ Pipelines: [[PIPE-pages - Deploy Pages|PIPE-pages]]
 - 🎯 RF1 — Portar `docs/wiki/**` para `site/docs/**` → [[BR-SITE-002 - Documentacao do projeto publicada no site com links reescritos|BR-SITE-002]]
 - 🎯 RF2 — Reescrita de links wiki → web → [[BR-SITE-002 - Documentacao do projeto publicada no site com links reescritos|BR-SITE-002]]
