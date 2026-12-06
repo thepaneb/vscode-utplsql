@@ -44,6 +44,14 @@ test('site-docs: helpers de página e descrição', () => {
     firstParagraph('Check the following:\n1. First item\n2. Second item'),
     'Check the following: First item Second item',
   );
+  assert.strictEqual(
+    firstParagraph('Use `code` e ![alt](x.png)\nna mesma linha com texto.'),
+    'Use code e alt na mesma linha com texto.',
+  );
+  assert.strictEqual(
+    firstParagraph('Primeira linha  \nSegunda linha com texto suficiente.'),
+    'Primeira linha Segunda linha com texto suficiente.',
+  );
 });
 
 test('site-docs: sitemap inclui home, docs e lastmod', () => {

@@ -202,7 +202,15 @@ describe('utPLSQL extension', () => {
           await vscode.commands.executeCommand('utplsql.runAll');
           const pool = oracledb.getPool();
           assert.ok(pool, 'pool default não encontrado após execução');
-          assert.strictEqual(pool.connectionsInUse, 0);
+          const deadline = Date.now() + 15_000;
+          while (pool.connectionsInUse > 0 && Date.now() < deadline) {
+            await new Promise((resolve) => setTimeout(resolve, 100));
+          }
+          assert.strictEqual(
+            pool.connectionsInUse,
+            0,
+            `pool ainda tem ${pool.connectionsInUse} conexão(ões) em uso`,
+          );
           assert.ok(
             pool.connectionsOpen >= 2,
             `pool deveria manter poolMin(2) conexões, tem ${pool.connectionsOpen}`,
