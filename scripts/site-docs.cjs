@@ -99,16 +99,32 @@ md.renderer.rules.heading_open = (tokens, idx, options, _env, self) => {
   return self.renderToken(tokens, idx, options);
 };
 
+function inlineText(tokens) {
+  let out = '';
+  for (const token of tokens) {
+    if (token.type === 'text' || token.type === 'code_inline' || token.type === 'image') {
+      out += token.content;
+    } else if (token.type === 'softbreak' || token.type === 'hardbreak') {
+      out += ' ';
+    } else if (token.children) {
+      out += inlineText(token.children);
+    }
+  }
+  return out;
+}
+
+function blockText(tokens) {
+  const parts = [];
+  for (const token of tokens) {
+    if (token.type === 'inline') parts.push(inlineText(token.children ?? []));
+  }
+  return parts.join(' ');
+}
+
 function firstParagraph(markdown) {
   for (const block of markdown.split(/\r?\n\r?\n/)) {
-    const text = block
-      .replace(/^#{1,6}\s+.*$/gm, '')
-      .replace(/<!--[\s\S]*?-->/g, '')
-      .replace(/<[^>]+>/g, '')
-      .replace(/[`*_>#]/g, '')
-      .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-      .replace(/\s+/g, ' ')
-      .trim();
+    const source = block.replace(/^#{1,6}\s+.*$/gm, '');
+    const text = blockText(md.parse(source, {})).replace(/\s+/g, ' ').trim();
     if (text.length > 20) return text.slice(0, 160);
   }
   return 'utPLSQL Test Runner documentation';

@@ -36,6 +36,14 @@ test('site-docs: helpers de página e descrição', () => {
     firstParagraph('# Título\n\nTexto **com** markup e [link](Page).'),
     'Texto com markup e link.',
   );
+  assert.strictEqual(
+    firstParagraph('Texto <script>alert(1)</script> e <!-- comentário --> fim.'),
+    'Texto alert(1) e fim.',
+  );
+  assert.strictEqual(
+    firstParagraph('Check the following:\n1. First item\n2. Second item'),
+    'Check the following: First item Second item',
+  );
 });
 
 test('site-docs: sitemap inclui home, docs e lastmod', () => {
