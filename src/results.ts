@@ -3,7 +3,7 @@ import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { parseCobertura } from './cobertura';
 import { getExtensionLocale, readConfig } from './config';
-import { resolveSourceUri } from './coverage';
+import { buildCoverageSourceIndex, type CoverageSourceIndex, resolveSourceUri } from './coverage';
 import { t } from './i18n';
 import { isUserFrame, parseExpectedActual, type StackFrame, type TestCaseResult } from './junit';
 import { buildMatchIndex, findAllByNameOnly, type MatchEntry } from './matching';
@@ -60,7 +60,8 @@ export function lastSegment(classname: string): string {
  */
 export function packageFromFrameObject(objectName: string): string {
   const segments = objectName.split('.');
-  return segments[segments.length <= 2 ? segments.length - 1 : segments.length - 2];
+  const index = segments.length <= 2 ? segments.length - 1 : segments.length - 2;
+  return segments[index]!;
 }
 
 /** Schema do frame quando qualificado (`SCHEMA.PACKAGE.PROCEDURE` → SCHEMA). */
@@ -234,16 +235,24 @@ export function applyResultsFromCases(
   return resultMap;
 }
 
-export function applyCoverageFromXml(
+export async function applyCoverageFromXml(
   covXml: string,
   sourcePath: string,
   run: vscode.TestRun,
   state: TestStateManager,
   folders?: readonly vscode.WorkspaceFolder[],
-): void {
+): Promise<void> {
   const locale = getExtensionLocale();
   state.clearCoverage();
   const files = parseCobertura(covXml);
+
+  // Índice por folder, construído uma vez por run (RF3 da PRD-149).
+  const indexes = new Map<string, CoverageSourceIndex>();
+  if (files.length > 0) {
+    for (const folder of folders ?? []) {
+      indexes.set(folder.uri.fsPath, await buildCoverageSourceIndex(folder.uri.fsPath, sourcePath));
+    }
+  }
 
   // Spec + body (ou dois reporters que resolvem para o mesmo arquivo) geram
   // duas FileCoverage para a mesma URI. Mescla por linha antes de publicar:
@@ -253,7 +262,13 @@ export function applyCoverageFromXml(
   for (const f of files) {
     let uri: vscode.Uri | undefined;
     for (const folder of folders ?? []) {
-      uri = resolveSourceUri(f.file, folder.uri.fsPath, sourcePath, folder.uri.fsPath);
+      uri = resolveSourceUri(
+        f.file,
+        folder.uri.fsPath,
+        sourcePath,
+        folder.uri.fsPath,
+        indexes.get(folder.uri.fsPath),
+      );
       if (uri) break;
     }
     // Sem arquivo local: registra a cobertura sobre o documento virtual do
@@ -293,7 +308,7 @@ export function applyCoverageFromXml(
     // Cobertura por declaração (PROCEDURE/FUNCTION) derivada do fonte local.
     // Arquivo ilegível → só StatementCoverage (fallback silencioso).
     try {
-      const srcText = fs.readFileSync(uri.fsPath, 'utf-8');
+      const srcText = await fs.promises.readFile(uri.fsPath, 'utf-8');
       const declarations = deriveDeclarationCoverage(srcText, merged);
       for (const d of declarations) {
         details.push(

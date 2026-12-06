@@ -56,9 +56,9 @@ node --test --test-name-pattern "pattern" out/test/unit/**/*.test.js
 
 ## Coverage Thresholds (c8)
 
-- Lines: 65% | Statements: 65% | Branches: 80% | Functions: 70%
+- Lines: 97% | Statements: 97% | Branches: 94% | Functions: 98%
 - Source maps (`"sourceMap": true`) map `out/*.js` → `src/*.ts`
-- `.c8rc` excludes `out/test/**`
+- `.c8rc` excludes `out/test/**`, `src/test/**` and the non-imported gate CLIs
 
 ## VSCode Extension Testing
 

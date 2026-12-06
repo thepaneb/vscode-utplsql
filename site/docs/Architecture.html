@@ -1,0 +1,458 @@
+<!doctype html>
+<!-- GENERATED FROM docs/wiki — DO NOT EDIT -->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Architecture — utPLSQL Test Runner</title>
+  <meta name="description" content="Overview of the extension's internal architecture for contributors." />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://thepaneb.github.io/vscode-utplsql/docs/Architecture.html" />
+  <link rel="icon" href="../favicon.png" sizes="128x128" type="image/png" />
+  <link rel="stylesheet" href="docs.css" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="../">utPLSQL Test Runner</a>
+    <a class="muted" href="https://github.com/thepaneb/vscode-utplsql">GitHub</a>
+  </header>
+  <div class="shell">
+    <aside class="nav"><p><a href="index.html">Documentation home</a></p><ul>
+<li><strong>Getting Started</strong>
+<ul>
+<li><a href="Installation-and-requirements.html">Installation and Requirements</a></li>
+<li><a href="Connection.html">Connection Setup</a></li>
+</ul>
+</li>
+<li><strong>Usage</strong>
+<ul>
+<li><a href="Quick-start.html">Quick Start Guide</a></li>
+<li><a href="Test-explorer.html">Test Explorer</a></li>
+<li><a href="Editor-integration.html">Editor Integration</a></li>
+<li><a href="Coverage.html">Code Coverage</a></li>
+<li><a href="SQL-scripts.html">SQL Scripts</a></li>
+<li><a href="Reporters.html">Custom Reporters</a></li>
+</ul>
+</li>
+<li><strong>Advanced Tools</strong>
+<ul>
+<li><a href="Oracle-direct-execution.html">Direct Oracle Execution</a></li>
+<li><a href="Debugger.html">PL/SQL Debugger</a></li>
+<li><a href="Connection-profiles.html">Connection Profiles</a></li>
+<li><a href="Diagnostics-and-quick-fix.html">Diagnostics and Quick-fix</a></li>
+<li><a href="Tree-organization.html">Tree Organization</a></li>
+</ul>
+</li>
+<li><strong>Reference</strong>
+<ul>
+<li><a href="Configuration.html">Settings</a></li>
+<li><a href="Configuration-examples.html">Configuration Examples</a></li>
+<li><a href="Commands.html">Commands</a></li>
+<li><a href="Internationalization.html">Internationalization (i18n)</a></li>
+<li><a href="Database-requirements.html">Database Requirements (Grants)</a></li>
+</ul>
+</li>
+<li><strong>Development</strong>
+<ul>
+<li><a href="Architecture.html">Architecture</a></li>
+<li><a href="Knowledge-base.html">Knowledge base</a></li>
+<li><a href="Contributing.html">Contributing</a></li>
+<li><a href="Tests.html">Tests</a></li>
+<li><a href="PRDs.html">PRDs and Roadmap</a></li>
+</ul>
+</li>
+<li><strong>Help</strong>
+<ul>
+<li><a href="Troubleshooting.html">Troubleshooting</a></li>
+<li><a href="FAQ.html">FAQ</a></li>
+</ul>
+</li>
+</ul>
+</aside>
+    <main class="doc"><!-- GENERATED FROM docs/brain/70-Wiki/Architecture.md — DO NOT EDIT -->
+<h1 id="architecture">Architecture</h1>
+<!-- prd:PRD-101 --> <!-- prd:PRD-102 --> <!-- prd:PRD-103 --> <!-- prd:PRD-120 --> <!-- prd:PRD-110 --> <!-- prd:PRD-111 --> <!-- prd:PRD-148 --> <!-- prd:PRD-130 --> <!-- prd:PRD-131 --> <!-- prd:PRD-128 --> <!-- prd:PRD-129 --> <!-- prd:PRD-138 --> <!-- prd:PRD-139 -->
+<p>Overview of the extension's internal architecture for contributors.</p>
+<h2 id="execution-flow">Execution flow</h2>
+<p><img src="images/diagram-arquitetura.png" alt=""></p>
+<p><code>src/extension.ts</code> is the orchestrator. <code>src/runner.ts</code> contains <code>executeRun</code>.
+<code>src/oracleRunner.ts</code> contains <code>executeRunOracle</code>. The shared canonical
+functions live in <code>src/results.ts</code> (<code>applyResultsFromCases</code>,
+<code>applyCoverageFromXml</code>, <code>countResults</code>, <code>resolveStackFrameToUri</code>).</p>
+<ul>
+<li><code>oracleRunner.ts</code>: conn1 executes <code>ut_runner.run(...)</code> (blocking); conn2 polls
+<code>UT_OUTPUT_BUFFER_TMP</code> with an immediate first query and adaptive backoff
+(50→500 ms; real-time documentation +
+JUnit/Cobertura XML and the HTML coverage report at the end). Each reporter
+writes to its own <code>output_id</code>; the router classifies it as console/XML/HTML,
+so the HTML report never contaminates the JUnit/Cobertura XML.</li>
+<li><code>oracleRunCall.ts</code>: pure builders for the <code>ut_runner.run</code> call
+(<code>buildReporterList</code>, <code>buildCoverageScope</code>, <code>buildRandomOrderParams</code>,
+<code>buildRunCall</code>); <code>oraclePoll.ts</code>: adaptive buffer poll (immediate first query,
+50→500 ms). <code>executeRunOracle</code> is
+the orchestrator (PRD-111).</li>
+<li><strong>Run serialization (PRD-148 RF1)</strong>: <code>commands/run.ts</code> keeps the pending
+execution promise, cancels the previous run and waits for its unwind before
+the next <code>DELETE</code>/<code>ut_runner.run</code>. Export and auto-run share the same gate,
+so two executions never overlap in <code>UT_OUTPUT_BUFFER_TMP</code> or overwrite the
+results snapshot out of order.</li>
+<li><strong>Run event bus (PRD-128)</strong>: <code>src/runEvents.ts</code> emits <code>suite:start</code>,
+<code>run:start</code>, <code>run:complete</code>, <code>coverage:generated</code>, <code>coverage:html:written</code>,
+<code>run:cancelled</code> and <code>run:error</code>. Status bar, decorations, coverage setup
+diagnostics and compilation diagnostics subscribe to the bus; the old
+callbacks remain as adapters.</li>
+<li><strong>Run strategies (PRD-129)</strong>: <code>src/runStrategy.ts</code> selects <code>NormalRun</code>,
+<code>CoverageRun</code>, <code>ExportRun</code> or <code>DebugRun</code> from <code>(coverage, exportReporter, debug)</code>; <code>executeRun</code> is the dispatcher and keeps run serialization/outcome.</li>
+<li><strong>Tree organization strategies (PRD-138)</strong>: <code>src/organization/strategy.ts</code>
+selects <code>FileOrganization</code>, <code>SchemaOrganization</code> or <code>TagOrganization</code>;
+<code>testTree.ts</code> remains the facade. <code>configReactivity.ts</code> refreshes the tree on
+organization/pattern/tag/duration changes and rebuilds CodeLens + watcher on
+<code>discovery.languageIds</code>/<code>files.associations</code>; concurrent schema expansions
+share the in-flight promise.</li>
+<li><strong>State stores (PRD-139)</strong>: <code>TestStateManager</code> composes <code>CoverageStore</code> (LRU,
+500), <code>TestItemIndex</code> and <code>RunSnapshot</code>; <code>executeRun</code> clears coverage at the
+start of a non-empty run and the virtual-source cache is LRU-bounded (50).</li>
+<li><strong>Schema-mode identity and restore (PRD-148 RF4/RF7)</strong>: suite/test ids carry
+the schema (<code>suite:&lt;schema&gt;:&lt;pkg&gt;</code>, <code>test:&lt;schema&gt;:&lt;pkg&gt;.&lt;proc&gt;</code>) to avoid
+collisions between owners; file/tag trees keep the legacy ids. The legacy
+<code>suite:&lt;pkg&gt;</code> lookup still works, and <code>hasFailures</code>/<code>Run Failed</code> derive from
+<code>lastResults</code>, materializing the lazy schema tree on demand after a reload.</li>
+<li><strong>Connection pooling (v0.10.0)</strong>: managed pool (<code>ensurePool</code>), recreated if
+the connection changes, closed in <code>deactivate()</code> with a 10s drain. With
+<code>utplsql.oraclePoolCloseAfterRun</code> (default <code>true</code>, PRD-101), the last
+run/coverage/export/discovery closes an idle pool immediately; connections in
+use are never interrupted.</li>
+<li><code>discoverUtplsqlSchema</code>: resolves the utPLSQL owner in Oracle order — package
+in the current schema → private synonym → public synonym → accessible
+<code>UT_RUNNER</code> package (<code>ALL_OBJECTS</code>); returns <code>UT3.</code>/<code>OWNER.</code> or <code>''</code>.</li>
+<li><strong>Discovery resilience (PRD-131)</strong>: transient connection failures use
+<code>retryWithBackoff</code> (<code>discovery.retryAttempts</code>); <code>get_suites_info</code>,
+<code>get_reporters_list</code> and the utPLSQL schema prefix are cached in memory with
+<code>discovery.cacheTtlSeconds</code>; <code>discoverDbSuites</code> resolves the workspace folder
+by <code>organization.schemaPattern</code> (path containment, not string prefix) and
+<code>ALL_SOURCE</code> reads run with bounded concurrency (8).</li>
+</ul>
+<h3 id="build-v0-11-0">Build (v0.11.0)</h3>
+<!-- prd:PRD-95 -->
+<p><code>main</code> points to <code>dist/extension.mjs</code> — a single <strong>ESM</strong> bundle via <strong>esbuild</strong>
+(<code>npm run bundle</code>), with <code>vscode</code> and <code>oracledb</code> <strong>external</strong>. The oracledb
+native glue for <strong>thick mode</strong> lets the optional <code>utplsql.oracleClientMode = thick</code> load a user-provided Oracle Instant Client; the thin driver remains the
+default. The CI publishes <strong>one VSIX per platform</strong>: <code>win32-x64</code>, <code>linux-x64</code>,
+<code>linux-arm64</code>, <code>darwin-arm64</code> with only that platform's glue (<code>thick+thin</code>), and
+<code>win32-arm64</code>, <code>darwin-x64</code>, <code>linux-armhf</code>, <code>alpine-x64</code>, <code>alpine-arm64</code> as
+<strong>thin-only</strong> fallback (no native binary — runs no-NNE databases). The universal
+<code>npm run package</code> (all glues, ~2.5 MB) is for local testing. IAM/OCI auth <code>plugins/</code> are stripped — the extension only
+uses user/pass connection. Pure deps (fast-xml-parser v5 + transitive) are
+bundled.</p>
+<h2 id="critical-separation-pure-modules-vs-vscode-dependent">Critical separation: pure modules vs vscode-dependent</h2>
+<table>
+<thead>
+<tr>
+<th>Pure (testable with <code>node --test</code>)</th>
+<th>Depends on <code>vscode</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>suiteParser.ts</code> — <code>%suite</code>/<code>%test</code> regex + annotations</td>
+<td><code>extension.ts</code></td>
+</tr>
+<tr>
+<td><code>junit.ts</code> — JUnit XML parsing + stack frames</td>
+<td><code>runner.ts</code>, <code>results.ts</code></td>
+</tr>
+<tr>
+<td><code>cobertura.ts</code> — Cobertura XML parsing</td>
+<td><code>config.ts</code></td>
+</tr>
+<tr>
+<td><code>matching.ts</code> — URI/folder filter + result→test matching; <code>pathContainment.ts</code> — <code>isInside</code>/<code>isReallyInside</code>/<code>hasTraversalSegment</code> (views, schema discovery e HTML de cobertura)</td>
+<td><code>discovery.ts</code></td>
+</tr>
+<tr>
+<td><code>codelens.ts</code> (parse) — <code>parseCodeLensItems</code></td>
+<td><code>coverage.ts</code> — Cobertura → Coverage API</td>
+</tr>
+<tr>
+<td><code>state.ts</code>, <code>types.ts</code> (type-only)</td>
+<td><code>testTree.ts</code> — builds the tree (file/schema/tag), <code>mergeDbSuites</code></td>
+</tr>
+<tr>
+<td></td>
+<td><code>languageIdentity.ts</code> — <code>discovery.languageIds</code> + <code>files.associations</code> → globs/seletor/watcher (PRD-109)</td>
+</tr>
+<tr>
+<td><code>plsqlDeclarations.ts</code> — extracts PROCEDURE/FUNCTION declarations from source; <code>scaffold.ts</code> — generates the <code>ut_&lt;pkg&gt;.pks</code> test-suite template (skeleton or one <code>%test</code> per routine, PRD-59/100)</td>
+<td><code>scriptRunner.ts</code> — SQL script execution</td>
+</tr>
+<tr>
+<td><code>i18n.ts</code>, <code>i18n/locales/*</code> — localization (26 locales)</td>
+<td><code>quickfix.ts</code> — setup diagnostics + quick-fix</td>
+</tr>
+<tr>
+<td><code>charset.ts</code> — byte→string decoding (utf8/latin1/win1252)</td>
+<td><code>compileForDebug.ts</code> — compile object with debug info</td>
+</tr>
+<tr>
+<td><code>charsetSupport.ts</code> — legacy-charset detection (euro preserved)</td>
+<td><code>compilationDiagnostics.ts</code> — ALL_ERRORS → Problems Panel</td>
+</tr>
+<tr>
+<td><code>debounce.ts</code> — coalescing helper (global + per-key, PRD-103); <code>perf.ts</code> — probe de fases/JSONL opt-in (PRD-102)</td>
+<td><code>dbSourceProvider.ts</code> — <code>utplsql-db:</code> virtual documents</td>
+</tr>
+<tr>
+<td><code>logger.ts</code> — logging (no <code>vscode</code>); <code>oracleIdentifiers.ts</code> — validação do prefixo de schema (<code>UT3.</code>); <code>redact.ts</code> — <code>maskConnection</code>/<code>redactConnection</code> (PRD-110)</td>
+<td><code>connectionProfiles.ts</code> — connection profiles</td>
+</tr>
+<tr>
+<td><code>errors.ts</code> — hierarquia <code>UtplsqlError</code> + <code>mapOracleError</code>/<code>formatUserError</code> (PRD-130); <code>configValidation.ts</code> — validação de settings com fallback; <code>configCache.ts</code> — snapshot de configuração invalidável (PRD-130); <code>retry.ts</code> — retry/backoff e <code>isRetryable</code>; <code>metadataCache.ts</code> — cache TTL de metadados Oracle (PRD-131); <code>lru.ts</code> — LRU genérico; <code>stateStore/coverageStore.ts</code>, <code>stateStore/testItemIndex.ts</code>, <code>stateStore/runSnapshot.ts</code>, <code>stateStore/persisted.ts</code> — stores do estado (PRD-139)</td>
+<td><code>decorations.ts</code> — inline ✓/✗/⚠ decorations</td>
+</tr>
+<tr>
+<td></td>
+<td><code>statusBar.ts</code> — status bar indicator</td>
+</tr>
+<tr>
+<td></td>
+<td><code>viewCoverage.ts</code> — DeclarationCoverage + V$SQL view tracking</td>
+</tr>
+<tr>
+<td></td>
+<td><code>dbmsDebug.ts</code>, <code>debugger.ts</code> — PL/SQL debugging via DBMS_DEBUG</td>
+</tr>
+<tr>
+<td><code>tnsnames.ts</code> — <code>tnsnames.ora</code> alias resolution (thin driver)</td>
+<td><code>oracleClient.ts</code> — thin/thick mode init</td>
+</tr>
+<tr>
+<td></td>
+<td><code>oracleConnection.ts</code> — connection string, TNS resolution and connection user; <code>oraclePool.ts</code> — pool lifecycle/activity; <code>oracleSchema.ts</code> — schema discovery, reporters and annotation cache; <code>oracleRunner.ts</code> — orchestrator + re-exports</td>
+</tr>
+<tr>
+<td></td>
+<td><code>debugTargets.ts</code> — alvo das variações de debug; <code>coverageDecision.ts</code> — cobertura efetiva (explícito ?? <code>coverageAlways</code>); <code>tagFilter.ts</code> — filtro por <code>%tags</code> (inclusão/exclusão); <code>autoRun.ts</code> — debounce por arquivo + guarda de concorrência do auto-run (watch)</td>
+</tr>
+</tbody>
+</table>
+<p>Modules in the left column <strong>do not import <code>vscode</code></strong> (at runtime) and are
+testable with <code>node --test</code> without any setup. Full list: <code>src/*.ts</code>.</p>
+<p><img src="images/diagram-i18n.png" alt=""></p>
+<p><img src="images/diagram-debugger.png" alt=""></p>
+<h2 id="context-keys">Context keys</h2>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>utplsql:activated</code></td>
+<td>Extension activated</td>
+</tr>
+<tr>
+<td><code>utplsql:running</code></td>
+<td>Execution in progress</td>
+</tr>
+<tr>
+<td><code>utplsql:connected</code></td>
+<td>Connection resolved/cleared</td>
+</tr>
+<tr>
+<td><code>utplsql:hasFailures</code></td>
+<td>Last run had failures</td>
+</tr>
+</tbody>
+</table>
+<h2 id="settings-data-flow">Settings data flow</h2>
+<table>
+<thead>
+<tr>
+<th>Setting (package.json)</th>
+<th>config.ts (<code>readConfig</code>)</th>
+<th>Usage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>utplsql.sourcePath</code></td>
+<td><code>cfg.sourcePath</code></td>
+<td><code>resolveSourceUri</code> (coverage mapping)</td>
+</tr>
+<tr>
+<td><code>utplsql.includePatterns</code></td>
+<td><code>cfg.includePatterns</code></td>
+<td><code>discovery.ts</code> (findFiles)</td>
+</tr>
+<tr>
+<td><code>utplsql.discovery.languageIds</code></td>
+<td><code>cfg.discoveryLanguageIds</code></td>
+<td><code>languageIdentity.ts</code> → globs for discovery/CodeLens/watcher (PRD-109)</td>
+</tr>
+<tr>
+<td><code>utplsql.timeoutMinutes</code></td>
+<td><code>cfg.timeoutMinutes</code></td>
+<td>run timeout (<code>Promise.race</code> + cancellation)</td>
+</tr>
+<tr>
+<td><code>utplsql.dbmsOutput</code></td>
+<td><code>cfg.dbmsOutput</code></td>
+<td>enables <code>DBMS_OUTPUT</code> and drains it with <code>GET_LINE</code> on <code>conn1</code> (the session that runs the tests)</td>
+</tr>
+<tr>
+<td><code>utplsql.additionalReporters</code></td>
+<td><code>cfg.additionalReporters</code></td>
+<td>extra reporters in the <code>a_reporters</code> param of <code>ut_runner.run</code> (deduplicated)</td>
+</tr>
+<tr>
+<td><code>utplsql.tags</code></td>
+<td><code>cfg.tags</code></td>
+<td><code>a_tags</code> of <code>ut_runner.run</code> (server-side tag filter)</td>
+</tr>
+<tr>
+<td><code>utplsql.run.randomOrder</code>/<code>run.randomOrderSeed</code></td>
+<td><code>cfg.randomOrder</code>/<code>randomOrderSeed</code></td>
+<td><code>a_random_test_order</code>/<code>_seed</code> of <code>ut_runner.run</code></td>
+</tr>
+<tr>
+<td><code>utplsql.coverage.schemes</code>/<code>includeObjects</code>/<code>excludeObjects</code></td>
+<td><code>cfg.coverage*</code></td>
+<td><code>a_coverage_schemes</code>/<code>a_include_objects</code>/<code>a_exclude_objects</code> binds</td>
+</tr>
+<tr>
+<td><code>utplsql.coverage.includeSchemaExpr</code>/<code>…ObjectExpr</code>/<code>exclude…Expr</code></td>
+<td><code>cfg.coverage*Expr</code></td>
+<td><code>a_include_*_expr</code>/<code>a_exclude_*_expr</code> binds of <code>ut_runner.run</code></td>
+</tr>
+<tr>
+<td><code>utplsql.coverage.htmlReport</code></td>
+<td><code>cfg.coverageHtmlReport</code></td>
+<td><code>oracleRunner.ts</code> grava <code>test-results/coverage.html</code>; <code>runner.ts</code> notifica após o <code>run.end()</code></td>
+</tr>
+<tr>
+<td><code>utplsql.discovery.source</code></td>
+<td><code>cfg.discoverySource</code></td>
+<td><code>auto</code> | <code>file</code> | <code>database</code> — DB-first discovery (<code>testTree.ts</code>/<code>discovery.ts</code>)</td>
+</tr>
+<tr>
+<td><code>utplsql.oraclePoolMin/Max/Increment/PingInterval</code></td>
+<td><code>cfg.oraclePool*</code></td>
+<td><code>oraclePool.ts</code> (<code>ensurePool</code>)</td>
+</tr>
+<tr>
+<td><code>utplsql.oraclePoolCloseAfterRun</code></td>
+<td><code>cfg.oraclePoolCloseAfterRun</code></td>
+<td><code>oraclePool.ts</code> (<code>beginOracleActivity</code>/<code>closeIdleOraclePool</code>, PRD-101)</td>
+</tr>
+<tr>
+<td><code>utplsql.trace</code></td>
+<td><code>cfg.trace</code></td>
+<td><code>logger.ts</code> (<code>setTraceEnabled</code>/<code>logger.trace</code>, PRD-102)</td>
+</tr>
+<tr>
+<td><code>utplsql.perf.enabled</code>/<code>perf.reportFile</code></td>
+<td><code>cfg.perfEnabled</code>/<code>cfg.perfReportFile</code></td>
+<td><code>extension.ts</code> + <code>perf.ts</code> (probe de fases/JSONL, PRD-102)</td>
+</tr>
+<tr>
+<td><code>utplsql.oracleClientMode</code>/<code>oracleClientLibDir</code>/<code>oracleClientConfigDir</code></td>
+<td><code>cfg.oracleClient*</code></td>
+<td><code>oracleClient.ts</code> (<code>ensureOracleClient</code>, called from <code>ensurePool</code>)</td>
+</tr>
+<tr>
+<td><code>utplsql.connections.tnsAdminPath</code></td>
+<td><code>cfg.tnsAdminPath</code></td>
+<td><code>oracleConnection.ts</code> (<code>resolveConnectString</code> → <code>tnsnames.ora</code>); fallback: SQL Developer user path, <code>TNS_ADMIN</code></td>
+</tr>
+<tr>
+<td><code>utplsql.profiles</code> (<code>walletLocation</code>)</td>
+<td><code>cfg.walletLocation</code>/<code>cfg.walletPassword</code></td>
+<td><code>oraclePool.ts</code> (<code>ensurePool</code> → <code>createPool</code>); password in SecretStorage</td>
+</tr>
+<tr>
+<td><code>utplsql.codeLens/statusBar/decorations.enabled</code></td>
+<td><code>cfg.*Enabled</code></td>
+<td>UX providers (inclui o item de toggle de cobertura, PRD-54)</td>
+</tr>
+<tr>
+<td><code>utplsql.compilationDiagnostics.enabled</code></td>
+<td><code>cfg.compilationDiagnosticsEnabled</code></td>
+<td><code>compilationDiagnostics.ts</code> — ALL_ERRORS → Problems Panel (after each run)</td>
+</tr>
+<tr>
+<td><code>utplsql.setupDiagnostics.enabled</code></td>
+<td><code>cfg.setupDiagnosticsEnabled</code></td>
+<td><code>quickfix.ts</code></td>
+</tr>
+<tr>
+<td><code>utplsql.organization</code>/<code>organization.schemaPattern</code></td>
+<td><code>cfg.organization</code>/<code>organizationSchemaPattern</code></td>
+<td><code>extension.ts</code> (tree + DB discovery)</td>
+</tr>
+<tr>
+<td><code>utplsql.connection</code></td>
+<td><code>resolveConnection()</code></td>
+<td>Oracle connection param</td>
+</tr>
+<tr>
+<td><code>UTPLSQL_CONN</code> (env)</td>
+<td><code>resolveConnection()</code> (2nd source)</td>
+<td>Oracle connection param</td>
+</tr>
+</tbody>
+</table>
+<h2 id="test-infrastructure">Test infrastructure</h2>
+<h3 id="vscode-stub">vscode stub</h3>
+<p>Modules that import <code>vscode</code> (right column) use a two-layer stub system:</p>
+<ol>
+<li><strong>Per test</strong> — <code>src/test/unit/setup.ts</code> redirects <code>require('vscode')</code>
+to <code>src/test/vscode-stub.ts</code></li>
+<li><strong>Global runner</strong> — <code>scripts/run-tests.cjs</code> with <code>--require scripts/test-setup.cjs</code>
+as a safety net</li>
+</ol>
+<h3 id="integration-tests">Integration tests</h3>
+<p><code>npm run test:integration</code> launches a VSCode instance via <code>@vscode/test-cli</code>.
+Requires a real Oracle database + <code>UTPLSQL_CONN</code> defined in <code>.env</code>.</p>
+<h3 id="ci">CI</h3>
+<p><code>ci.yml</code> runs the unit build on Ubuntu with Node <strong>24/26</strong> (docs/brain/audit
+gates only on 24) and a <code>unit-windows</code> job (Node 24) covering
+<code>compile</code>/<code>lint</code>/<code>typecheck</code>/<code>test:unit</code>, so path and CRLF behavior is exercised
+on Windows too (PRD-149 RF5). The Linux Node 24 job also runs <code>npm run bundle</code> +
+<code>npm run bundle:check</code>, enforcing the 1.000.000-byte budget on
+<code>dist/extension.mjs</code> (PRD-149 RF8 / BR-PERF-001). <!-- prd:PRD-149 --></p>
+<p>The <strong>performance harness</strong> (PRD-149 RF1 / BR-PERF-002) generates a database
+fixture, measures <code>discovery</code>, <code>buildTree</code>, <code>run</code>, <code>poll</code> and <code>parseXml</code> through
+<code>executeRunOracle</code>, and the <code>Performance</code> workflow fails when a phase exceeds the
+versioned budget in <code>src/test/perf/perf-baseline.json</code> beyond the 3x tolerance.
+The fixture annotations use the blank-line layout required by utPLSQL and the
+CLI rebuilds the annotation cache after generate/drop. <!-- prd:PRD-149 --></p>
+<p>The TypeScript <strong>strict index gate</strong> (PRD-149 RF6 / BR-QUAL-005) runs on
+production code via <code>tsconfig.json</code> (<code>noUncheckedIndexedAccess</code> and
+<code>noUnusedLocals</code>); tests use <code>tsconfig.test.json</code> with those two flags off until
+the follow-up migration (584 errors measured in 2026-12-04). <!-- prd:PRD-149 --></p>
+<p>The public documentation site (<code>site/docs/**</code>) is generated from <code>docs/wiki/**</code>
+by <code>scripts/site-docs.cjs</code>; <code>docs-check</code> validates every page (title, canonical,
+h1, local links, sitemap). The GitHub Wiki remains a <code>noindex</code> archive
+(PRD-97 / BR-SITE-002). <!-- prd:PRD-97 --></p>
+<h2 id="result-test-mapping">Result → test mapping</h2>
+<p><code>applyResultsFromCases</code> in <code>results.ts</code> (canonical function, v0.11.0) uses
+heuristics: match by <code>package</code> (last segment of JUnit <code>classname</code>) +
+test name/description, with name-based fallback. The match index is built
+in <code>matching.ts</code> (pure functions <code>buildMatchIndex</code>/<code>findByNameOnly</code>), scoped
+by package to minimize ambiguity. <code>applyResultsFromCases</code> in <code>results.ts</code> is
+the canonical mapping step; <code>runner.ts</code> only orchestrates (<code>executeRun</code> →
+<code>executeRunOracle</code>).</p>
+<h2 id="coverage-file-resolution">Coverage file resolution</h2>
+<p><code>resolveSourceUri</code> in <code>coverage.ts</code> tries:</p>
+<ol>
+<li>Absolute path (already resolved)</li>
+<li>Relative to workspace folder</li>
+<li>Relative to <code>sourcePath</code></li>
+</ol>
+</main>
+  </div>
+  <footer class="foot">Generated from the project vault · <a href="../">home</a></footer>
+</body>
+</html>

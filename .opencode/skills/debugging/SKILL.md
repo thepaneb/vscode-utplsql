@@ -63,6 +63,8 @@ This project bridges multiple systems. When debugging failures, identify the com
 
 ## Diagnostics
 
-- **Compilation**: `oracleRunner.checkCompilationErrors()` queries `ALL_ERRORS`, but has no production wiring (no `DiagnosticCollection`); `utplsql.compilationDiagnostics.enabled` is read but has no effect
-- **Setup**: `SetupValidator.validateOnActivation()` checks connection and version (`checkCli` is an unused stub)
+- **Compilation**: `oracleRunner.checkCompilationErrors()` queries `ALL_ERRORS`;
+  `registerCompilationDiagnostics` (`src/compilationDiagnostics.ts`) publishes the
+  errors in the Problems panel when `utplsql.compilationDiagnostics.enabled` is on.
+- **Setup**: `SetupValidator.validateOnActivation()` checks connection and version.
 - **Quick-fix**: `UtplsqlCodeActionProvider` in `**/*.pks`

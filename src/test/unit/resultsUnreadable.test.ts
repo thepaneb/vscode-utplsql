@@ -47,7 +47,7 @@ test('applyCoverageFromXml: fonte ilegível não lança e mantém a cobertura po
     const run = { appendOutput: () => {}, addCoverage: () => (added += 1) };
     const state = { setCoverage: () => {}, clearCoverage: () => {} };
     const folders = [{ uri: { fsPath: tmpDir }, name: 'tmp', index: 0 }];
-    assert.doesNotThrow(() =>
+    await assert.doesNotReject(() =>
       applyCoverageFromXml(COV_XML, 'install', run as never, state as never, folders as never),
     );
     assert.strictEqual(added, 1);

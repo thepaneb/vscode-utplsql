@@ -5,7 +5,7 @@ tipo: nfr
 titulo: "Cobertura de testes TypeScript"
 dominio: qualidade
 status: ativo
-verificado: 2026-09-23
+verificado: 2026-12-04
 implementacao: []
 testes: []
 regras: []
@@ -15,7 +15,7 @@ tags: ["qualidade"]
 ---
 ## Requisito
 
-Thresholds de cobertura (c8, global): 97% lines/statements, 93% branches, 97%
+Thresholds de cobertura (c8, global): 97% lines/statements, 94% branches, 98%
 functions; alvo de projeto do Codecov em 97%.
 
 ## Justificativa

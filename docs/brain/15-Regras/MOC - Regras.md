@@ -51,6 +51,7 @@ SORT id ASC
 - [[BR-ARCH-001 - Modos de execução são estratégias, não condicionais no orquestrador]] — `BR-ARCH-001`
 - [[BR-ARCH-002 - Efeitos colaterais da execução passam pelo event bus tipado]] — `BR-ARCH-002`
 - [[BR-ARCH-003 - Organização da árvore de testes é selecionada por Strategy]] — `BR-ARCH-003`
+- [[BR-ARCH-004 - Orquestrador separa conexao, pool e schema; scripts usam lib comum]] — `BR-ARCH-004`
 - [[BR-COB-001 - Cobertura Oracle exige GRANT EXECUTE ON SYS.DBMS_PROFILER]] — `BR-COB-001`
 - [[BR-COB-002 - resolveSourceUri tenta variantes de extensão e bloqueia path traversal]] — `BR-COB-002`
 - [[BR-COB-003 - Cobertura de views via V$SQL é opt-in e best-effort]] — `BR-COB-003`
@@ -96,6 +97,7 @@ SORT id ASC
 - [[BR-DOC-001 - Tabelas de settings e comandos são geradas do package.json]] — `BR-DOC-001`
 - [[BR-DOC-002 - PRD concluída vincula docs e registro de features]] — `BR-DOC-002`
 - [[BR-DOC-003 - Marketplace usa MARKETPLACE.md gerado e README do GitHub segue como referencia]] — `BR-DOC-003`
+- [[BR-DOC-004 - Knowledge base publico, licenciado e documentado para reuso]] — `BR-DOC-004`
 - [[BR-ERR-001 - Erros de domínio são tipados e carregam chave de mensagem]] — `BR-ERR-001`
 - [[BR-EXEC-001 - Execução usa duas conexões dedicadas (conn1 runner, conn2 poll)]] — `BR-EXEC-001`
 - [[BR-EXEC-002 - Conexões do runner têm callTimeout zerado]] — `BR-EXEC-002`
@@ -103,7 +105,7 @@ SORT id ASC
 - [[BR-EXEC-004 - Prefixo de schema utPLSQL descoberto via ALL_SYNONYMS]] — `BR-EXEC-004`
 - [[BR-EXEC-005 - Buffer de saída é limpo antes de cada run]] — `BR-EXEC-005`
 - [[BR-EXEC-006 - Reporters gravam na mesma UT_OUTPUT_BUFFER_TMP; CLOB não é usada]] — `BR-EXEC-006`
-- [[BR-EXEC-007 - Poll do buffer a cada 200ms por message_id incremental]] — `BR-EXEC-007`
+- [[BR-EXEC-007 - Poll adaptativo do buffer por message_id incremental]] — `BR-EXEC-007`
 - [[BR-EXEC-008 - Roteamento por output_id separa console XML e HTML]] — `BR-EXEC-008`
 - [[BR-EXEC-009 - Separação do XML de cobertura do XML JUnit no mesmo buffer]] — `BR-EXEC-009`
 - [[BR-EXEC-010 - Cancelamento dispara conn.break() nas duas conexões]] — `BR-EXEC-010`
@@ -125,6 +127,7 @@ SORT id ASC
 - [[BR-I18N-008 - Catálogos de locale em um arquivo por locale com barrel canônico]] — `BR-I18N-008`
 - [[BR-LOG-001 - Diagnostico vai para o LogOutputChannel utPLSQL]] — `BR-LOG-001`
 - [[BR-LOG-002 - Trace e perf sao opt-in e nunca registram credenciais]] — `BR-LOG-002`
+- [[BR-LOG-003 - Catch best-effort registra a causa ou justifica a supressao]] — `BR-LOG-003`
 - [[BR-PARSE-001 - Arquivo só é suite utPLSQL se tiver %suite E CREATE PACKAGE]] — `BR-PARSE-001`
 - [[BR-PARSE-002 - RE_PACKAGE aceita schema qualificado, BODY e identificador entre aspas]] — `BR-PARSE-002`
 - [[BR-PARSE-003 - %test só materializa teste quando seguido de PROCEDURE; órfão é sobrescrito]] — `BR-PARSE-003`
@@ -145,6 +148,8 @@ SORT id ASC
 - [[BR-PARSE-018 - TestMessage de falha ganha expectedOutput-actualOutput quando ha Expected-Actual]] — `BR-PARSE-018`
 - [[BR-PARSE-019 - Descoberta e CodeLens respeitam discovery.languageIds e files.associations]] — `BR-PARSE-019`
 - [[BR-PARSE-020 - Mudanca de arquivo reindexa so o URI e caso incerto faz full refresh]] — `BR-PARSE-020`
+- [[BR-PERF-001 - Bundle tem budget de tamanho no CI]] — `BR-PERF-001`
+- [[BR-PERF-002 - Harness de performance mede fases reais e falha em regressao]] — `BR-PERF-002`
 - [[BR-PKG-001 - VSIX nao inclui fontes, scripts nem segredos]] — `BR-PKG-001`
 - [[BR-PKG-002 - VSIX publica apenas o README do Marketplace]] — `BR-PKG-002`
 - [[BR-PLAT-001 - Piso de VS Code e runtime Node do host sao coerentes]] — `BR-PLAT-001`
@@ -156,6 +161,7 @@ SORT id ASC
 - [[BR-QUAL-002 - Formatacao e lint do codigo sao do Biome]] — `BR-QUAL-002`
 - [[BR-QUAL-003 - Ultimo resultado persistido e restaurado com snapshot versionado]] — `BR-QUAL-003`
 - [[BR-QUAL-004 - executeRunOracle e orquestrador e as etapas sao funcoes testaveis]] — `BR-QUAL-004`
+- [[BR-QUAL-005 - tsconfig estrito separa producao e testes]] — `BR-QUAL-005`
 - [[BR-SCHEMA-001 - organization bifurca file tree vs schema tree; suiteMap é o lookup canônico]] — `BR-SCHEMA-001`
 - [[BR-SCHEMA-002 - extractSchemaFromPath - path.posix.relative e placeholder {schema}]] — `BR-SCHEMA-002`
 - [[BR-SCHEMA-003 - collectAllItems usa cachedItems e, se vazio, percorre até 3 níveis]] — `BR-SCHEMA-003`
@@ -163,6 +169,7 @@ SORT id ASC
 - [[BR-SCHEMA-005 - organization tag monta Tag Suite Test com ids estaveis e grupo (sem tag)]] — `BR-SCHEMA-005`
 - [[BR-SCRIPT-001 - Script run executa SQLPlus (split, PROMPT-SHOW ERRORS, thin por padrao)]] — `BR-SCRIPT-001`
 - [[BR-SITE-001 - Landing page gerada de site e publicada no GitHub Pages, sem noindex]] — `BR-SITE-001`
+- [[BR-SITE-002 - Documentacao do projeto publicada no site com links reescritos]] — `BR-SITE-002`
 - [[BR-STATE-001 - Falhas persistidas restauram no schema mode sob demanda]] — `BR-STATE-001`
 - [[BR-STATE-002 - IDs de suite e teste incluem o schema no schema mode]] — `BR-STATE-002`
 - [[BR-STATE-003 - Snapshot do último run é podado por idade e tamanho]] — `BR-STATE-003`
@@ -172,6 +179,8 @@ SORT id ASC
 - [[BR-TEST-003 - Stub de vscode é tipado e coberto pelo inventário de APIs]] — `BR-TEST-003`
 - [[BR-TEST-004 - Fixture de privilegio e sessao usa usuario restrito e skip quando ausente]] — `BR-TEST-004`
 - [[BR-TEST-005 - Harness de perf usa fixture por seed e fica fora do caminho critico]] — `BR-TEST-005`
+- [[BR-TEST-006 - Modulos puros tem teste direto e isencoes sao documentadas]] — `BR-TEST-006`
+- [[BR-TEST-007 - O parser de scripts e validado por testes de propriedade]] — `BR-TEST-007`
 - [[BR-UI-001 - Context key utplsql-activated é setado na ativação]] — `BR-UI-001`
 - [[BR-UI-002 - utplsql-running liga no início e desliga em todos os caminhos de saída]] — `BR-UI-002`
 - [[BR-UI-003 - utplsql-connected reflete a resolução de conexão sem prompt]] — `BR-UI-003`

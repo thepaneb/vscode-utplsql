@@ -5,6 +5,15 @@
 
 Ferramentas e infraestrutura de desenvolvimento do projeto.
 
+<!-- prd:PRD-116 --> <!-- prd:PRD-117 -->
+
+Módulos puros com lógica têm teste unitário direto (bordas de annotation,
+charset e forma dos catálogos); módulos type-only, como `src/types.ts`, são
+isentos com a justificativa registrada no próprio arquivo. O parser de scripts
+(`splitScript`) tem uma camada de propriedades com seed fixa, cobrindo
+totalidade, round-trip, fronteiras de literal/comentário e CRLF.
+
+
 O gate `npm run marketplace:check` (`scripts/marketplace-images.cjs`) valida o manifesto/dimensões/tamanhos das imagens do Marketplace (PRD-147).
 
 ## Scripts npm
@@ -12,12 +21,12 @@ O gate `npm run marketplace:check` (`scripts/marketplace-images.cjs`) valida o m
 | Script | Descrição |
 |---|---|
 | `npm install` | Instala dependências (inclui `oracledb` em `dependencies`) |
-| `npm run compile` | `tsc -p ./` → compila para `out/` |
-| `npm run typecheck` | `tsc -p ./ --noEmit` (usado no CI) |
-| `npm run watch` | Compilação incremental |
-| `npm run lint` | `biome check src/` |
-| `npm run lint:fix` | `biome check --write src/` |
-| `npm run format` | `biome format --write src/` |
+| `npm run compile` | `tsc -p ./ && tsc -p tsconfig.test.json` → compila para `out/` |
+| `npm run typecheck` | `tsc -p ./ --noEmit && tsc -p tsconfig.test.json --noEmit` (usado no CI) |
+| `npm run watch` | `tsc -watch -p tsconfig.test.json` (incremental) |
+| `npm run lint` | `biome check .` |
+| `npm run lint:fix` | `biome check --write .` |
+| `npm run format` | `biome format --write .` |
 | `npm test` | = `test:unit` |
 | `npm run test:unit` | `pretest:unit` (compile + lint) → `node scripts/run-tests.cjs` |
 | `npm run test:coverage` | `compile` → `c8 node --experimental-test-module-mocks --require ./scripts/test-setup.cjs --test out/test/unit/**/*.test.js` |
@@ -92,12 +101,12 @@ extensão normalmente.
 
 ```json
 {
-  "exclude": ["out/test/**", "src/test/**"],
+  "exclude": ["out/test/**", "src/test/**", "scripts/brain-gaps.cjs", "scripts/docs-check.cjs", "scripts/version-check.cjs"],
   "reporter": ["text", "lcov", "html"],
   "check-coverage": true,
   "lines": 97,
-  "branches": 93,
-  "functions": 97,
+  "branches": 94,
+  "functions": 98,
   "statements": 97
 }
 ```
@@ -126,10 +135,10 @@ extensão normalmente.
 
 | Metrics | Threshold | Current |
 |---|---|---|
-| Lines | 97% | 97.98% |
-| Branches | 93% | 93.78% |
-| Functions | 97% | 97.77% |
-| Statements | 97% | 97.98% |
+| Lines | 97% | 98.2% |
+| Branches | 94% | 94.0% |
+| Functions | 98% | 98.1% |
+| Statements | 97% | 98.2% |
 
 ## Testes unitários
 
@@ -137,7 +146,7 @@ extensão normalmente.
 
 ```
 src/test/
-├── unit/                       (109 arquivos .test.ts + setup.ts)
+├── unit/                       (125 arquivos .test.ts + setup.ts)
 │   ├── cobertura / codelens / config / connectionProfiles / coverage
 │   ├── dbSourceProvider / dbmsDebug / debounce / debugger / decorations
 │   ├── discovery / i18n / junit / logger / matching / oracleClient / oracleRunner

@@ -1,0 +1,804 @@
+<!doctype html>
+<!-- GENERATED FROM docs/wiki — DO NOT EDIT -->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PRDs and roadmap — utPLSQL Test Runner</title>
+  <meta name="description" content="The extension uses Product Requirements Documents (PRDs) to plan and track features." />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://thepaneb.github.io/vscode-utplsql/docs/PRDs.html" />
+  <link rel="icon" href="../favicon.png" sizes="128x128" type="image/png" />
+  <link rel="stylesheet" href="docs.css" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="../">utPLSQL Test Runner</a>
+    <a class="muted" href="https://github.com/thepaneb/vscode-utplsql">GitHub</a>
+  </header>
+  <div class="shell">
+    <aside class="nav"><p><a href="index.html">Documentation home</a></p><ul>
+<li><strong>Getting Started</strong>
+<ul>
+<li><a href="Installation-and-requirements.html">Installation and Requirements</a></li>
+<li><a href="Connection.html">Connection Setup</a></li>
+</ul>
+</li>
+<li><strong>Usage</strong>
+<ul>
+<li><a href="Quick-start.html">Quick Start Guide</a></li>
+<li><a href="Test-explorer.html">Test Explorer</a></li>
+<li><a href="Editor-integration.html">Editor Integration</a></li>
+<li><a href="Coverage.html">Code Coverage</a></li>
+<li><a href="SQL-scripts.html">SQL Scripts</a></li>
+<li><a href="Reporters.html">Custom Reporters</a></li>
+</ul>
+</li>
+<li><strong>Advanced Tools</strong>
+<ul>
+<li><a href="Oracle-direct-execution.html">Direct Oracle Execution</a></li>
+<li><a href="Debugger.html">PL/SQL Debugger</a></li>
+<li><a href="Connection-profiles.html">Connection Profiles</a></li>
+<li><a href="Diagnostics-and-quick-fix.html">Diagnostics and Quick-fix</a></li>
+<li><a href="Tree-organization.html">Tree Organization</a></li>
+</ul>
+</li>
+<li><strong>Reference</strong>
+<ul>
+<li><a href="Configuration.html">Settings</a></li>
+<li><a href="Configuration-examples.html">Configuration Examples</a></li>
+<li><a href="Commands.html">Commands</a></li>
+<li><a href="Internationalization.html">Internationalization (i18n)</a></li>
+<li><a href="Database-requirements.html">Database Requirements (Grants)</a></li>
+</ul>
+</li>
+<li><strong>Development</strong>
+<ul>
+<li><a href="Architecture.html">Architecture</a></li>
+<li><a href="Knowledge-base.html">Knowledge base</a></li>
+<li><a href="Contributing.html">Contributing</a></li>
+<li><a href="Tests.html">Tests</a></li>
+<li><a href="PRDs.html">PRDs and Roadmap</a></li>
+</ul>
+</li>
+<li><strong>Help</strong>
+<ul>
+<li><a href="Troubleshooting.html">Troubleshooting</a></li>
+<li><a href="FAQ.html">FAQ</a></li>
+</ul>
+</li>
+</ul>
+</aside>
+    <main class="doc"><!-- GENERATED FROM docs/brain/70-Wiki/PRDs.md — DO NOT EDIT -->
+<h1 id="prds-and-roadmap">PRDs and roadmap</h1>
+<p>The extension uses <strong>Product Requirements Documents</strong> (PRDs) to plan and
+track features.</p>
+<h2 id="what-are-prds">What are PRDs</h2>
+<p>Markdown documents in <code>docs/prd/</code> that describe a proposed change:
+context, requirements, solution, test plan, and rollout. Each PRD goes
+through a 4-stage lifecycle.</p>
+<h2 id="lifecycle">Lifecycle</h2>
+<pre><code>⚪ Proposed  →  🔵 Approved  →  🟡 In development  →  🟢 Completed
+proposed/       approved/       in-progress/              completed/
+</code></pre>
+<p>The <strong><code>status:</code> field in the note's frontmatter</strong> (in <code>docs/brain/20-PRDs/</code>) is
+the source of truth. <code>npm run brain:build</code> generates the <code>docs/prd/&lt;status&gt;/</code>
+files and the index; do not move the generated files by hand.</p>
+<h2 id="current-roadmap">Current roadmap</h2>
+<h3 id="completed">🟢 Completed</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>PRD</th>
+<th>Version</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td><code>java</code> invocation mode (launcher bypass)</td>
+<td>0.3.0</td>
+</tr>
+<tr>
+<td>02</td>
+<td><code>extension.ts</code> refactoring</td>
+<td>0.4.0</td>
+</tr>
+<tr>
+<td>03</td>
+<td>CI pipeline + Linter</td>
+<td>0.4.0</td>
+</tr>
+<tr>
+<td>04</td>
+<td>Test coverage expansion</td>
+<td>0.4.0</td>
+</tr>
+<tr>
+<td>05</td>
+<td>Progress feedback and cancellation</td>
+<td>0.5.0</td>
+</tr>
+<tr>
+<td>06</td>
+<td>Multiple workspace folders support</td>
+<td>0.5.0</td>
+</tr>
+<tr>
+<td>07</td>
+<td>Node 24 + TypeScript 6.0 upgrade</td>
+<td>0.4.0</td>
+</tr>
+<tr>
+<td>08</td>
+<td>Advanced CLI options exposed as settings</td>
+<td>0.5.0</td>
+</tr>
+<tr>
+<td>09</td>
+<td><code>utplsql info</code> diagnostics</td>
+<td>0.5.0</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Dynamic reporters</td>
+<td>0.7.0</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Real-time result streaming</td>
+<td>0.9.0</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Test infrastructure with real Oracle</td>
+<td>0.6.0</td>
+</tr>
+<tr>
+<td>14</td>
+<td>utPLSQL test schema and objects</td>
+<td>0.6.0</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Integration tests with real database</td>
+<td>0.6.0</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Integration tests for both invocation modes</td>
+<td>0.6.0</td>
+</tr>
+<tr>
+<td>17</td>
+<td>Custom JVM flags for the <code>java</code> mode</td>
+<td>0.9.0</td>
+</tr>
+<tr>
+<td>18</td>
+<td><code>engines.node</code> alignment with CI</td>
+<td>0.7.1</td>
+</tr>
+<tr>
+<td>19</td>
+<td>PRD system normalization</td>
+<td>0.7.1</td>
+</tr>
+<tr>
+<td>20</td>
+<td>Dependencies and configuration cleanup</td>
+<td>0.7.1</td>
+</tr>
+<tr>
+<td>21</td>
+<td>CI/CD workflow improvements</td>
+<td>0.11.0</td>
+</tr>
+<tr>
+<td>22</td>
+<td>Sync images in wiki workflow</td>
+<td>0.7.1</td>
+</tr>
+<tr>
+<td>23</td>
+<td>Wiki screenshots: checklists + diagrams</td>
+<td>0.10.0</td>
+</tr>
+<tr>
+<td>24</td>
+<td>CodeLens Integration</td>
+<td>0.8.0</td>
+</tr>
+<tr>
+<td>25</td>
+<td>Status Bar Indicator</td>
+<td>0.8.0</td>
+</tr>
+<tr>
+<td>26</td>
+<td>Inline Test Result Decorations</td>
+<td>0.8.0</td>
+</tr>
+<tr>
+<td>27</td>
+<td>Default Keybindings</td>
+<td>0.8.0</td>
+</tr>
+<tr>
+<td>28</td>
+<td>PL/SQL Compilation Diagnostics</td>
+<td>0.9.0</td>
+</tr>
+<tr>
+<td>29</td>
+<td>Jump to Failing Assertion</td>
+<td>0.9.0</td>
+</tr>
+<tr>
+<td>30</td>
+<td>Schema-Aware Test Organization</td>
+<td>0.9.0</td>
+</tr>
+<tr>
+<td>31</td>
+<td>Smart Re-run Patterns</td>
+<td>0.8.0</td>
+</tr>
+<tr>
+<td>32</td>
+<td>Quick-Fix Setup Diagnostics</td>
+<td>0.9.0</td>
+</tr>
+<tr>
+<td>35</td>
+<td>Windows coverage fix</td>
+<td>0.7.2</td>
+</tr>
+<tr>
+<td>36</td>
+<td>Reporter parse fix with descriptions</td>
+<td>0.7.2</td>
+</tr>
+<tr>
+<td>37</td>
+<td>TypeScript code coverage with <code>c8</code></td>
+<td>0.9.0</td>
+</tr>
+<tr>
+<td>38</td>
+<td>Connection Pooling in Oracle Runner</td>
+<td>0.10.0</td>
+</tr>
+<tr>
+<td>39</td>
+<td>Eliminate duplicate code between runners</td>
+<td>0.10.0</td>
+</tr>
+<tr>
+<td>40</td>
+<td>Refactor executeRunOracle: Options Object</td>
+<td>0.10.0</td>
+</tr>
+<tr>
+<td>41</td>
+<td>utPLSQL installation verification</td>
+<td>0.11.0</td>
+</tr>
+<tr>
+<td>42</td>
+<td>SuiteParser: extended annotation parsing</td>
+<td>0.10.0</td>
+</tr>
+<tr>
+<td>43</td>
+<td>Schema-mode: discovery via ALL_OBJECTS/ALL_SOURCE</td>
+<td>0.11.0</td>
+</tr>
+<tr>
+<td>44</td>
+<td>Result→test matching as a pure function</td>
+<td>0.11.0</td>
+</tr>
+<tr>
+<td>45</td>
+<td>Bundling with esbuild + node-oracledb tree-shaking</td>
+<td>0.11.0</td>
+</tr>
+<tr>
+<td>46</td>
+<td>Major dependency updates</td>
+<td>0.11.0</td>
+</tr>
+<tr>
+<td>34</td>
+<td>Multi-Connection Profiles</td>
+<td>0.12.0</td>
+</tr>
+<tr>
+<td>48</td>
+<td>Derived Function Coverage (DeclarationCoverage)</td>
+<td>0.12.0</td>
+</tr>
+<tr>
+<td>12</td>
+<td>SQL coverage (views, queries)</td>
+<td>0.12.0</td>
+</tr>
+<tr>
+<td>33</td>
+<td>PL/SQL Debugger Integration</td>
+<td>0.12.0</td>
+</tr>
+<tr>
+<td>49</td>
+<td>Internationalization (i18n) of text content</td>
+<td>0.12.0</td>
+</tr>
+<tr>
+<td>62</td>
+<td>SQL script execution against connection profiles</td>
+<td>0.12.0</td>
+</tr>
+<tr>
+<td>63</td>
+<td>Bilingual wiki (pt-BR/en); English-only since 0.12.1</td>
+<td>0.12.0</td>
+</tr>
+<tr>
+<td>64</td>
+<td>Oracle-only migration (drop utPLSQL-cli/Java)</td>
+<td>0.12.0</td>
+</tr>
+<tr>
+<td>65</td>
+<td>Schema-mode and security fixes</td>
+<td>0.12.0</td>
+</tr>
+<tr>
+<td>66</td>
+<td>Connection robustness, logging and cache</td>
+<td>0.12.0</td>
+</tr>
+<tr>
+<td>67</td>
+<td>Code quality, cleanup and performance</td>
+<td>0.12.0</td>
+</tr>
+<tr>
+<td>68</td>
+<td>Restore Oracle diagnostics and session reporter</td>
+<td>0.12.0</td>
+</tr>
+<tr>
+<td>70</td>
+<td>Optional thick mode (Instant Client) for NNE</td>
+<td>0.12.1</td>
+</tr>
+<tr>
+<td>71</td>
+<td>Fix the debugger for the real <code>DBMS_DEBUG</code></td>
+<td>0.12.1</td>
+</tr>
+<tr>
+<td>72</td>
+<td>Oracle database test matrix</td>
+<td>0.12.1</td>
+</tr>
+<tr>
+<td>73</td>
+<td>Compile for Debug (command + menus)</td>
+<td>0.12.1</td>
+</tr>
+<tr>
+<td>69</td>
+<td>Oracle Runner: typed binds, <code>a_tags</code> and reporter validation</td>
+<td>0.13.0</td>
+</tr>
+<tr>
+<td>74</td>
+<td>DB-first suite discovery (<code>get_suites_info</code>)</td>
+<td>0.13.0</td>
+</tr>
+<tr>
+<td>77</td>
+<td>Rebuild the utPLSQL annotation cache</td>
+<td>0.13.0</td>
+</tr>
+<tr>
+<td>78</td>
+<td>Random test order with seed</td>
+<td>0.13.0</td>
+</tr>
+<tr>
+<td>79</td>
+<td>Advanced coverage scope (regex + exclusions)</td>
+<td>0.13.0</td>
+</tr>
+<tr>
+<td>83</td>
+<td>VSIX package hygiene</td>
+<td>0.13.0</td>
+</tr>
+<tr>
+<td>84</td>
+<td>Oracle 12.2 support (alternative utPLSQL floor) + charset</td>
+<td>0.13.0</td>
+</tr>
+<tr>
+<td>85</td>
+<td>Canonical second brain (Obsidian) with MCP and knowledge layers</td>
+<td>0.13.0</td>
+</tr>
+<tr>
+<td>86</td>
+<td>Debugger honors <code>stopOnException</code> (<code>break_exception</code>)</td>
+<td>0.13.0</td>
+</tr>
+<tr>
+<td>87</td>
+<td>Results and jump-to-failure for <code>%suitepath</code> suites</td>
+<td>0.13.0</td>
+</tr>
+<tr>
+<td>75</td>
+<td>Lazy test tree (incremental resolution)</td>
+<td>0.14.0</td>
+</tr>
+<tr>
+<td>76</td>
+<td>Run/export with an arbitrary reporter</td>
+<td>0.14.0</td>
+</tr>
+<tr>
+<td>80</td>
+<td>Virtual database source document</td>
+<td>0.14.0</td>
+</tr>
+<tr>
+<td>81</td>
+<td>Connection settings security hardening</td>
+<td>0.14.0</td>
+</tr>
+<tr>
+<td>82</td>
+<td>TNS resolution in thin + wallet password in SecretStorage</td>
+<td>0.14.0</td>
+</tr>
+<tr>
+<td>94</td>
+<td>VS Code floor 1.101 (Node 22 runtime)</td>
+<td>0.14.0</td>
+</tr>
+<tr>
+<td>52</td>
+<td>Inline expected × actual diff on failures</td>
+<td>0.15.0</td>
+</tr>
+<tr>
+<td>53</td>
+<td>Debug variants (cursor, failed, last)</td>
+<td>0.15.0</td>
+</tr>
+<tr>
+<td>54</td>
+<td>Coverage toggle on the status bar</td>
+<td>0.15.0</td>
+</tr>
+<tr>
+<td>51</td>
+<td>Run and select by tag (<code>%tags</code>)</td>
+<td>0.15.0</td>
+</tr>
+<tr>
+<td>55</td>
+<td>Test tree organization by tag</td>
+<td>0.15.0</td>
+</tr>
+<tr>
+<td>50</td>
+<td>Auto-run on save (watch mode)</td>
+<td>0.15.0</td>
+</tr>
+<tr>
+<td>96</td>
+<td>Public site and landing page (GitHub Pages)</td>
+<td>0.15.0</td>
+</tr>
+<tr>
+<td>59</td>
+<td>Test suite scaffold (skeleton)</td>
+<td>0.16.0</td>
+</tr>
+<tr>
+<td>100</td>
+<td>Test suite generation from a package (advanced scaffold)</td>
+<td>0.16.0</td>
+</tr>
+<tr>
+<td>56</td>
+<td>Duration per test and result persistence</td>
+<td>0.16.0</td>
+</tr>
+<tr>
+<td>57</td>
+<td>Multi-root: <code>root</code>/<code>sourcePath</code> per folder</td>
+<td>0.16.0</td>
+</tr>
+<tr>
+<td>58</td>
+<td>Run Related Tests</td>
+<td>0.16.0</td>
+</tr>
+<tr>
+<td>109</td>
+<td>PL/SQL language identity and configurable <code>languageIds</code></td>
+<td>0.17.0</td>
+</tr>
+<tr>
+<td>105</td>
+<td>utPLSQL snippets: annotations and matchers</td>
+<td>0.17.0</td>
+</tr>
+<tr>
+<td>108</td>
+<td>HTML coverage report opened in the browser</td>
+<td>0.17.0</td>
+</tr>
+<tr>
+<td>98</td>
+<td>Documentation anti-drift: generated tables and PRD→docs link</td>
+<td>0.18.0</td>
+</tr>
+<tr>
+<td>104</td>
+<td>CI supply chain: Dependabot, SHA pins and dependency audit</td>
+<td>0.18.0</td>
+</tr>
+<tr>
+<td>110</td>
+<td>Defensive hardening: SQL identifier, log redaction and scripts</td>
+<td>0.18.0</td>
+</tr>
+<tr>
+<td>113</td>
+<td>Lint scope beyond <code>src/</code></td>
+<td>0.18.0</td>
+</tr>
+<tr>
+<td>114</td>
+<td>Typed <code>vscode</code> stub and <code>any</code> reduction</td>
+<td>0.18.0</td>
+</tr>
+<tr>
+<td>118</td>
+<td>Commit signing and verified origin on <code>main</code></td>
+<td>0.18.0</td>
+</tr>
+<tr>
+<td>119</td>
+<td>Verifiable security posture: OSSF Scorecard and <code>main</code> protection</td>
+<td>0.18.0</td>
+</tr>
+<tr>
+<td>123</td>
+<td>Official Oracle 11g (11.2) thick mode support</td>
+<td>0.18.0</td>
+</tr>
+<tr>
+<td>47</td>
+<td>Node 24 toolchain and Node 26 CI</td>
+<td>0.19.0</td>
+</tr>
+<tr>
+<td>95</td>
+<td>Runtime modernization: ESM (<code>.mjs</code>), ES2024 and Node 24 stdlib</td>
+<td>0.19.0</td>
+</tr>
+<tr>
+<td>111</td>
+<td>Split <code>executeRunOracle</code> into testable steps</td>
+<td>0.19.0</td>
+</tr>
+<tr>
+<td>124</td>
+<td>node-oracledb 26 upgrade with matrix and packaging validation</td>
+<td>0.19.0</td>
+</tr>
+<tr>
+<td>127</td>
+<td>VS Code 1.125 floor and Node 24 runtime</td>
+<td>0.19.0</td>
+</tr>
+<tr>
+<td>101</td>
+<td>Idle connection pool cleanup after the last operation</td>
+<td>0.20.0</td>
+</tr>
+<tr>
+<td>102</td>
+<td>Tracing and performance instrumentation</td>
+<td>0.20.0</td>
+</tr>
+<tr>
+<td>103</td>
+<td>Incremental source reindex (per-URI watcher)</td>
+<td>0.20.0</td>
+</tr>
+<tr>
+<td>106</td>
+<td>Performance harness: in-database fixture and phases</td>
+<td>0.20.0</td>
+</tr>
+<tr>
+<td>107</td>
+<td>Hardened integration fixture with an unprivileged user</td>
+<td>0.20.0</td>
+</tr>
+<tr>
+<td>120</td>
+<td>Lean activation and lazy setup validation</td>
+<td>0.20.0</td>
+</tr>
+<tr>
+<td>125</td>
+<td>Full thick suite and database matrix</td>
+<td>0.20.0</td>
+</tr>
+<tr>
+<td>146</td>
+<td>Build provenance attestations on publish</td>
+<td>0.20.0</td>
+</tr>
+<tr>
+<td>147</td>
+<td>Marketplace listing page with screenshots and metadata</td>
+<td>0.20.0</td>
+</tr>
+<tr>
+<td>148</td>
+<td>Execution and state reliability after the 0.20.0 audit</td>
+<td>0.20.1</td>
+</tr>
+<tr>
+<td>150</td>
+<td>True thick-full: thick init and pool recovery after break</td>
+<td>0.20.1</td>
+</tr>
+<tr>
+<td>130</td>
+<td>Configuration validation and typed errors</td>
+<td>0.21.0</td>
+</tr>
+<tr>
+<td>137</td>
+<td>Wallet password bound to the profile connection</td>
+<td>0.21.0</td>
+</tr>
+<tr>
+<td>131</td>
+<td>Discovery resilience: retry, metadata cache and Memento pruning</td>
+<td>0.21.0</td>
+</tr>
+<tr>
+<td>128</td>
+<td>Typed run event bus and callback decoupling</td>
+<td>0.21.0</td>
+</tr>
+<tr>
+<td>129</td>
+<td>Run orchestration with the Strategy pattern</td>
+<td>0.21.0</td>
+</tr>
+<tr>
+<td>138</td>
+<td>Tree organization with the Strategy pattern</td>
+<td>0.21.0</td>
+</tr>
+<tr>
+<td>139</td>
+<td>Split state stores and LRU coverage cache</td>
+<td>0.21.0</td>
+</tr>
+<tr>
+<td>115</td>
+<td>Split locale catalogs by locale</td>
+<td>0.22.0</td>
+</tr>
+<tr>
+<td>88</td>
+<td>Locale-aware number and duration formatting</td>
+<td>0.22.0</td>
+</tr>
+<tr>
+<td>90</td>
+<td>CLDR plurals in the message catalog</td>
+<td>0.22.0</td>
+</tr>
+<tr>
+<td>89</td>
+<td>Pseudo-localization and hardcoded-string gate</td>
+<td>0.22.0</td>
+</tr>
+<tr>
+<td>91</td>
+<td>README variant parity and locale registry</td>
+<td>0.22.0</td>
+</tr>
+<tr>
+<td>92</td>
+<td>RTL locales: Arabic and Hebrew</td>
+<td>0.22.0</td>
+</tr>
+<tr>
+<td>93</td>
+<td>Continuous localization pipeline</td>
+<td>0.22.0</td>
+</tr>
+<tr>
+<td>112</td>
+<td>Error-handling audit: silent catches and robustness</td>
+<td>0.23.0</td>
+</tr>
+<tr>
+<td>60</td>
+<td>Branch coverage (viability investigation)</td>
+<td>0.23.0</td>
+</tr>
+<tr>
+<td>97</td>
+<td>Documentation on the site</td>
+<td>0.23.0</td>
+</tr>
+<tr>
+<td>99</td>
+<td>Reusable knowledge base</td>
+<td>0.23.0</td>
+</tr>
+<tr>
+<td>116</td>
+<td>Direct module tests</td>
+<td>0.23.0</td>
+</tr>
+<tr>
+<td>117</td>
+<td>Split script property tests</td>
+<td>0.23.0</td>
+</tr>
+<tr>
+<td>126</td>
+<td>Branch coverage and CLI tests</td>
+<td>0.23.0</td>
+</tr>
+<tr>
+<td>149</td>
+<td>Performance and engineering quality</td>
+<td>0.23.0</td>
+</tr>
+</tbody>
+</table>
+<h3 id="proposed">⚪ Proposed</h3>
+<p>The complete, generated list is in <a href="https://github.com/thepaneb/vscode-utplsql/blob/main/docs/prd/index.md">docs/prd/index.md</a>.
+The 0.19.0 has 47/95/111/124/127 <strong>completed</strong>; the 0.20.0 closes
+101/102/103/106/107/120/125/146/147 (125 with the documented 11g limitation and
+the true-thick residual tracked by PRD-150). Next: 0.21.0 (128/129/130/131/137/138/139 completed),
+0.22.0 (88–93/115), 0.23.0 (60/97/99/112/116/117/126/149 completed),
+0.24.0 (121/122/142-145/153-155) and 0.25.0 (132/133/140/141/151). The <code>status:</code> in each
+note's frontmatter is authoritative; this page does not duplicate the full
+table.</p>
+<h2 id="how-to-propose-a-prd">How to propose a PRD</h2>
+<ol>
+<li>Create a note <code>prd-NN-slug</code> in <code>docs/brain/20-PRDs/</code> from
+<code>_templates/template-prd.md</code> and fill in the frontmatter (<code>status: proposed</code>).</li>
+<li>Run <code>npm run brain:sync &amp;&amp; npm run brain:build</code> to regenerate
+<code>docs/prd/index.md</code> and the files under <code>docs/prd/</code>.</li>
+<li>Run <code>npm run sync-prds</code> to create the GitHub issue.</li>
+</ol>
+<p>The full catalog is at <code>docs/prd/index.md</code>. Corresponding issues are on
+<a href="https://github.com/thepaneb/vscode-utplsql/issues">GitHub Issues</a>
+with labels <code>prd:*</code>.</p>
+</main>
+  </div>
+  <footer class="foot">Generated from the project vault · <a href="../">home</a></footer>
+</body>
+</html>

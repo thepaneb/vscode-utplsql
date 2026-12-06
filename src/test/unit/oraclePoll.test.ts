@@ -1,6 +1,6 @@
 import * as assert from 'node:assert';
 import { test } from 'node:test';
-import { pollOutputStream } from '../../oraclePoll';
+import { nextPollInterval, pollOutputStream } from '../../oraclePoll';
 
 test('pollOutputStream: entrega as linhas e para quando done', async () => {
   const done = Promise.withResolvers<boolean>();
@@ -37,6 +37,39 @@ test('pollOutputStream: entrega as linhas e para quando done', async () => {
 
   assert.deepStrictEqual(seen, ['a:one', 'b:two']);
   assert.deepStrictEqual(lastBinds.slice(0, 3), [0, 2, 3]);
+});
+
+test('nextPollInterval: dobra no silêncio até 500 e reseta com texto', () => {
+  assert.strictEqual(nextPollInterval(50, false), 100);
+  assert.strictEqual(nextPollInterval(100, false), 200);
+  assert.strictEqual(nextPollInterval(400, false), 500);
+  assert.strictEqual(nextPollInterval(500, false), 500);
+  assert.strictEqual(nextPollInterval(500, true), 50);
+  assert.strictEqual(nextPollInterval(10, false, 10, 40), 20);
+  assert.strictEqual(nextPollInterval(40, false, 10, 40), 40);
+  assert.strictEqual(nextPollInterval(40, true, 10, 40), 10);
+});
+
+test('pollOutputStream: primeira consulta é imediata (não espera o intervalo)', async () => {
+  const done = Promise.withResolvers<boolean>();
+  let calls = 0;
+  const poll = pollOutputStream({
+    conn: {
+      execute: async () => {
+        calls++;
+        return { rows: [] };
+      },
+    },
+    utSchema: '',
+    done: done.promise,
+    intervalMs: 1000,
+    onText: () => {},
+  });
+
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.strictEqual(calls, 1, 'a primeira consulta deve ocorrer antes do delay');
+  done.resolve(true);
+  await poll;
 });
 
 test('pollOutputStream: erro de poll chama onError e continua', async () => {

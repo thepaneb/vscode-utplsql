@@ -1,4 +1,3 @@
-import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { getExtensionLocale, readConfig, type UtConfig } from './config';
 import {
@@ -13,599 +12,60 @@ import { mapOracleError, ReporterNotFoundError, UtplsqlError } from './errors';
 import { t } from './i18n';
 import { parseJUnit } from './junit';
 import { logger } from './logger';
-import { clearOracleMetadataCache, oracleMetadataCache } from './metadataCache';
-import { ensureOracleClient } from './oracleClient';
+import { parseConnString } from './oracleConnection';
 import { sanitizeSchemaPrefix } from './oracleIdentifiers';
 import { pollOutputStream } from './oraclePoll';
+import {
+  acquireRunnerConnections,
+  beginOracleActivity,
+  discardOraclePool,
+  withOracleConnection,
+} from './oraclePool';
 import {
   buildCoverageScope,
   buildRandomOrderParams,
   buildReporterList,
   buildRunCall,
 } from './oracleRunCall';
+import { checkReporterExists, discoverUtplsqlSchema, listReportersOracle } from './oracleSchema';
 import type { PerfProbe } from './perf';
-import { maskConnection, redactConnection } from './redact';
+import { redactConnection } from './redact';
 import { applyCoverageFromXml, applyResultsFromCases, countResults } from './results';
 import type { RunEventBus } from './runEvents';
 import type { TestStateManager } from './state';
-import {
-  looksLikeTnsAlias,
-  readTnsnamesFile,
-  resolveTnsAlias,
-  TNSNAMES_FILENAME,
-} from './tnsnames';
 
-type OraclePool = import('oracledb').Pool;
-type OracleConnection = import('oracledb').Connection;
+export {
+  connectionUser,
+  parseConnString,
+  resolveConnectString,
+  semverLt,
+  UTPLSQL_MIN_VERSION,
+} from './oracleConnection';
+export {
+  acquireRunnerConnections,
+  beginOracleActivity,
+  closeIdleOraclePool,
+  closeOraclePool,
+  discardOraclePool,
+  ensurePool,
+  invalidatePool,
+  withOracleConnection,
+} from './oraclePool';
+export type { InvalidUt3Object } from './oracleSchema';
+export {
+  checkReporterExists,
+  discoverUtplsqlSchema,
+  findInvalidUt3Objects,
+  getOracleInfo,
+  listReportersOracle,
+  rebuildAnnotationCache,
+} from './oracleSchema';
 
-/** Versão mínima do utPLSQL exigida pela extensão (PRD-68 RF4). */
-export const UTPLSQL_MIN_VERSION = '3.1.0';
-
-/** Comparação semver simplificada (major.minor.patch); tolera prefixo `v`. */
-export function semverLt(a: string, b: string): boolean {
-  const pa = a.replace(/^v/, '').split('.');
-  const pb = b.replace(/^v/, '').split('.');
-  for (let i = 0; i < 3; i++) {
-    const x = Number.parseInt(pa[i] ?? '0', 10) || 0;
-    const y = Number.parseInt(pb[i] ?? '0', 10) || 0;
-    if (x !== y) return x < y;
-  }
-  return false;
-}
-
-export function parseConnString(connStr: string): {
-  user: string;
-  password: string;
-  connectionString: string;
-} {
-  // Split no último '@' e no primeiro '/' das credenciais, para aceitar
-  // senhas contendo '/' ou '@'. O connectString é entregue ao oracledb
-  // inalterado (Easy Connect, TNS alias, SID…).
-  const at = connStr.lastIndexOf('@');
-  const cred = at >= 0 ? connStr.slice(0, at) : connStr;
-  const connectionString = at >= 0 ? connStr.slice(at + 1) : '';
-  const slash = cred.indexOf('/');
-  const user = slash >= 0 ? cred.slice(0, slash) : cred;
-  const password = slash >= 0 ? cred.slice(slash + 1) : '';
-  if (!user || !connectionString) {
-    // Nunca ecoar a connection crua: ela contém a senha (CWE-532).
-    throw new Error(
-      t(getExtensionLocale(), 'oracleRunner.badConnFormat', { conn: maskConnection(connStr) }),
-    );
-  }
-  return { user, password, connectionString };
-}
-
-/**
- * Usuário (login) da connection string, em maiúsculas, ou `undefined` se o
- * formato for inválido. Tolera connection sem senha (`user@host/service`) —
- * o que `connStr.split('/')[0]` não faz.
- */
-export function connectionUser(connection: string): string | undefined {
-  try {
-    return parseConnString(connection).user.toUpperCase() || undefined;
-  } catch {
-    return undefined;
-  }
-}
-
-let currentPool: { pool: OraclePool; key: string; connection: string } | undefined;
-let activeOracleActivities = 0;
 let globalPerfProbe: PerfProbe | undefined;
 
 /** Probe global usado pelo runner (PRD-102); `undefined` desliga a medição. */
 export function setPerfProbe(probe: PerfProbe | undefined): void {
   globalPerfProbe = probe;
-}
-
-/**
- * Token de atividade Oracle (PRD-101): cobre run, cobertura, export, discovery
- * e demais operações que usam o pool. `end()` é idempotente e, no último
- * token, fecha o pool ocioso quando `oraclePoolCloseAfterRun` está ligado.
- */
-export interface OracleActivity {
-  end(): Promise<void>;
-}
-
-export function beginOracleActivity(cfg: UtConfig = readConfig()): OracleActivity {
-  activeOracleActivities += 1;
-  let ended = false;
-  return {
-    async end(): Promise<void> {
-      if (ended) return;
-      ended = true;
-      activeOracleActivities = Math.max(0, activeOracleActivities - 1);
-      if (activeOracleActivities === 0) await closeIdleOraclePool(cfg);
-    },
-  };
-}
-
-/**
- * Fecha o pool atual se estiver ocioso. Remove do cache **antes** do close
- * assíncrono, para um `ensurePool` concorrente criar um novo pool em vez de
- * receber um pool fechando.
- */
-export async function closeIdleOraclePool(cfg: UtConfig = readConfig()): Promise<void> {
-  if (!cfg.oraclePoolCloseAfterRun) return;
-  const entry = currentPool;
-  if (!entry || entry.pool.connectionsInUse > 0) return;
-  currentPool = undefined;
-  try {
-    await entry.pool.close(0);
-    logger.info('pool Oracle fechado após a execução');
-  } catch (e) {
-    logger.warn('falha ao fechar pool Oracle ocioso', {
-      error: redactConnection(String(e), entry.connection),
-    });
-  }
-}
-
-/**
- * Resolve o `connectString` para o driver (PRD-82 RF3): se for um alias TNS e
- * houver `tnsAdminPath` resolvido, devolve o descriptor lido do `tnsnames.ora`;
- * caso contrário devolve o valor original (Easy Connect/TNS opaco inalterado).
- * Nunca lança: `tnsnames.ora` ausente/ilegível mantém o valor original.
- */
-export function resolveConnectString(connectString: string, tnsAdminPath: string): string {
-  if (!tnsAdminPath || !looksLikeTnsAlias(connectString)) return connectString;
-  const file = path.join(tnsAdminPath, TNSNAMES_FILENAME);
-  const content = readTnsnamesFile(file);
-  if (content === undefined) {
-    logger.debug('resolveConnectString: tnsnames.ora inacessível', { file });
-    return connectString;
-  }
-  return resolveTnsAlias(content, connectString) ?? connectString;
-}
-
-/**
- * Serializa criação/fechamento de pool. Duas chamadas concorrentes com a mesma
- * key não podem criar dois pools e sobrescrever `currentPool` sem fechar o
- * perdedor (BUG-06).
- */
-let poolCreation: Promise<OraclePool> | undefined;
-
-async function closeCurrentPool(): Promise<void> {
-  if (currentPool) {
-    const pool = currentPool.pool;
-    currentPool = undefined;
-    await pool.close(10).catch(() => {});
-  }
-}
-
-export async function ensurePool(
-  oracledb: typeof import('oracledb'),
-  connection: string,
-  cfg: UtConfig,
-): Promise<OraclePool> {
-  const key = `${connection}|${cfg.oraclePoolMin}|${cfg.oraclePoolMax}|${cfg.oraclePoolIncrement}|${cfg.oraclePoolPingInterval}|${cfg.tnsAdminPath}|${cfg.walletLocation}`;
-  const client = ensureOracleClient(
-    oracledb,
-    cfg.oracleClientMode,
-    cfg.oracleClientLibDir,
-    cfg.oracleClientConfigDir,
-  );
-  if (client.error) {
-    logger.warn('ensurePool: cliente Oracle thick não inicializou', {
-      error: redactConnection(String(client.error ?? ''), connection),
-    });
-  }
-  if (currentPool?.key === key) return currentPool.pool;
-
-  // Se outra chamada já está criando, espera e reavalia a key. A criação em si
-  // é registrada em `poolCreation` para que `closeOraclePool()` também espere.
-  if (poolCreation) {
-    await poolCreation.catch(() => {});
-    if (currentPool?.key === key) return currentPool.pool;
-  }
-
-  const creation = (async () => {
-    if (currentPool?.key === key) return currentPool.pool;
-    clearOracleMetadataCache();
-    await closeCurrentPool();
-    const parsed = parseConnString(connection);
-    const pool = await oracledb.createPool({
-      user: parsed.user,
-      password: parsed.password,
-      connectString: resolveConnectString(parsed.connectionString, cfg.tnsAdminPath),
-      poolMin: cfg.oraclePoolMin,
-      poolMax: cfg.oraclePoolMax,
-      poolIncrement: cfg.oraclePoolIncrement,
-      poolPingInterval: cfg.oraclePoolPingInterval,
-      stmtCacheSize: 30,
-      ...(cfg.walletLocation ? { walletLocation: cfg.walletLocation } : {}),
-      ...(cfg.walletPassword ? { walletPassword: cfg.walletPassword } : {}),
-    });
-    // `poolCreation` serializa as criações; `closeOraclePool()` espera a
-    // criação em andamento antes de fechar. Não há pool "perdedor" aqui.
-    currentPool = { pool, key, connection };
-    return pool;
-  })();
-
-  poolCreation = creation;
-  try {
-    return await creation;
-  } finally {
-    if (poolCreation === creation) poolCreation = undefined;
-  }
-}
-
-/**
- * Marca o pool para recriação no próximo `ensurePool` (lazy), sem derrubar
- * conexões em uso (PRD-66 RF4).
- */
-export function invalidatePool(): void {
-  if (currentPool) currentPool.key = '';
-  clearOracleMetadataCache();
-}
-
-/**
- * Descarta o pool atual após um abort (timeout/cancelamento — PRD-150 RF2).
- * Em thick, conexões quebradas por `break()` voltam ao pool e o próximo
- * checkout pode pendurar; aqui o pool é removido do cache imediatamente e
- * fechado em background com drain, sem bloquear a próxima execução nem
- * interromper outras atividades que ainda usem uma conexão.
- */
-export function discardOraclePool(): void {
-  const entry = currentPool;
-  if (!entry) return;
-  currentPool = undefined;
-  // Drain em background: outras atividades (script/discovery) podem estar com
-  // uma conexão do pool; `close(0)` as mataria no meio da operação.
-  void entry.pool.close(10).catch((e) => {
-    logger.warn('falha ao descartar pool Oracle após abort', {
-      error: redactConnection(String(e), entry.connection),
-    });
-  });
-}
-
-export async function closeOraclePool(): Promise<void> {
-  // Não fecha o pool enquanto uma criação concorrente está em andamento; senão
-  // o `ensurePool` terminaria com um pool já fechado.
-  if (poolCreation) await poolCreation.catch(() => {});
-  await closeCurrentPool();
-}
-
-/**
- * Executa `fn` com uma conexão Oracle (pool ou raw) garantindo o fechamento.
- * Retorna `undefined` se a conexão não puder ser aberta (PRD-66 RF5).
- */
-export async function withOracleConnection<T>(
-  oracledb: typeof import('oracledb'),
-  connection: string,
-  cfg: UtConfig,
-  fn: (conn: OracleConnection) => Promise<T>,
-): Promise<T | undefined> {
-  const activity = beginOracleActivity(cfg);
-  try {
-    const pool = await ensurePool(oracledb, connection, cfg).catch(() => undefined);
-    let conn: OracleConnection;
-    try {
-      conn = pool
-        ? await pool.getConnection()
-        : await oracledb.getConnection(parseConnString(connection));
-    } catch (e) {
-      logger.debug('withOracleConnection: falha ao obter conexão', {
-        error: redactConnection(String(e), connection),
-      });
-      return undefined;
-    }
-    try {
-      return await fn(conn);
-    } finally {
-      await conn.close().catch(() => {});
-    }
-  } finally {
-    await activity.end();
-  }
-}
-
-export async function acquireRunnerConnections(
-  oracledb: typeof import('oracledb'),
-  connection: string,
-  cfg: UtConfig,
-): Promise<{ conn1: OracleConnection; conn2: OracleConnection }> {
-  oracledb.outFormat = oracledb.OUT_FORMAT_OBJECT;
-  const pool = await ensurePool(oracledb, connection, cfg).catch(() => undefined);
-  if (pool) {
-    const conn1 = await pool.getConnection();
-    let conn2: OracleConnection;
-    try {
-      conn2 = await pool.getConnection();
-    } catch (e) {
-      // Sem a 2ª conexão, devolve a 1ª ao pool em vez de vazá-la.
-      await conn1.close().catch(() => {});
-      throw e;
-    }
-    conn1.callTimeout = 0;
-    conn2.callTimeout = 0;
-    return { conn1, conn2 };
-  }
-  const parsed = parseConnString(connection);
-  const conn1 = await oracledb.getConnection(parsed);
-  let conn2: OracleConnection;
-  try {
-    conn2 = await oracledb.getConnection(parsed);
-  } catch (e) {
-    await conn1.close().catch(() => {});
-    throw e;
-  }
-  return { conn1, conn2 };
-}
-
-export async function discoverUtplsqlSchema(
-  conn: {
-    execute(
-      sql: string,
-      bindParams?: Record<string, unknown>,
-      options?: Record<string, unknown>,
-    ): Promise<{ rows?: unknown[] }>;
-  },
-  cacheKey?: string,
-): Promise<string> {
-  const key = cacheKey ? `utSchema|${cacheKey}` : undefined;
-  if (key) {
-    const cached = oracleMetadataCache.get<string>(key);
-    if (cached !== undefined) return cached;
-  }
-  let prefix = '';
-  let resolved = false;
-  // Ordem de resolução de nome no Oracle: objeto no schema atual, synonym
-  // privado do schema atual, synonym público. O código antigo só olhava o
-  // synonym público; um usuário com synonym privado (ex.: DEMO → UT3) caía no
-  // schema errado e recebia ORA-00942 em UT_OUTPUT_BUFFER_TMP (PRD-89/92).
-  const field = (row: unknown, name: string, index: number): string => {
-    if (Array.isArray(row)) return String(row[index] ?? '');
-    return String((row as Record<string, unknown> | null)?.[name] ?? '');
-  };
-  try {
-    const result = await conn.execute(
-      `SELECT prio, kind, owner, table_owner FROM (
-         SELECT 0 AS prio, 'OBJECT' AS kind, owner, NULL AS table_owner
-           FROM all_objects
-          WHERE object_name = 'UT_RUNNER' AND object_type = 'PACKAGE'
-            AND owner = SYS_CONTEXT('USERENV','CURRENT_SCHEMA')
-         UNION ALL
-         SELECT 1, 'SYNONYM', owner, table_owner
-           FROM all_synonyms
-          WHERE synonym_name = 'UT_RUNNER'
-            AND owner = SYS_CONTEXT('USERENV','CURRENT_SCHEMA')
-         UNION ALL
-         SELECT 2, 'SYNONYM', owner, table_owner
-           FROM all_synonyms
-          WHERE synonym_name = 'UT_RUNNER' AND owner = 'PUBLIC'
-       ) ORDER BY prio`,
-      {},
-    );
-    const row = result.rows?.[0];
-    if (row) {
-      const kind = field(row, 'KIND', 1);
-      const owner = field(row, 'OWNER', 2);
-      const tableOwner = field(row, 'TABLE_OWNER', 3);
-      if (kind === 'OBJECT') {
-        // O pacote UT_RUNNER está no schema atual: nome sem prefixo resolve.
-        prefix = '';
-        resolved = true;
-      } else if (tableOwner && tableOwner !== owner) {
-        // Synonym (privado ou público) aponta para outro schema (UT3).
-        prefix = sanitizeSchemaPrefix(`${tableOwner}.`);
-        resolved = true;
-      } else if (tableOwner) {
-        // Synonym aponta para o próprio schema atual.
-        prefix = '';
-        resolved = true;
-      }
-    }
-  } catch (e) {
-    // ALL_OBJECTS/ALL_SYNONYMS podem não estar acessíveis; segue para o fallback.
-    logger.debug('discoverUtplsqlSchema: catálogo de objetos/synonyms inacessível', {
-      error: String(e),
-    });
-  }
-  if (!resolved) {
-    // Sem synonym: pacote UT_RUNNER acessível por grant direto. Prefere UT3
-    // (instalação padrão) e, depois, qualquer owner acessível.
-    try {
-      const result = await conn.execute(
-        `SELECT owner FROM all_objects
-          WHERE object_name = 'UT_RUNNER' AND object_type = 'PACKAGE'
-          ORDER BY CASE WHEN owner = 'UT3' THEN 0 ELSE 1 END, owner`,
-        {},
-      );
-      const rows = result.rows ?? [];
-      if (rows.length > 0) {
-        const owner = field(rows[0], 'OWNER', 0);
-        if (owner) prefix = sanitizeSchemaPrefix(`${owner}.`);
-      }
-    } catch (e) {
-      logger.debug('discoverUtplsqlSchema: fallback ALL_OBJECTS inacessível', {
-        error: String(e),
-      });
-    }
-  }
-  logger.debug(
-    `discoverUtplsqlSchema: prefix=${prefix === '' ? '(schema atual)' : prefix} resolved=${resolved}`,
-  );
-  if (key) oracleMetadataCache.set(key, prefix, readConfig().discoveryCacheTtlSeconds * 1000);
-  return prefix;
-}
-
-export interface InvalidUt3Object {
-  name: string;
-  type: string;
-}
-
-/**
- * Verifica objetos inválidos no schema utPLSQL (ALL_OBJECTS).
- * Retorna undefined se a conexão falhar ou a query não for acessível
- * (verificação best-effort, nunca lança).
- */
-export async function findInvalidUt3Objects(
-  oracledb: typeof import('oracledb'),
-  connection: string,
-  cfg: UtConfig,
-): Promise<{ schema: string; invalid: InvalidUt3Object[] } | undefined> {
-  const pool = await ensurePool(oracledb, connection, cfg).catch(() => undefined);
-  let conn: OracleConnection;
-  try {
-    conn = pool
-      ? await pool.getConnection()
-      : await oracledb.getConnection(parseConnString(connection));
-  } catch (e) {
-    logger.debug('findInvalidUt3Objects: falha ao obter conexão', {
-      error: redactConnection(String(e), connection),
-    });
-    return undefined;
-  }
-  const prevTimeout = conn.callTimeout;
-  try {
-    conn.callTimeout = 5000;
-    const prefix = await discoverUtplsqlSchema(conn);
-    const schema = prefix.replace(/\.$/, '') || 'UT3';
-    const result = await conn.execute(
-      `SELECT object_name, object_type FROM all_objects
-       WHERE owner = :schema AND status = 'INVALID'
-       AND object_type IN ('PACKAGE','TYPE','PACKAGE BODY')`,
-      { schema },
-    );
-    const invalid: InvalidUt3Object[] = [];
-    for (const r of result.rows ?? []) {
-      if (Array.isArray(r)) {
-        invalid.push({ name: String(r[0]), type: String(r[1]) });
-      } else {
-        const o = r as { OBJECT_NAME?: unknown; OBJECT_TYPE?: unknown };
-        invalid.push({ name: String(o.OBJECT_NAME ?? ''), type: String(o.OBJECT_TYPE ?? '') });
-      }
-    }
-    return { schema, invalid };
-  } catch (e) {
-    logger.debug('findInvalidUt3Objects: ALL_OBJECTS inacessível', {
-      error: redactConnection(String(e), connection),
-    });
-    return undefined;
-  } finally {
-    conn.callTimeout = prevTimeout;
-    await conn.close().catch(() => {});
-  }
-}
-
-function extractScalar(row: unknown, colName?: string): string | null {
-  if (!row) return null;
-  if (Array.isArray(row)) return row[0] != null ? String(row[0]) : null;
-  const obj = row as Record<string, unknown>;
-  if (colName && obj[colName] != null) return String(obj[colName]);
-  const vals = Object.values(obj);
-  return vals.length > 0 && vals[0] != null ? String(vals[0]) : null;
-}
-
-export async function getOracleInfo(
-  conn: {
-    execute(
-      sql: string,
-      bindParams?: Record<string, unknown>,
-      options?: Record<string, unknown>,
-    ): Promise<{ rows?: unknown[] }>;
-  },
-  cacheKey?: string,
-): Promise<{ utVersion: string | null; dbVersion: string | null }> {
-  let utVersion: string | null = null;
-  let dbVersion: string | null = null;
-  try {
-    const utSchema = await discoverUtplsqlSchema(conn, cacheKey);
-    const r = await conn.execute(`SELECT ${utSchema}ut_runner.version() FROM dual`);
-    utVersion = extractScalar(r.rows?.[0]);
-  } catch (e) {
-    // utRunner pode não existir
-    logger.debug('getOracleInfo: ut_runner.version indisponível', { error: String(e) });
-  }
-  try {
-    const r = await conn.execute(
-      `SELECT version FROM product_component_version WHERE product LIKE '%Oracle%' AND ROWNUM = 1`,
-    );
-    dbVersion = extractScalar(r.rows?.[0]);
-  } catch (e) {
-    // query pode não ser acessível
-    logger.debug('getOracleInfo: versão do banco indisponível', { error: String(e) });
-  }
-  return { utVersion, dbVersion };
-}
-
-export async function listReportersOracle(
-  conn: {
-    execute(
-      sql: string,
-      bindParams?: Record<string, unknown>,
-      options?: Record<string, unknown>,
-    ): Promise<{ rows?: unknown[] }>;
-  },
-  cacheKey?: string,
-): Promise<string[]> {
-  const key = cacheKey ? `reporters|${cacheKey}` : undefined;
-  if (key) {
-    const cached = oracleMetadataCache.get<string[]>(key);
-    if (cached !== undefined) return cached;
-  }
-  let reporters: string[] = [];
-  try {
-    const utSchema = await discoverUtplsqlSchema(conn, cacheKey);
-    const result = await conn.execute(
-      `SELECT reporter_object_name FROM TABLE(${utSchema}ut_runner.get_reporters_list())`,
-    );
-    // `get_reporters_list()` devolve o nome qualificado pelo schema
-    // (ex.: `UT3.UT_COVERAGE_COBERTURA_REPORTER`); normalizamos para o nome do
-    // objeto, que é o que os callers (check de cobertura, QuickPick de
-    // reporter) usam.
-    reporters = (result.rows ?? []).map((r) => {
-      const name = String(extractScalar(r));
-      return name.slice(name.lastIndexOf('.') + 1);
-    });
-  } catch (e) {
-    logger.debug('listReportersOracle: ut_runner.get_reporters_list falhou', {
-      error: String(e),
-    });
-  }
-  if (key) oracleMetadataCache.set(key, reporters, readConfig().discoveryCacheTtlSeconds * 1000);
-  return reporters;
-}
-
-export async function checkReporterExists(
-  conn: {
-    execute(
-      sql: string,
-      bindParams?: Record<string, unknown>,
-      options?: Record<string, unknown>,
-    ): Promise<{ rows?: unknown[] }>;
-  },
-  reporterName: string,
-  cacheKey?: string,
-): Promise<boolean> {
-  const bare = (s: string) => s.slice(s.lastIndexOf('.') + 1).toUpperCase();
-  const reporters = await listReportersOracle(conn, cacheKey);
-  return reporters.some((r) => bare(r) === bare(reporterName));
-}
-
-/**
- * Reconstrói o cache de anotações do utPLSQL no banco (PRD-77) chamando
- * `ut_runner.rebuild_annotation_cache(<owner>)`, com o usuário da conexão como
- * owner. Lança em caso de falha de conexão/execução (o comando trata).
- */
-export async function rebuildAnnotationCache(
-  oracledb: typeof import('oracledb'),
-  connection: string,
-  cfg: UtConfig,
-): Promise<void> {
-  const owner = parseConnString(connection).user.toUpperCase();
-  const done = await withOracleConnection(oracledb, connection, cfg, async (conn) => {
-    const utSchema = await discoverUtplsqlSchema(conn, connection);
-    await conn.execute(
-      `BEGIN ${utSchema}ut_runner.rebuild_annotation_cache(:owner); END;`,
-      { owner: { dir: oracledb.BIND_IN, type: oracledb.STRING, val: owner } },
-      { autoCommit: true },
-    );
-    return true;
-  });
-  if (!done) {
-    throw new Error(t(getExtensionLocale(), 'ext.noConnection'));
-  }
 }
 
 export interface CompilationError {
@@ -1436,7 +896,7 @@ async function finalizeRun(options: FinalizeRunOptions): Promise<void> {
     const generated = covXml.trim().length > 0;
     if (generated) {
       const mappedXml = mapDbPathsToFiles(covXml);
-      applyCoverageFromXml(
+      await applyCoverageFromXml(
         mappedXml,
         options.sourcePath,
         options.run,
@@ -1505,9 +965,9 @@ const COVERAGE_TARGETS: Record<string, { dir: string; ext: string }> = {
 export function mapDbPathsToFiles(covXml: string): string {
   return covXml.replace(
     /filename="(function|procedure|package body|package|type body|type|view|trigger)\s+(?:"[^"]+"|[\w$#]+)\.(?:"([^"]+)"|([\w$#]+))"/g,
-    (_match, type: string, quotedName: string | undefined, plainName: string) => {
-      const target = COVERAGE_TARGETS[type];
-      const name = quotedName ?? plainName;
+    (_match, type: string, quotedName: string | undefined, plainName: string | undefined) => {
+      const target = COVERAGE_TARGETS[type]!;
+      const name = quotedName ?? plainName ?? '';
       return `filename="${target.dir}/${name}${target.ext}"`;
     },
   );

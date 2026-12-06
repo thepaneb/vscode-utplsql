@@ -48,6 +48,7 @@ async function collectCompileTargets(uri?: vscode.Uri): Promise<CompileTarget[]>
     try {
       stat = await vscode.workspace.fs.stat(uri);
     } catch {
+      // Alvo inacessível: o comando informa "nenhum alvo" adiante.
       return [];
     }
     if (stat.type === vscode.FileType.Directory) {
@@ -55,6 +56,7 @@ async function collectCompileTargets(uri?: vscode.Uri): Promise<CompileTarget[]>
       try {
         entries = await vscode.workspace.fs.readDirectory(uri);
       } catch {
+        // Diretório ilegível: segue com a lista vazia e informa "nenhum alvo".
         entries = [];
       }
       for (const [name, type] of entries) {
@@ -205,6 +207,7 @@ export function registerDebug(_context: vscode.ExtensionContext, deps: CommandDe
       return;
     }
     let target = failed[0];
+    if (!target) return;
     if (failed.length > 1) {
       const items: { label: string; item: vscode.TestItem }[] = failed.map((i) => {
         const meta = state.getMeta(i);

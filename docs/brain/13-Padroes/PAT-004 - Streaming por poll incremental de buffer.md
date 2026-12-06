@@ -6,9 +6,9 @@ titulo: "Streaming por poll incremental de buffer"
 dominio: streaming
 categoria: dados
 status: ativo
-verificado: 2026-09-23
-implementacao: ["src/oracleRunner.ts"]
-testes: []
+verificado: 2026-12-04
+implementacao: ["src/oraclePoll.ts"]
+testes: ["src/test/unit/oraclePoll.test.ts"]
 regras: []
 relacionado: ["[[ADR-001 - Execucao via Oracle direto]]", "[[02-test-execution]]"]
 tags: ["streaming"]
@@ -21,8 +21,9 @@ sessão que executa os testes.
 ## Como se aplica
 
 `conn1` roda `ut_runner.run` (bloqueante); `conn2` faz poll de
-`UT_OUTPUT_BUFFER_TMP` por `message_id > :last` a cada ~200ms, roteando linhas
-para output de documentação ou para o buffer XML.
+`UT_OUTPUT_BUFFER_TMP` por `message_id > :last` com primeira consulta imediata e
+backoff adaptativo (50→500 ms), roteando linhas para output de documentação ou
+para o buffer XML.
 
 ## Consequências
 
@@ -33,7 +34,8 @@ para output de documentação ou para o buffer XML.
 
 <!-- brain:auto:start:conexoes -->
 - 🗺️ [[MOC - Padroes]]
-- 🧩 Código: [[COD - oracleRunner.ts]]
+- 🧩 Código: [[COD - oraclePoll.ts]]
+- 🧪 Testes: [[TST - oraclePoll.test.ts]]
 - 🔗 [[ADR-001 - Execucao via Oracle direto]] · [[02-test-execution]]
 - ↩️ Referenciada por: [[NFR-004 - Latência do streaming|NFR-004]]
 <!-- brain:auto:end -->

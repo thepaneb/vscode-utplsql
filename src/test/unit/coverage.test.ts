@@ -4,7 +4,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { test } from 'node:test';
-import { resolveSourceUri, xmlRootTag } from '../../coverage';
+import { buildCoverageSourceIndex, resolveSourceUri, xmlRootTag } from '../../coverage';
 import { mapDbPathsToFiles } from '../../oracleRunner';
 
 function withTempDir(fn: (dir: string) => void) {
@@ -21,6 +21,40 @@ test('xmlRootTag: declaração/comentário/doctype sem fechamento retorna undefi
   assert.strictEqual(xmlRootTag('<!-- sem fim'), undefined);
   assert.strictEqual(xmlRootTag('<!DOCTYPE coverage'), undefined);
   assert.strictEqual(xmlRootTag('<?xml version="1.0"?><!-- c --><coverage/>'), 'coverage');
+});
+
+test('resolveSourceUri: índice cobre sourcePath/root e respeita contenção', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'coverage-index-'));
+  const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'coverage-index-out-'));
+  try {
+    const packages = path.join(dir, 'install', 'packages');
+    const rootFile = path.join(dir, 'funcao.sql');
+    fs.mkdirSync(packages, { recursive: true });
+    fs.writeFileSync(path.join(packages, 'calc.pkb'), 'CREATE PACKAGE BODY calc AS END;');
+    fs.writeFileSync(rootFile, '');
+    fs.writeFileSync(path.join(outside, 'evil.sql'), '');
+
+    const index = await buildCoverageSourceIndex(dir, 'install');
+    assert.strictEqual(
+      resolveSourceUri('packages/calc.sql', dir, 'install', dir, index)?.fsPath,
+      path.join(packages, 'calc.pkb'),
+    );
+    assert.strictEqual(
+      resolveSourceUri('packages/calc.pkb', dir, 'install', dir, index)?.fsPath,
+      path.join(packages, 'calc.pkb'),
+    );
+    assert.strictEqual(
+      resolveSourceUri('funcao.sql', dir, 'install', dir, index)?.fsPath,
+      rootFile,
+    );
+    assert.strictEqual(
+      resolveSourceUri(path.join(outside, 'evil.sql'), dir, 'install', dir, index),
+      undefined,
+    );
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+    fs.rmSync(outside, { recursive: true, force: true });
+  }
 });
 
 test('resolveSourceUri: caminho absoluto existente', () => {

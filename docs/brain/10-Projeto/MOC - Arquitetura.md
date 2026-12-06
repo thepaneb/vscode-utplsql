@@ -1,7 +1,7 @@
 ---
 tipo: moc
 status: ativo
-verificado: 2026-09-23
+verificado: 2026-12-04
 modulo: core
 tags: [moc, arquitetura]
 ---
@@ -20,7 +20,7 @@ Fluxo Oracle direto:
 
 ```
 Oracle: conn1 → ut_runner.run(...) bloqueante
-        conn2 → poll UT_OUTPUT_BUFFER_TMP 200ms → doc (real-time) + XML (final)
+        conn2 → poll adaptativo 50→500 ms de UT_OUTPUT_BUFFER_TMP → doc (real-time) + XML (final)
 ```
 
 ## Módulos: puros vs vscode

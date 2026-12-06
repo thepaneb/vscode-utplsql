@@ -52,7 +52,7 @@ END ut_my_tests;
 
 ## Oracle Runner (oracleRunner.ts)
 
-The Oracle direct runner calls `ut_runner.run()` with reporters, polls `UT_OUTPUT_BUFFER_TMP` every 200ms for real-time output, and separates JUnit XML from Cobertura XML for parsing.
+The Oracle direct runner calls `ut_runner.run()` with reporters and polls `UT_OUTPUT_BUFFER_TMP` with an immediate first query and adaptive backoff (50→500 ms) for real-time output; it separates JUnit XML from Cobertura XML for parsing.
 
 ## Key project conventions
 

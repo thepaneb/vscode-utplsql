@@ -22,6 +22,7 @@ export function isReallyInside(child: string, root: string): boolean {
   try {
     return isInside(fs.realpathSync(child), fs.realpathSync(root));
   } catch {
+    // Caminho inexistente/inacessível: falha fechada (não prova contenção).
     return false;
   }
 }

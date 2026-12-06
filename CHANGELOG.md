@@ -1,5 +1,42 @@
 # Changelog
 
+## 0.23.0
+
+- **Public documentation on the site (PRD-97)**: `site/docs/**` now publishes the
+  wiki pages generated from the vault, with a shared layout/navigation, rewritten
+  wiki links, canonical URLs, images and a complete `sitemap.xml`;
+  `docs:check` validates every page and the GitHub Wiki stays as a `noindex`
+  archive.
+- **Reusable knowledge base (PRD-99)**: the public second brain is documented for
+  third parties in `docs/brain/README.md` and the wiki, all 26 READMEs link to
+  it, and the new `NOTICE` makes the MIT license and optional attribution
+  explicit.
+- **Error-handling audit (PRD-112)**: 137 `catch` sites were inventoried, no mute
+  catch remains, connection/credential redaction is enforced and the
+  `BR-LOG-003` convention is checked in CI.
+- **Direct module tests (PRD-116)**: annotation, charset, i18n and parameter
+  parsing gained direct tests; `checkDebugAccess` now covers role/privilege
+  combinations.
+- **Split script property tests (PRD-117)**: the `splitScript` parser is covered
+  by property tests for separators, comments, strings and PL/SQL blocks.
+- **Branch coverage and CLI tests (PRD-126)**: the c8 branch threshold rose to
+  94%, with dedicated tests for the docs/features, docs-fidelity, brain and
+  debugger CLIs.
+- **Branch coverage investigation (PRD-60)**: the utPLSQL Cobertura report emits
+  block/condition coverage, not branch coverage; the limitation and the decision
+  not to build a `BranchCoverage` view are documented.
+- **Performance and engineering quality (PRD-149)**: the perf harness measures
+  the real `executeRunOracle` phases (discovery, tree, run, poll, parse) with a
+  DB fixture and a versioned budget; polling adapts from 50 ms to 500 ms;
+  coverage builds a per-run source index and reads files asynchronously;
+  `matchExecutedViews` uses Sets/compiled matchers; CI covers Windows; production
+  code compiles with `noUncheckedIndexedAccess`/`noUnusedLocals` (tests migrate in
+  a follow-up); `oracleRunner` was split into connection/pool/schema modules and
+  scripts share `scripts/lib/{pkg,git}`; the bundle budget is enforced at
+  1,000,000 bytes.
+- **Quality gates**: 2,088 passing unit tests (4 DB-only skips), 98.2% line and
+  94.0% branch coverage, `brain:ci`/`docs:check`/`docs:features-check` green.
+
 ## 0.22.0
 
 - **Locale catalogs split (PRD-115)**: the 26 runtime catalogs now live one per
