@@ -1,10 +1,16 @@
 ---
 name: linkedin-posts
-description: Keep the local LinkedIn posts (docs/linkedin) in sync with the current project state as features ship and versions release, and publish the next queued feature post. Use when adding/changing user-facing features, publishing a release, changing README features/settings, or when asked to "atualizar posts do linkedin", "criar post", "post da versão", "release post", "postar o próximo", "posta o próximo", "publique o próximo", "publica o próximo" or "divulgação".
+description: Keep the local LinkedIn posts (docs/linkedin) in sync with the current project state as features ship and versions release, and draft the next queued feature post (publication is centrally controlled). Use when adding/changing user-facing features, publishing a release, changing README features/settings, or when asked to "atualizar posts do linkedin", "criar post", "post da versão", "release post", "postar o próximo", "posta o próximo", "publique o próximo", "publica o próximo" or "divulgação".
 compatibility: opencode
 ---
 
 # LinkedIn Posts
+
+> **Controle editorial central (2026-12-06).** A publicação é responsabilidade de
+> `paneb-editorial`. Use esta skill para criar/atualizar posts e cards; não
+> publique diretamente. Registre a peça no calendário/registry central e deixe
+> o dispatcher publicar. Ver `EDITORIAL.md` e
+> https://github.com/thepaneb/paneb-editorial.
 
 `docs/linkedin/` guarda os posts de divulgação. É **local (gitignored)** — nunca
 commitar. O português (raiz) é a fonte; `en/` é espelho com a mesma numeração.
@@ -34,7 +40,7 @@ O perfil do LinkedIn não tem API de atualização. O texto canônico fica em
 `docs/linkedin/metrics.json` (testes, cobertura, PRDs) e os settings são lidos
 do `package.json`.
 
-Antes de atualizar o About no LinkedIn ou publicar um release:
+Antes de atualizar o About no LinkedIn ou preparar um release:
 
 ```sh
 npm run linkedin:check          # falha se o About/experiência/histórico divergir
@@ -55,13 +61,14 @@ numérica. O estado local `published.json` guarda o que já saiu, quando e o
 URN/link. Releases ficam fora da fila.
 
 Quando o usuário pedir **"poste o próximo"**, **"posta o próximo"**,
-**"publique o próximo"** ou equivalente, publique direto (sem parar para
-confirmação) e registre:
+**"publique o próximo"** ou equivalente, não publique diretamente: registre a solicitação no escritório central (`paneb-editorial`) e use o dispatcher aprovado:
 
 ```sh
 node docs/linkedin/publish.cjs --list             # opcional: ver fila e próximo
-node docs/linkedin/publish.cjs --next --publish   # publica o próximo e grava o estado
+node docs/linkedin/publish.cjs --next             # dry-run apenas
 ```
+
+Publicação real: somente via `paneb-editorial/scripts/publish-due.mjs` ou com aprovação registrada no calendário central. O publisher local é um adapter, não um canal independente.
 
 Depois, informe o **ID do post**, a **data** e o **URN/link** que o comando
 imprimiu. Se o comando falhar com `pending`/`failed`, **não insista**: confira
@@ -152,7 +159,7 @@ principal e os secundários.
 
 | Mudança no projeto | Ação |
 |---|---|
-| Usuário pede para publicar o próximo | `publish.cjs --next --publish`; relatar ID/data/URN |
+| Usuário pede para publicar o próximo | registrar em `paneb-editorial`; publicar só via dispatcher |
 | Artigo nativo (publicar/editar/capa) | skill `linkedin-articles`; registrar URL/status em `publicacao.md` |
 | Feature nova/alterada (bullet do README) | criar/atualizar post de feature pt+en |
 | Versão publicada (release) | criar post de release pt+en, com o **bloco da matriz de bancos** |
