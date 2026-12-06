@@ -106,8 +106,6 @@ function inlineText(tokens) {
       out += token.content;
     } else if (token.type === 'softbreak' || token.type === 'hardbreak') {
       out += ' ';
-    } else if (token.children) {
-      out += inlineText(token.children);
     }
   }
   return out;
@@ -304,6 +302,7 @@ function run(check = false, options = {}) {
   return { changed, drifted };
 }
 
+/* c8 ignore start — entrada CLI; os testes cobrem run/rewriteHref/pageFor */
 if (require.main === module) {
   const check = process.argv[2] === 'check';
   const result = run(check);
@@ -317,5 +316,6 @@ if (require.main === module) {
       : `OK: site docs (${result.changed} arquivo(s) atualizado(s)).`,
   );
 }
+/* c8 ignore stop */
 
 module.exports = { run, rewriteHref, pageFor, firstParagraph, sitemap, SITE_URL };

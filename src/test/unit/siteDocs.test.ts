@@ -75,6 +75,7 @@ test('site-docs: gera páginas, nav, imagens e sitemap; check é estável', () =
       path.join(wiki, 'Page.md'),
       '# Página\n\nVeja [Home](Home).\n\n![a](images/a.png)',
     );
+    fs.writeFileSync(path.join(wiki, 'Other.md'), '# Other\n\nOutra página com texto.');
     fs.writeFileSync(path.join(wiki, '_Sidebar.md'), '- [Home](Home)\n- [Página](Page)\n');
     fs.writeFileSync(path.join(wiki, 'images', 'a.png'), Buffer.from([1, 2, 3]));
     fs.writeFileSync(
@@ -82,9 +83,11 @@ test('site-docs: gera páginas, nav, imagens e sitemap; check é estável', () =
       '---\ntitulo: "Página de teste"\nverificado: 2026-03-04\n---\n',
     );
     fs.writeFileSync(
-      path.join(repo, 'docs', 'brain', '80-Site', 'Landing page (site).md'),
-      '---\nverificado: 2026-03-01\n---\n',
+      path.join(repo, 'docs', 'brain', '70-Wiki', 'Other.md'),
+      '---\nverificado: 2026-03-05\n---\n',
     );
+    const landing = path.join(repo, 'docs', 'brain', '80-Site', 'Landing page (site).md');
+    fs.writeFileSync(landing, '---\nverificado: 2026-03-01\n---\n');
 
     const first = run(false, { repo });
     assert.ok(first.changed > 0);
@@ -93,12 +96,20 @@ test('site-docs: gera páginas, nav, imagens e sitemap; check é estável', () =
     assert.match(page, /href="index.html"/);
     assert.match(page, /<img src="images\/a.png"/);
     assert.match(
+      fs.readFileSync(path.join(repo, 'site', 'docs', 'Other.html'), 'utf8'),
+      /<title>Other — utPLSQL Test Runner<\/title>/,
+    );
+    assert.match(
       fs.readFileSync(path.join(repo, 'site', 'sitemap.xml'), 'utf8'),
       /docs\/Page.html/,
     );
 
     const check = run(true, { repo });
     assert.strictEqual(check.drifted, 0);
+    fs.writeFileSync(path.join(wiki, 'images', 'a.png'), Buffer.from([4, 5, 6]));
+    assert.ok(run(true, { repo }).drifted > 0);
+    fs.writeFileSync(landing, '---\nverificado: 2026-04-01\n---\n');
+    assert.ok(run(true, { repo }).drifted > 0);
     fs.appendFileSync(path.join(wiki, 'Page.md'), '\n\nMudou.');
     assert.ok(run(true, { repo }).drifted > 0);
   } finally {
