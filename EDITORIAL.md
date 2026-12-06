@@ -18,7 +18,7 @@
 - **Website:** https://thepaneb.github.io/vscode-utplsql/
 - **GitHub:** https://github.com/thepaneb/vscode-utplsql
 - **Install:** https://marketplace.visualstudio.com/items?itemName=paneb.vscode-utplsql
-- **Docs:** https://github.com/thepaneb/vscode-utplsql/wiki
+- **Docs:** https://thepaneb.github.io/vscode-utplsql/docs/
 
 ## Rule
 
