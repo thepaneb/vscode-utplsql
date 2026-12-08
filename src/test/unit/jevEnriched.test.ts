@@ -35,7 +35,7 @@ function choice(response: JevResponse, id: string): string | undefined {
 
 test('shouldAskTests só liga com arquivos em src/', () => {
   assert.equal(shouldAskTests(['src/coverage.ts']), true);
-  assert.equal(shouldAskTests(['src/test/unit/coverage.test.ts']), true);
+  assert.equal(shouldAskTests(['src/test/unit/coverage.test.ts']), false);
   assert.equal(shouldAskTests(['.github/workflows/ci.yml']), false);
   assert.equal(shouldAskTests(['scripts/release.cjs']), false);
 });
@@ -49,6 +49,13 @@ test('selectEnrichedQuestions liga test-gap para código', () => {
 
 test('selectEnrichedQuestions desliga test-gap para CI/docs', () => {
   const questions = selectEnrichedQuestions(['.github/workflows/ci.yml']);
+  assert.equal(questions.test_added, undefined);
+  assert.equal(questions.test_existing, undefined);
+  assert.equal(Object.keys(questions).length, 10);
+});
+
+test('selectEnrichedQuestions desliga test-gap para testes-only', () => {
+  const questions = selectEnrichedQuestions(['src/test/unit/coverage.test.ts']);
   assert.equal(questions.test_added, undefined);
   assert.equal(questions.test_existing, undefined);
   assert.equal(Object.keys(questions).length, 10);
