@@ -7,6 +7,7 @@ import {
   ENRICHED_QUESTIONS,
   selectEnrichedQuestions,
   summarizeEnriched,
+  TEST_GAP_QUESTIONS,
 } from './jevEnriched';
 
 export const DEFAULT_ENDPOINT = 'https://opencode.ai/inference/systemone/v1/systemone';
@@ -111,8 +112,9 @@ export interface CliOptions {
   maxFileChars: number;
   timeoutMs: number;
   format: 'json' | 'markdown';
-  profile: 'default' | 'enriched';
+  profile: 'default' | 'enriched' | 'cascade';
   intent?: string;
+  consensusModel?: string;
   output?: string;
   jsonOutput?: string;
   workingTree: boolean;
@@ -130,6 +132,7 @@ export interface JevModelMeta {
   primary: string;
   attempted: string[];
   fallbackUsed: boolean;
+  consensus?: string;
 }
 
 export interface FilteredDiff {
@@ -166,7 +169,8 @@ export interface AggregateReview {
   plan: DiffPlan;
   chunks: ChunkReview[];
   meta?: JevModelMeta;
-  profile?: 'default' | 'enriched';
+  profile?: 'default' | 'enriched' | 'cascade';
+  cascade?: 'skipped' | 'enriched';
 }
 
 export interface Finding {
@@ -237,8 +241,9 @@ Opções:
   --max-file-chars <n>    Tamanho máximo de cada parte de um arquivo (default: 20000)
   --timeout-ms <n>        Timeout da chamada (default: 60000)
   --format <json|markdown>
-  --profile <default|enriched>  default: core; enriched: pack v5 com testes/intenção
+  --profile <default|enriched|cascade>  default: core; enriched: pack v5; cascade: core → enriched
   --intent <text>         Intenção do PR (usada no profile enriched)
+  --consensus-model <id>  Segundo modelo só para test-gap (profile enriched)
   --output <path>         Escreve o relatório em arquivo
   --json-output <path>    Escreve também o relatório JSON
   --working-tree          Revisa a árvore de trabalho (git diff <base>)
@@ -414,7 +419,7 @@ export function parseArgs(argv: string[]): CliOptions {
         break;
       case '--profile': {
         const profile = readValue();
-        if (profile !== 'default' && profile !== 'enriched') {
+        if (profile !== 'default' && profile !== 'enriched' && profile !== 'cascade') {
           throw new CliError(`profile inválido: ${profile}`);
         }
         options.profile = profile;
@@ -422,6 +427,9 @@ export function parseArgs(argv: string[]): CliOptions {
       }
       case '--intent':
         options.intent = readValue();
+        break;
+      case '--consensus-model':
+        options.consensusModel = readValue();
         break;
       case '--output':
         options.output = readValue();
@@ -1125,7 +1133,7 @@ function formatFiles(files: string[]): string {
 }
 
 export function formatMarkdown(aggregate: AggregateReview): string {
-  const { response, summary, plan, chunks, meta, profile = 'default' } = aggregate;
+  const { response, summary, plan, chunks, meta, profile = 'default', cascade } = aggregate;
   const severity =
     summary.severity === undefined
       ? '—'
@@ -1134,11 +1142,20 @@ export function formatMarkdown(aggregate: AggregateReview): string {
     meta?.fallbackUsed === true
       ? `**Fallback de modelo:** ${meta.attempted.map((model) => `\`${formatModel(model)}\``).join(' → ')}`
       : undefined;
+  const consensusNote = meta?.consensus
+    ? `**Consenso de test-gap:** \`${formatModel(meta.consensus)}\``
+    : undefined;
+  const cascadeNote =
+    cascade === undefined
+      ? undefined
+      : `**Cascata:** ${cascade === 'skipped' ? 'enriched pulado (core aprovou)' : 'enriched executado'}`;
   const lines = [
     '## Jev review — advisory',
     '',
     `**Veredito:** \`${summary.verdict}\` · **Severidade:** ${severity} · **Modelo:** \`${formatModel(response.model)}\` · **Perfil:** \`${profile}\``,
     ...(fallbackNote === undefined ? [] : ['', fallbackNote]),
+    ...(consensusNote === undefined ? [] : ['', consensusNote]),
+    ...(cascadeNote === undefined ? [] : ['', cascadeNote]),
     '',
     '| Dimensão | Resultado | Leitura |',
     '|---|---|---|',
@@ -1198,12 +1215,13 @@ export function formatMarkdown(aggregate: AggregateReview): string {
 }
 
 export function formatJson(aggregate: AggregateReview): string {
-  const { response, summary, plan, chunks, meta, profile = 'default' } = aggregate;
+  const { response, summary, plan, chunks, meta, profile = 'default', cascade } = aggregate;
   return JSON.stringify(
     {
       model: response.model,
       models: meta ?? null,
       profile,
+      cascade: cascade ?? null,
       verdict: summary.verdict,
       severity: summary.severity ?? null,
       severityLabel: summary.severityLabel,
@@ -1353,7 +1371,37 @@ async function reviewChunkWithRetry(
   depth = 0,
 ): Promise<JevResponse> {
   try {
-    return context.mapResponse(await callJevWithFallback(chunk, context));
+    const primary = context.mapResponse(await callJevWithFallback(chunk, context));
+    if (
+      context.options.profile === 'enriched' &&
+      context.options.consensusModel &&
+      noulValue(primary, 'tests') === 1
+    ) {
+      try {
+        const secondary = await callJev({
+          endpoint: context.options.endpoint,
+          apiKey: context.apiKey,
+          model: context.options.consensusModel,
+          state: context.stateForChunk(chunk),
+          questions: TEST_GAP_QUESTIONS,
+          fetchImpl: context.deps.fetchImpl,
+          timeoutMs: context.options.timeoutMs,
+        });
+        const added = noulValue(secondary, 'test_added');
+        const existing = noulValue(secondary, 'test_existing');
+        if (
+          added !== undefined &&
+          existing !== undefined &&
+          (added >= 0.5 || existing >= 0.5)
+        ) {
+          primary.answers.tests = { type: 'noul', noul: 0 };
+        }
+        primary.usage = sumUsage([primary.usage, secondary.usage]);
+      } catch {
+        // Consenso é advisory: se o segundo modelo falhar, mantém o test-gap do primário.
+      }
+    }
+    return primary;
   } catch (error) {
     if (!isMaxTokensError(error) || depth >= MAX_SPLIT_DEPTH) throw error;
     const halves = splitChunkForRetry(chunk);
@@ -1423,48 +1471,103 @@ export async function main(argv: string[], deps: MainDeps = {}): Promise<number>
     return 0;
   }
 
-  const enriched = options.profile === 'enriched';
-  const questions = enriched ? selectEnrichedQuestions(plan.files) : buildQuestions();
-  const testContext = enriched
-    ? collectTestNames(
-        deps.execFile ?? defaultExecFile,
-        repo,
-        options.base,
-        options.head,
-        plan.files,
-      )
-    : undefined;
-  const stateForChunk = enriched
-    ? (chunk: DiffChunk): string =>
-        buildEnrichedState({
-          diff: chunk.text,
-          files: chunk.files,
-          omitted: 0,
-          truncated: false,
-          context: {
-            intent: options.intent,
-            baseTests: testContext?.baseTests,
-            prTests: testContext?.prTests,
-          },
-        })
-    : (chunk: DiffChunk): string =>
-        buildState({
-          text: chunk.text,
-          files: chunk.files,
-          omitted: 0,
-          truncated: false,
-        });
-  const mapResponse = enriched
-    ? summarizeEnriched
-    : (response: JevResponse): JevResponse => response;
+  const testContext =
+    options.profile === 'default'
+      ? undefined
+      : collectTestNames(
+          deps.execFile ?? defaultExecFile,
+          repo,
+          options.base,
+          options.head,
+          plan.files,
+          diff,
+        );
+  const enrichedQuestions = selectEnrichedQuestions(plan.files);
+
+  interface Pass {
+    context: ReviewContext;
+    modelState: ModelState;
+  }
+
+  const makePass = (profile: 'default' | 'enriched'): Pass => {
+    const passOptions: CliOptions = { ...options, profile };
+    const questions = profile === 'enriched' ? enrichedQuestions : buildQuestions();
+    const stateForChunk =
+      profile === 'enriched'
+        ? (chunk: DiffChunk): string =>
+            buildEnrichedState({
+              diff: chunk.text,
+              files: chunk.files,
+              omitted: 0,
+              truncated: false,
+              context: {
+                intent: options.intent,
+                baseTests: testContext?.baseTests,
+                prTests: testContext?.prTests,
+              },
+            })
+        : (chunk: DiffChunk): string =>
+            buildState({
+              text: chunk.text,
+              files: chunk.files,
+              omitted: 0,
+              truncated: false,
+            });
+    const mapResponse =
+      profile === 'enriched'
+        ? summarizeEnriched
+        : (response: JevResponse): JevResponse => response;
+    const modelState = createModelState(passOptions);
+    const context: ReviewContext = {
+      options: passOptions,
+      apiKey: key,
+      questions,
+      deps,
+      stderr,
+      modelState,
+      stateForChunk,
+      mapResponse,
+    };
+    return { context, modelState };
+  };
+
+  const runPass = async (pass: Pass): Promise<ChunkReview[]> => {
+    const chunks: ChunkReview[] = [];
+    for (let index = 0; index < plan.chunks.length; index++) {
+      const chunk = plan.chunks[index];
+      if (!chunk) continue;
+      if (plan.chunks.length > 1) {
+        stderr(
+          `[jev] bloco ${index + 1}/${plan.chunks.length}: ${chunk.files.length} arquivo(s)\n`,
+        );
+      }
+      const response = await reviewChunkWithRetry(chunk, pass.context);
+      chunks.push({
+        index: index + 1,
+        files: chunk.files,
+        response,
+        summary: summarize(response),
+      });
+    }
+    return chunks;
+  };
+
+  const corePass = makePass('default');
+  const enrichedPass = options.profile === 'default' ? undefined : makePass('enriched');
 
   if (options.dryRun) {
+    const dryPass = options.profile === 'default' ? corePass : enrichedPass;
+    if (!dryPass) {
+      stderr('ERRO: profile enriched indisponível para dry-run.\n');
+      return 2;
+    }
     stdout(
       `${JSON.stringify(
         {
           endpoint: options.endpoint,
           model: options.model,
           profile: options.profile,
+          cascade: options.profile === 'cascade' ? 'dry-run' : undefined,
           diff: {
             files: plan.files,
             omitted: plan.omitted,
@@ -1477,9 +1580,9 @@ export async function main(argv: string[], deps: MainDeps = {}): Promise<number>
             index: index + 1,
             files: chunk.files,
             chars: chunk.text.length,
-            state: stateForChunk(chunk),
+            state: dryPass.context.stateForChunk(chunk),
           })),
-          questions,
+          questions: dryPass.context.questions,
         },
         null,
         2,
@@ -1491,35 +1594,31 @@ export async function main(argv: string[], deps: MainDeps = {}): Promise<number>
   const write = (file: string, data: string): void => {
     (deps.writeFile ?? defaultWriteFile)(path.resolve(cwd, file), data);
   };
-  const modelState = createModelState(options);
-  const context: ReviewContext = {
-    options,
-    apiKey: key,
-    questions,
-    deps,
-    stderr,
-    modelState,
-    stateForChunk,
-    mapResponse,
-  };
-  const chunks: ChunkReview[] = [];
+  let chunks: ChunkReview[] = [];
+  let usedPass = corePass;
+  let cascade: 'skipped' | 'enriched' | undefined;
 
   try {
-    for (let index = 0; index < plan.chunks.length; index++) {
-      const chunk = plan.chunks[index];
-      if (!chunk) continue;
-      if (plan.chunks.length > 1) {
-        stderr(
-          `[jev] bloco ${index + 1}/${plan.chunks.length}: ${chunk.files.length} arquivo(s)\n`,
-        );
+    if (options.profile === 'enriched') {
+      if (!enrichedPass) throw new Error('profile enriched indisponível');
+      chunks = await runPass(enrichedPass);
+      usedPass = enrichedPass;
+    } else {
+      chunks = await runPass(corePass);
+      if (options.profile === 'cascade') {
+        const coreResponse = aggregateChunkResponses(chunks.map((chunk) => chunk.response));
+        const coreSummary = summarize(coreResponse);
+        if (coreSummary.verdict === 'approve' && (coreSummary.severity ?? 0) < 2) {
+          cascade = 'skipped';
+          stderr('[jev] cascata: core aprovou; enriched pulado.\n');
+        } else {
+          if (!enrichedPass) throw new Error('profile enriched indisponível');
+          stderr('[jev] cascata: core encontrou algo; rodando enriched.\n');
+          chunks = await runPass(enrichedPass);
+          usedPass = enrichedPass;
+          cascade = 'enriched';
+        }
       }
-      const response = await reviewChunkWithRetry(chunk, context);
-      chunks.push({
-        index: index + 1,
-        files: chunk.files,
-        response,
-        summary: summarize(response),
-      });
     }
   } catch (error) {
     const message = `ERRO: ${errorMessage(error)}\n`;
@@ -1543,10 +1642,13 @@ export async function main(argv: string[], deps: MainDeps = {}): Promise<number>
 
   const response = aggregateChunkResponses(chunks.map((chunk) => chunk.response));
   const summary = summarize(response);
+  const consensusUsed =
+    options.consensusModel !== undefined && usedPass.context.options.profile === 'enriched';
   const meta: JevModelMeta = {
     primary: options.model,
-    attempted: [...modelState.attempted],
-    fallbackUsed: modelState.fallbackUsed,
+    attempted: [...usedPass.modelState.attempted],
+    fallbackUsed: usedPass.modelState.fallbackUsed,
+    ...(consensusUsed ? { consensus: options.consensusModel } : {}),
   };
   const aggregate: AggregateReview = {
     response,
@@ -1555,6 +1657,7 @@ export async function main(argv: string[], deps: MainDeps = {}): Promise<number>
     chunks,
     meta,
     profile: options.profile,
+    ...(cascade === undefined ? {} : { cascade }),
   };
   const markdown = formatMarkdown(aggregate);
   const json = formatJson(aggregate);

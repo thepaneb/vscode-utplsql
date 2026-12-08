@@ -5,6 +5,24 @@ import type {
   JevResponse,
 } from './jevReview';
 
+const TEST_ADDED_QUESTION: JevQuestion = {
+  type: 'noul',
+  instructions: 'O diff adiciona ou atualiza um teste para o comportamento alterado?',
+  criteria: {
+    true: 'O diff inclui mudança em arquivo de teste que cobre o comportamento alterado.',
+    false: 'O diff não adiciona nem atualiza teste para a mudança.',
+  },
+};
+
+const TEST_EXISTING_QUESTION: JevQuestion = {
+  type: 'noul',
+  instructions: 'O estado lista um teste existente cujo nome ou trecho cobre o comportamento alterado?',
+  criteria: {
+    true: 'Há um teste existente listado que descreve ou verifica o comportamento alterado.',
+    false: 'Nenhum teste existente listado cobre o comportamento alterado.',
+  },
+};
+
 /**
  * Pack enriquecido v5: perguntas atômicas + state com intenção e testes.
  * O `core` continua sendo o default; este pack é um profile adicional.
@@ -78,22 +96,8 @@ export const ENRICHED_QUESTIONS: Record<string, JevQuestion> = {
       false: 'O diff não quebra contrato público nem migração.',
     },
   },
-  test_added: {
-    type: 'noul',
-    instructions: 'O diff adiciona ou atualiza um teste para o comportamento alterado?',
-    criteria: {
-      true: 'O diff inclui mudança em arquivo de teste que cobre o comportamento alterado.',
-      false: 'O diff não adiciona nem atualiza teste para a mudança.',
-    },
-  },
-  test_existing: {
-    type: 'noul',
-    instructions: 'O estado lista um teste existente cujo nome ou trecho cobre o comportamento alterado?',
-    criteria: {
-      true: 'Há um teste existente listado que descreve ou verifica o comportamento alterado.',
-      false: 'Nenhum teste existente listado cobre o comportamento alterado.',
-    },
-  },
+  test_added: TEST_ADDED_QUESTION,
+  test_existing: TEST_EXISTING_QUESTION,
   severity: {
     type: 'score',
     instructions: 'Qual a severidade do problema mais relevante no diff?',
@@ -108,6 +112,11 @@ export const ENRICHED_QUESTIONS: Record<string, JevQuestion> = {
       block: 'Bloquear o merge',
     },
   },
+};
+
+export const TEST_GAP_QUESTIONS: Record<string, JevQuestion> = {
+  test_added: TEST_ADDED_QUESTION,
+  test_existing: TEST_EXISTING_QUESTION,
 };
 
 const DEFAULT_CONVENTIONS = [
@@ -231,9 +240,132 @@ export function summarizeEnriched(response: JevResponse): JevResponse {
   return { ...response, answers };
 }
 
+const TEST_STOP = new Set(
+  'const return function import export string number boolean undefined async await throw catch false true null this from with without before after value values error errors should would could does doesnt test tests src lib node require module exports default public private static class interface type enum new else for while switch case break continue try finally extends implements readonly protected package script scripts the and or not for are was were has have had into over under more most less least'.split(
+    /\s+/,
+  ),
+);
+
+interface TestBlock {
+  file: string;
+  name: string;
+  group: string;
+  text: string;
+}
+
+function testKeywords(diff: string): string[] {
+  const ids = [...diff.matchAll(/[A-Za-z_][A-Za-z0-9_]{4,}/g)].map((match) =>
+    match[0].toLowerCase(),
+  );
+  return [...new Set(ids)].filter((id) => !TEST_STOP.has(id)).slice(0, 40);
+}
+
+function groupOf(name: string): string {
+  const index = name.indexOf(':');
+  return index > 0 ? name.slice(0, index).trim() : name.trim();
+}
+
+function splitTestBlocks(file: string, text: string): TestBlock[] {
+  const lines = text.split(/\r?\n/);
+  const starts: number[] = [];
+  for (let index = 0; index < lines.length; index++) {
+    if (/^\s*(?:test|it)\(['"]/.test(lines[index] ?? '')) starts.push(index);
+  }
+  if (starts.length === 0) {
+    return [
+      {
+        file,
+        name: '(arquivo)',
+        group: '(arquivo)',
+        text: lines.slice(0, 60).join('\n'),
+      },
+    ];
+  }
+  return starts.map((start, index) => {
+    const end = starts[index + 1] ?? lines.length;
+    const match = (lines[start] ?? '').match(/['"](.+?)['"]/);
+    const name = match?.[1] ?? `test ${index + 1}`;
+    return {
+      file,
+      name,
+      group: groupOf(name),
+      text: lines.slice(start, Math.min(end, start + 30)).join('\n'),
+    };
+  });
+}
+
+function selectTestContext(
+  blocks: TestBlock[],
+  keywords: string[],
+): { names: string[]; excerpts: string } {
+  if (blocks.length === 0) return { names: [], excerpts: '' };
+  const n = blocks.length;
+  const df = new Map(
+    keywords.map((keyword) => [
+      keyword,
+      blocks.filter((block) =>
+        `${block.name}\n${block.text}`.toLowerCase().includes(keyword),
+      ).length,
+    ]),
+  );
+  const scored = blocks
+    .map((block) => {
+      const low = `${block.name}\n${block.text}`.toLowerCase();
+      const score = keywords.reduce(
+        (sum, keyword) =>
+          sum +
+          (low.includes(keyword)
+            ? Math.log((n + 1) / ((df.get(keyword) ?? 0) + 0.5))
+            : 0),
+        0,
+      );
+      return { ...block, score };
+    })
+    .sort((left, right) => right.score - left.score);
+  const byFile = new Map<string, string[]>();
+  for (const block of scored) {
+    const list = byFile.get(block.file) ?? [];
+    if (!list.includes(block.name)) list.push(block.name);
+    byFile.set(block.file, list);
+  }
+  const names: string[] = [];
+  let added = true;
+  while (added && names.length < 120) {
+    added = false;
+    for (const list of byFile.values()) {
+      const next = list.shift();
+      if (next) {
+        names.push(next);
+        added = true;
+        if (names.length >= 120) break;
+      }
+    }
+  }
+  const best = new Map<string, TestBlock & { score: number }>();
+  for (const block of scored) {
+    if (!best.has(block.group)) best.set(block.group, block);
+  }
+  const picked = [...best.values()]
+    .sort((left, right) => right.score - left.score)
+    .slice(0, 8);
+  let excerpts = picked
+    .map((block) => `Teste: ${block.name}\n${block.text}`)
+    .join('\n---\n');
+  if (excerpts.length > 14_000) excerpts = `${excerpts.slice(0, 14_000)}\n... (truncado)`;
+  return { names, excerpts };
+}
+
+function formatTestContext(names: string[], excerpts: string, empty: string): string {
+  if (names.length === 0 && !excerpts) return empty;
+  const parts: string[] = [];
+  if (names.length > 0) parts.push('Nomes:', ...names.map((name) => `- ${name}`));
+  if (excerpts) parts.push('Trechos:', '---', excerpts, '---');
+  return parts.join('\n');
+}
+
 /**
- * Coleta nomes de testes da base e do PR via `git show`. É uma primeira
- * versão: nomes, sem trechos; os trechos entram numa iteração seguinte.
+ * Coleta nomes e trechos de testes da base e do PR via `git show`.
+ * Os trechos são escolhidos por grupo e palavras-chave do diff.
  */
 export function collectTestNames(
   execFile: ExecFileLike,
@@ -241,6 +373,7 @@ export function collectTestNames(
   base: string,
   head: string,
   files: string[],
+  diff: string,
 ): { baseTests: string; prTests: string } {
   const options = {
     cwd: repo,
@@ -274,21 +407,24 @@ export function collectTestNames(
       }
     }
   }
-  const names = (rev: string, file: string): string[] => {
-    const text = run(['show', `${rev}:${file}`]);
-    if (!text) return [];
-    return [...text.matchAll(/^\s*(?:test|it)\(['"](.+?)['"]/gm)]
-      .map((match) => match[1])
-      .filter((name): name is string => typeof name === 'string' && name.length > 0);
-  };
-  const baseNames = [...new Set([...baseFiles].flatMap((file) => names(base, file)))].slice(0, 80);
-  const prNames = [...new Set(changedTests.flatMap((file) => names(head, file)))].slice(0, 80);
+  const readBlocks = (rev: string, testFiles: string[]): TestBlock[] =>
+    testFiles.flatMap((file) => {
+      const text = run(['show', `${rev}:${file}`]);
+      return text ? splitTestBlocks(file, text) : [];
+    });
+  const keywords = testKeywords(diff);
+  const baseSelected = selectTestContext(readBlocks(base, [...baseFiles]), keywords);
+  const prSelected = selectTestContext(readBlocks(head, changedTests), keywords);
   return {
-    baseTests: baseNames.length > 0
-      ? baseNames.map((name) => `- ${name}`).join('\n')
-      : '(nenhum teste existente encontrado na base)',
-    prTests: prNames.length > 0
-      ? prNames.map((name) => `- ${name}`).join('\n')
-      : '(nenhum teste adicionado/alterado no PR)',
+    baseTests: formatTestContext(
+      baseSelected.names,
+      baseSelected.excerpts,
+      '(nenhum teste existente encontrado na base)',
+    ),
+    prTests: formatTestContext(
+      prSelected.names,
+      prSelected.excerpts,
+      '(nenhum teste adicionado/alterado no PR)',
+    ),
   };
 }
