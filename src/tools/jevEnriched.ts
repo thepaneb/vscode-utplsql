@@ -143,11 +143,13 @@ export interface EnrichedStateInput {
 }
 
 /**
- * O test-gap só faz sentido quando o PR muda código ou testes. Em PRs de
- * CI/docs/deps/release, as perguntas de teste geram ruído (ver shadow 30 PRs).
+ * O test-gap só faz sentido quando o PR muda código de produção. Em PRs de
+ * CI/docs/deps/release/testes-only, as perguntas de teste geram ruído.
  */
 export function shouldAskTests(files: string[]): boolean {
-  return files.some((file) => file.startsWith('src/'));
+  return files.some(
+    (file) => file.startsWith('src/') && !file.startsWith('src/test/'),
+  );
 }
 
 export function selectEnrichedQuestions(
