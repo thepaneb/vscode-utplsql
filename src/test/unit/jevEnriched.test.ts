@@ -5,11 +5,18 @@ import path from 'node:path';
 import { test } from 'node:test';
 import {
   buildEnrichedState,
+  collectTestNames,
   selectEnrichedQuestions,
   shouldAskTests,
   summarizeEnriched,
 } from '../../tools/jevEnriched';
-import { type JevResponse, main, parseArgs } from '../../tools/jevReview';
+import {
+  type ExecFileLike,
+  type FetchLike,
+  type JevResponse,
+  main,
+  parseArgs,
+} from '../../tools/jevReview';
 
 function noul(response: JevResponse, id: string): number | undefined {
   const answer = response.answers[id];
@@ -104,6 +111,36 @@ test('summarizeEnriched promove identity >= 0,55 para correção', () => {
   assert.equal(noul(summary, 'tests'), undefined);
 });
 
+test('collectTestNames inclui nomes e trechos por grupo', () => {
+  const fake: ExecFileLike = (_file, args) => {
+    const command = args[2];
+    if (command === 'ls-tree') return 'src/test/unit/foo.test.ts\n';
+    if (command === 'show') {
+      const ref = args[3] ?? '';
+      if (ref.includes('foo.test.ts')) {
+        if (ref.startsWith('base:')) {
+          return "test('foo: caso base', () => { expect(true); });\n";
+        }
+        return "test('foo: caso base', () => { expect(true); });\ntest('foo: caso novo', () => { expect(1).toBe(1); });\n";
+      }
+    }
+    return '';
+  };
+  const context = collectTestNames(
+    fake,
+    'repo',
+    'base',
+    'head',
+    ['src/foo.ts', 'src/test/unit/foo.test.ts'],
+    'diff --git a/src/foo.ts b/src/foo.ts\n+const x = 1;',
+  );
+  assert.match(context.baseTests, /Nomes:/);
+  assert.match(context.baseTests, /foo: caso base/);
+  assert.match(context.baseTests, /Trechos:/);
+  assert.match(context.baseTests, /Teste: foo: caso base/);
+  assert.match(context.prTests, /foo: caso novo/);
+});
+
 test('parseArgs aceita --profile enriched e --intent', () => {
   const options = parseArgs(['--profile', 'enriched', '--intent', 'Corrige X.']);
   assert.equal(options.profile, 'enriched');
@@ -150,6 +187,190 @@ test('main: dry-run enriched inclui intenção e test-gap', async () => {
     assert.match(text, /Intenção declarada/);
     assert.match(text, /"test_added"/);
     assert.match(text, /--- INÍCIO DO DIFF NÃO CONFIÁVEL ---/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('main: cascade pula enriched quando core aprova', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jev-cascade-skip-'));
+  const diffFile = path.join(dir, 'sample.diff');
+  fs.writeFileSync(
+    diffFile,
+    'diff --git a/src/foo.ts b/src/foo.ts\nnew file mode 100644\n--- /dev/null\n+++ b/src/foo.ts\n@@ -0,0 +1 @@\n+export const x = 1;\n',
+  );
+  const body = {
+    model: 'jev-1.13-free',
+    answers: {
+      security: { type: 'noul', noul: 0.1 },
+      correctness: { type: 'noul', noul: 0.1 },
+      tests: { type: 'noul', noul: 0.1 },
+      severity: { type: 'score', score: 1 },
+      recommendation: { type: 'choice', choice: 'approve' },
+    },
+  };
+  let calls = 0;
+  const fetchImpl: FetchLike = async () => {
+    calls++;
+    return {
+      ok: true,
+      status: 200,
+      json: async () => body,
+      text: async () => JSON.stringify(body),
+    };
+  };
+  const out: string[] = [];
+  const err: string[] = [];
+  try {
+    const code = await main(
+      ['--profile', 'cascade', '--diff-file', diffFile, '--format', 'json'],
+      {
+        env: { OPENCODE_API_KEY: 'dummy' },
+        fetchImpl,
+        execFile: () => '',
+        stdout: (text) => out.push(text),
+        stderr: (text) => err.push(text),
+      },
+    );
+    assert.equal(code, 0, err.join(''));
+    assert.equal(calls, 1);
+    const json = JSON.parse(out.join(''));
+    assert.equal(json.profile, 'cascade');
+    assert.equal(json.cascade, 'skipped');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('main: cascade roda enriched quando core acha algo', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jev-cascade-run-'));
+  const diffFile = path.join(dir, 'sample.diff');
+  fs.writeFileSync(
+    diffFile,
+    'diff --git a/src/foo.ts b/src/foo.ts\nnew file mode 100644\n--- /dev/null\n+++ b/src/foo.ts\n@@ -0,0 +1 @@\n+export const x = 1;\n',
+  );
+  const bodies: unknown[] = [
+    {
+      model: 'jev-1.13-free',
+      answers: {
+        security: { type: 'noul', noul: 0.8 },
+        correctness: { type: 'noul', noul: 0.1 },
+        tests: { type: 'noul', noul: 0.1 },
+        severity: { type: 'score', score: 2 },
+        recommendation: { type: 'choice', choice: 'comment' },
+      },
+    },
+    {
+      model: 'jev-1.14',
+      answers: {
+        test_added: { type: 'noul', noul: 0.9 },
+        test_existing: { type: 'noul', noul: 0.9 },
+        severity: { type: 'score', score: 1 },
+        recommendation: { type: 'choice', choice: 'approve' },
+      },
+    },
+  ];
+  let calls = 0;
+  const fetchImpl: FetchLike = async () => {
+    const body = bodies[calls] ?? bodies[0];
+    calls++;
+    return {
+      ok: true,
+      status: 200,
+      json: async () => body,
+      text: async () => JSON.stringify(body),
+    };
+  };
+  const out: string[] = [];
+  const err: string[] = [];
+  try {
+    const code = await main(
+      ['--profile', 'cascade', '--diff-file', diffFile, '--format', 'json'],
+      {
+        env: { OPENCODE_API_KEY: 'dummy' },
+        fetchImpl,
+        execFile: () => '',
+        stdout: (text) => out.push(text),
+        stderr: (text) => err.push(text),
+      },
+    );
+    assert.equal(code, 0, err.join(''));
+    assert.equal(calls, 2);
+    const json = JSON.parse(out.join(''));
+    assert.equal(json.profile, 'cascade');
+    assert.equal(json.cascade, 'enriched');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('main: consensus desliga test-gap quando o segundo modelo discorda', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jev-consensus-'));
+  const diffFile = path.join(dir, 'sample.diff');
+  fs.writeFileSync(
+    diffFile,
+    'diff --git a/src/foo.ts b/src/foo.ts\nnew file mode 100644\n--- /dev/null\n+++ b/src/foo.ts\n@@ -0,0 +1 @@\n+export const x = 1;\n',
+  );
+  const bodies: unknown[] = [
+    {
+      model: 'jev-1.14',
+      answers: {
+        test_added: { type: 'noul', noul: 0.1 },
+        test_existing: { type: 'noul', noul: 0.1 },
+        severity: { type: 'score', score: 1 },
+        recommendation: { type: 'choice', choice: 'comment' },
+      },
+    },
+    {
+      model: 'gemini',
+      answers: {
+        test_added: { type: 'noul', noul: 0.9 },
+        test_existing: { type: 'noul', noul: 0.9 },
+      },
+    },
+  ];
+  let calls = 0;
+  const fetchImpl: FetchLike = async () => {
+    const body = bodies[calls] ?? bodies[0];
+    calls++;
+    return {
+      ok: true,
+      status: 200,
+      json: async () => body,
+      text: async () => JSON.stringify(body),
+    };
+  };
+  const out: string[] = [];
+  const err: string[] = [];
+  try {
+    const code = await main(
+      [
+        '--profile',
+        'enriched',
+        '--diff-file',
+        diffFile,
+        '--base',
+        'HEAD',
+        '--head',
+        'HEAD',
+        '--consensus-model',
+        'gemini',
+        '--format',
+        'json',
+      ],
+      {
+        env: { OPENCODE_API_KEY: 'dummy' },
+        fetchImpl,
+        execFile: () => '',
+        stdout: (text) => out.push(text),
+        stderr: (text) => err.push(text),
+      },
+    );
+    assert.equal(code, 0, err.join(''));
+    assert.equal(calls, 2);
+    const json = JSON.parse(out.join(''));
+    assert.equal(json.models.consensus, 'gemini');
+    assert.equal(json.answers.tests.noul, 0);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
