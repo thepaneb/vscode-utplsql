@@ -1,6 +1,13 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import {
+  buildEnrichedState,
+  collectTestNames,
+  ENRICHED_QUESTIONS,
+  selectEnrichedQuestions,
+  summarizeEnriched,
+} from './jevEnriched';
 
 export const DEFAULT_ENDPOINT = 'https://opencode.ai/inference/systemone/v1/systemone';
 export const DEFAULT_MODEL = 'jev-1.13-free';
@@ -85,7 +92,12 @@ export type FetchLike = (
 export type ExecFileLike = (
   file: string,
   args: string[],
-  options: { cwd: string; encoding: 'utf8'; maxBuffer: number },
+  options: {
+    cwd: string;
+    encoding: 'utf8';
+    maxBuffer: number;
+    stdio?: Array<'pipe' | 'ignore'>;
+  },
 ) => string;
 
 export interface CliOptions {
@@ -99,6 +111,8 @@ export interface CliOptions {
   maxFileChars: number;
   timeoutMs: number;
   format: 'json' | 'markdown';
+  profile: 'default' | 'enriched';
+  intent?: string;
   output?: string;
   jsonOutput?: string;
   workingTree: boolean;
@@ -152,6 +166,7 @@ export interface AggregateReview {
   plan: DiffPlan;
   chunks: ChunkReview[];
   meta?: JevModelMeta;
+  profile?: 'default' | 'enriched';
 }
 
 export interface Finding {
@@ -222,6 +237,8 @@ Opções:
   --max-file-chars <n>    Tamanho máximo de cada parte de um arquivo (default: 20000)
   --timeout-ms <n>        Timeout da chamada (default: 60000)
   --format <json|markdown>
+  --profile <default|enriched>  default: core; enriched: pack v5 com testes/intenção
+  --intent <text>         Intenção do PR (usada no profile enriched)
   --output <path>         Escreve o relatório em arquivo
   --json-output <path>    Escreve também o relatório JSON
   --working-tree          Revisa a árvore de trabalho (git diff <base>)
@@ -310,6 +327,7 @@ export function parseArgs(argv: string[]): CliOptions {
     maxFileChars: 20_000,
     timeoutMs: 60_000,
     format: 'markdown',
+    profile: 'default',
     workingTree: false,
     failOnFindings: false,
     failOn: 'none',
@@ -393,6 +411,17 @@ export function parseArgs(argv: string[]): CliOptions {
         break;
       case '--format':
         options.format = parseFormat(readValue());
+        break;
+      case '--profile': {
+        const profile = readValue();
+        if (profile !== 'default' && profile !== 'enriched') {
+          throw new CliError(`profile inválido: ${profile}`);
+        }
+        options.profile = profile;
+        break;
+      }
+      case '--intent':
+        options.intent = readValue();
         break;
       case '--output':
         options.output = readValue();
@@ -672,7 +701,12 @@ export function planDiffChunks(
   };
 }
 
-export function buildQuestions(): Record<string, JevQuestion> {
+export function buildQuestions(
+  profile: 'default' | 'enriched' = 'default',
+): Record<string, JevQuestion> {
+  if (profile === 'enriched') {
+    return { ...ENRICHED_QUESTIONS };
+  }
   return {
     security: {
       type: 'noul',
@@ -1091,7 +1125,7 @@ function formatFiles(files: string[]): string {
 }
 
 export function formatMarkdown(aggregate: AggregateReview): string {
-  const { response, summary, plan, chunks, meta } = aggregate;
+  const { response, summary, plan, chunks, meta, profile = 'default' } = aggregate;
   const severity =
     summary.severity === undefined
       ? '—'
@@ -1103,7 +1137,7 @@ export function formatMarkdown(aggregate: AggregateReview): string {
   const lines = [
     '## Jev review — advisory',
     '',
-    `**Veredito:** \`${summary.verdict}\` · **Severidade:** ${severity} · **Modelo:** \`${formatModel(response.model)}\``,
+    `**Veredito:** \`${summary.verdict}\` · **Severidade:** ${severity} · **Modelo:** \`${formatModel(response.model)}\` · **Perfil:** \`${profile}\``,
     ...(fallbackNote === undefined ? [] : ['', fallbackNote]),
     '',
     '| Dimensão | Resultado | Leitura |',
@@ -1164,11 +1198,12 @@ export function formatMarkdown(aggregate: AggregateReview): string {
 }
 
 export function formatJson(aggregate: AggregateReview): string {
-  const { response, summary, plan, chunks, meta } = aggregate;
+  const { response, summary, plan, chunks, meta, profile = 'default' } = aggregate;
   return JSON.stringify(
     {
       model: response.model,
       models: meta ?? null,
+      profile,
       verdict: summary.verdict,
       severity: summary.severity ?? null,
       severityLabel: summary.severityLabel,
@@ -1248,6 +1283,8 @@ interface ReviewContext {
   deps: MainDeps;
   stderr: (text: string) => void;
   modelState: ModelState;
+  stateForChunk: (chunk: DiffChunk) => string;
+  mapResponse: (response: JevResponse) => JevResponse;
 }
 
 function createModelState(options: CliOptions): ModelState {
@@ -1270,7 +1307,7 @@ async function callJevWithFallback(chunk: DiffChunk, context: ReviewContext): Pr
         endpoint: context.options.endpoint,
         apiKey: context.apiKey,
         model,
-        state: buildState({ text: chunk.text, files: chunk.files, omitted: 0, truncated: false }),
+        state: context.stateForChunk(chunk),
         questions: context.questions,
         fetchImpl: context.deps.fetchImpl,
         timeoutMs: context.options.timeoutMs,
@@ -1316,7 +1353,7 @@ async function reviewChunkWithRetry(
   depth = 0,
 ): Promise<JevResponse> {
   try {
-    return await callJevWithFallback(chunk, context);
+    return context.mapResponse(await callJevWithFallback(chunk, context));
   } catch (error) {
     if (!isMaxTokensError(error) || depth >= MAX_SPLIT_DEPTH) throw error;
     const halves = splitChunkForRetry(chunk);
@@ -1386,7 +1423,40 @@ export async function main(argv: string[], deps: MainDeps = {}): Promise<number>
     return 0;
   }
 
-  const questions = buildQuestions();
+  const enriched = options.profile === 'enriched';
+  const questions = enriched ? selectEnrichedQuestions(plan.files) : buildQuestions();
+  const testContext = enriched
+    ? collectTestNames(
+        deps.execFile ?? defaultExecFile,
+        repo,
+        options.base,
+        options.head,
+        plan.files,
+      )
+    : undefined;
+  const stateForChunk = enriched
+    ? (chunk: DiffChunk): string =>
+        buildEnrichedState({
+          diff: chunk.text,
+          files: chunk.files,
+          omitted: 0,
+          truncated: false,
+          context: {
+            intent: options.intent,
+            baseTests: testContext?.baseTests,
+            prTests: testContext?.prTests,
+          },
+        })
+    : (chunk: DiffChunk): string =>
+        buildState({
+          text: chunk.text,
+          files: chunk.files,
+          omitted: 0,
+          truncated: false,
+        });
+  const mapResponse = enriched
+    ? summarizeEnriched
+    : (response: JevResponse): JevResponse => response;
 
   if (options.dryRun) {
     stdout(
@@ -1394,6 +1464,7 @@ export async function main(argv: string[], deps: MainDeps = {}): Promise<number>
         {
           endpoint: options.endpoint,
           model: options.model,
+          profile: options.profile,
           diff: {
             files: plan.files,
             omitted: plan.omitted,
@@ -1406,12 +1477,7 @@ export async function main(argv: string[], deps: MainDeps = {}): Promise<number>
             index: index + 1,
             files: chunk.files,
             chars: chunk.text.length,
-            state: buildState({
-              text: chunk.text,
-              files: chunk.files,
-              omitted: 0,
-              truncated: false,
-            }),
+            state: stateForChunk(chunk),
           })),
           questions,
         },
@@ -1426,7 +1492,16 @@ export async function main(argv: string[], deps: MainDeps = {}): Promise<number>
     (deps.writeFile ?? defaultWriteFile)(path.resolve(cwd, file), data);
   };
   const modelState = createModelState(options);
-  const context: ReviewContext = { options, apiKey: key, questions, deps, stderr, modelState };
+  const context: ReviewContext = {
+    options,
+    apiKey: key,
+    questions,
+    deps,
+    stderr,
+    modelState,
+    stateForChunk,
+    mapResponse,
+  };
   const chunks: ChunkReview[] = [];
 
   try {
@@ -1473,7 +1548,14 @@ export async function main(argv: string[], deps: MainDeps = {}): Promise<number>
     attempted: [...modelState.attempted],
     fallbackUsed: modelState.fallbackUsed,
   };
-  const aggregate: AggregateReview = { response, summary, plan, chunks, meta };
+  const aggregate: AggregateReview = {
+    response,
+    summary,
+    plan,
+    chunks,
+    meta,
+    profile: options.profile,
+  };
   const markdown = formatMarkdown(aggregate);
   const json = formatJson(aggregate);
   const selected = options.format === 'json' ? json : markdown;
