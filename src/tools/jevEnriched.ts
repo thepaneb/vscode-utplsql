@@ -267,6 +267,30 @@ function groupOf(name: string): string {
   return index > 0 ? name.slice(0, index).trim() : name.trim();
 }
 
+const LANGUAGE_BY_EXTENSION: Record<string, string> = {
+  ts: 'TypeScript',
+  tsx: 'TypeScript',
+  js: 'JavaScript',
+  cjs: 'JavaScript',
+  mjs: 'JavaScript',
+  json: 'JSON',
+  sh: 'shell',
+  bash: 'shell',
+  sql: 'SQL',
+  pks: 'PL/SQL',
+  pkb: 'PL/SQL',
+  yml: 'YAML',
+  yaml: 'YAML',
+  py: 'Python',
+  md: 'Markdown',
+};
+
+/** Linguagem do trecho a partir da extensão do arquivo. */
+export function languageOf(file: string): string {
+  const extension = file.split('.').pop()?.toLowerCase() ?? '';
+  return LANGUAGE_BY_EXTENSION[extension] ?? 'texto';
+}
+
 function splitTestBlocks(file: string, text: string): TestBlock[] {
   const lines = text.split(/\r?\n/);
   const starts: number[] = [];
@@ -351,7 +375,10 @@ function selectTestContext(
     .sort((left, right) => right.score - left.score)
     .slice(0, 8);
   let excerpts = picked
-    .map((block) => `Teste: ${block.name}\n${block.text}`)
+    .map(
+      (block) =>
+        `Teste: ${block.name} (${block.file} · ${languageOf(block.file)})\n${block.text}`,
+    )
     .join('\n---\n');
   if (excerpts.length > 14_000) excerpts = `${excerpts.slice(0, 14_000)}\n... (truncado)`;
   return { names, excerpts };

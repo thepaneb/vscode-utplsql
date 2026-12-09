@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import {
   buildEnrichedState,
   collectTestNames,
+  languageOf,
   selectEnrichedQuestions,
   shouldAskTests,
   summarizeEnriched,
@@ -144,8 +145,16 @@ test('collectTestNames inclui nomes e trechos por grupo', () => {
   assert.match(context.baseTests, /Nomes:/);
   assert.match(context.baseTests, /foo: caso base/);
   assert.match(context.baseTests, /Trechos:/);
-  assert.match(context.baseTests, /Teste: foo: caso base/);
+  assert.match(context.baseTests, /Teste: foo: caso base \(src\/test\/unit\/foo\.test\.ts · TypeScript\)/);
   assert.match(context.prTests, /foo: caso novo/);
+});
+
+test('languageOf mapeia extensões comuns', () => {
+  assert.equal(languageOf('src/foo.ts'), 'TypeScript');
+  assert.equal(languageOf('scripts/x.cjs'), 'JavaScript');
+  assert.equal(languageOf('scripts/db-matrix/run.sh'), 'shell');
+  assert.equal(languageOf('src/package.pkb'), 'PL/SQL');
+  assert.equal(languageOf('sem-extensao'), 'texto');
 });
 
 test('parseArgs aceita --profile enriched e --intent', () => {
