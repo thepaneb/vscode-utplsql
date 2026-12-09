@@ -249,6 +249,129 @@ test('main: cascade pula enriched quando core aprova', async () => {
   }
 });
 
+test('main: repete 5x quando o score fica na zona borderline', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jev-borderline-'));
+  const diffFile = path.join(dir, 'sample.diff');
+  fs.writeFileSync(
+    diffFile,
+    'diff --git a/src/foo.ts b/src/foo.ts\nnew file mode 100644\n--- /dev/null\n+++ b/src/foo.ts\n@@ -0,0 +1 @@\n+export const x = 1;\n',
+  );
+  const body = {
+    model: 'jev-1.14',
+    answers: {
+      contract_break: { type: 'noul', noul: 0.71 },
+      test_added: { type: 'noul', noul: 0.9 },
+      test_existing: { type: 'noul', noul: 0.9 },
+      severity: { type: 'score', score: 1 },
+      recommendation: { type: 'choice', choice: 'comment' },
+    },
+  };
+  let calls = 0;
+  const fetchImpl: FetchLike = async () => {
+    calls++;
+    return {
+      ok: true,
+      status: 200,
+      json: async () => body,
+      text: async () => JSON.stringify(body),
+    };
+  };
+  const out: string[] = [];
+  const err: string[] = [];
+  try {
+    const code = await main(
+      ['--profile', 'enriched', '--diff-file', diffFile, '--format', 'json'],
+      {
+        env: { OPENCODE_API_KEY: 'dummy' },
+        fetchImpl,
+        execFile: () => '',
+        stdout: (text) => out.push(text),
+        stderr: (text) => err.push(text),
+      },
+    );
+    assert.equal(code, 0, err.join(''));
+    assert.equal(calls, 5);
+    const json = JSON.parse(out.join(''));
+    assert.equal(json.answers.correctness.noul, 0.71);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('main: cascade decide por bloco', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jev-cascade-chunks-'));
+  const diffFile = path.join(dir, 'sample.diff');
+  fs.writeFileSync(
+    diffFile,
+    'diff --git a/src/a.ts b/src/a.ts\nnew file mode 100644\n--- /dev/null\n+++ b/src/a.ts\n@@ -0,0 +1 @@\n+export const a = 1;\ndiff --git a/src/b.ts b/src/b.ts\nnew file mode 100644\n--- /dev/null\n+++ b/src/b.ts\n@@ -0,0 +1 @@\n+export const b = 2;\n',
+  );
+  const bodies: unknown[] = [
+    {
+      model: 'jev-1.14',
+      answers: {
+        security: { type: 'noul', noul: 0.1 },
+        correctness: { type: 'noul', noul: 0.1 },
+        tests: { type: 'noul', noul: 0.1 },
+        severity: { type: 'score', score: 1 },
+        recommendation: { type: 'choice', choice: 'approve' },
+      },
+    },
+    {
+      model: 'jev-1.14',
+      answers: {
+        security: { type: 'noul', noul: 0.8 },
+        correctness: { type: 'noul', noul: 0.1 },
+        tests: { type: 'noul', noul: 0.1 },
+        severity: { type: 'score', score: 2 },
+        recommendation: { type: 'choice', choice: 'block' },
+      },
+    },
+    {
+      model: 'jev-1.14',
+      answers: {
+        contract_break: { type: 'noul', noul: 0.2 },
+        test_added: { type: 'noul', noul: 0.9 },
+        test_existing: { type: 'noul', noul: 0.9 },
+        severity: { type: 'score', score: 1 },
+        recommendation: { type: 'choice', choice: 'approve' },
+      },
+    },
+  ];
+  let calls = 0;
+  const fetchImpl: FetchLike = async () => {
+    const body = bodies[calls] ?? bodies[0];
+    calls++;
+    return {
+      ok: true,
+      status: 200,
+      json: async () => body,
+      text: async () => JSON.stringify(body),
+    };
+  };
+  const out: string[] = [];
+  const err: string[] = [];
+  try {
+    const code = await main(
+      ['--profile', 'cascade', '--diff-file', diffFile, '--max-diff-chars', '150', '--format', 'json'],
+      {
+        env: { OPENCODE_API_KEY: 'dummy' },
+        fetchImpl,
+        execFile: () => '',
+        stdout: (text) => out.push(text),
+        stderr: (text) => err.push(text),
+      },
+    );
+    assert.equal(code, 0, err.join(''));
+    assert.equal(calls, 3);
+    const json = JSON.parse(out.join(''));
+    assert.equal(json.profile, 'cascade');
+    assert.equal(json.cascade, 'enriched');
+    assert.equal(json.chunks.length, 2);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('main: cascade roda enriched quando core acha algo', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jev-cascade-run-'));
   const diffFile = path.join(dir, 'sample.diff');
