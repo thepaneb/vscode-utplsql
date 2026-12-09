@@ -1041,6 +1041,75 @@ export function combineResponses(responses: JevResponse[]): JevResponse {
 const AGGREGATE_SEVERITY_PERCENTILE = 0.9;
 const SEVERITY_COMMENT_THRESHOLD = 2;
 
+const BORDERLINE_MIN = 0.6;
+const BORDERLINE_MAX = 0.75;
+const BORDERLINE_REPS = 5;
+const BORDERLINE_DIMENSIONS = [
+  'sql_injection',
+  'unsafe_exec',
+  'secret_exposure',
+  'authz_break',
+  'sanitization_regression',
+  'logic_bug',
+  'contract_break',
+  'identity_collision',
+] as const;
+
+function isBorderlineResponse(response: JevResponse): boolean {
+  return BORDERLINE_DIMENSIONS.some((id) => {
+    const value = noulValue(response, id);
+    return value !== undefined && value >= BORDERLINE_MIN && value < BORDERLINE_MAX;
+  });
+}
+
+function median(values: number[]): number | undefined {
+  if (values.length === 0) return undefined;
+  const sorted = [...values].sort((left, right) => left - right);
+  const middle = Math.floor(sorted.length / 2);
+  if (sorted.length % 2 === 1) return sorted[middle];
+  return ((sorted[middle - 1] ?? 0) + (sorted[middle] ?? 0)) / 2;
+}
+
+/**
+ * Mediana por pergunta para reduzir a variância de scores na zona borderline.
+ */
+export function medianResponse(responses: JevResponse[]): JevResponse {
+  if (responses.length === 0) return { model: 'desconhecido', answers: {} };
+  const models = [...new Set(responses.map((response) => response.model))];
+  const answers: Record<string, JevAnswer> = {};
+  const ids = new Set(responses.flatMap((response) => Object.keys(response.answers)));
+  for (const id of ids) {
+    const nouls = responses
+      .map((response) => noulValue(response, id))
+      .filter((value): value is number => value !== undefined);
+    if (nouls.length > 0) {
+      answers[id] = { type: 'noul', noul: median(nouls) ?? 0 };
+      continue;
+    }
+    const scores = responses
+      .map((response) => scoreValue(response, id))
+      .filter((value): value is number => value !== undefined);
+    if (scores.length > 0) {
+      answers[id] = { type: 'score', score: median(scores) ?? 0 };
+      continue;
+    }
+    const choices = responses
+      .map((response) => choiceValue(response, id))
+      .filter((value): value is string => value !== undefined);
+    if (choices.length > 0) {
+      const worst = choices.reduce((left, right) =>
+        (RECOMMENDATION_RANK[right] ?? 0) > (RECOMMENDATION_RANK[left] ?? 0) ? right : left,
+      );
+      answers[id] = { type: 'choice', choice: worst };
+    }
+  }
+  return {
+    model: models.length === 1 ? (models[0] ?? 'misto') : 'misto',
+    answers,
+    usage: sumUsage(responses.map((response) => response.usage)),
+  };
+}
+
 function percentile(values: number[], p: number): number | undefined {
   if (values.length === 0) return undefined;
   const sorted = [...values].sort((left, right) => left - right);
@@ -1371,7 +1440,20 @@ async function reviewChunkWithRetry(
   depth = 0,
 ): Promise<JevResponse> {
   try {
-    const primary = context.mapResponse(await callJevWithFallback(chunk, context));
+    let raw = await callJevWithFallback(chunk, context);
+    if (context.options.profile === 'enriched' && isBorderlineResponse(raw)) {
+      const reps: JevResponse[] = [raw];
+      for (let index = 1; index < BORDERLINE_REPS; index++) {
+        try {
+          reps.push(await callJevWithFallback(chunk, context));
+        } catch {
+          // Repetição é advisory: mantém as respostas já coletadas.
+          break;
+        }
+      }
+      if (reps.length > 1) raw = medianResponse(reps);
+    }
+    const primary = context.mapResponse(raw);
     if (
       context.options.profile === 'enriched' &&
       context.options.consensusModel &&
@@ -1603,22 +1685,40 @@ export async function main(argv: string[], deps: MainDeps = {}): Promise<number>
       if (!enrichedPass) throw new Error('profile enriched indisponível');
       chunks = await runPass(enrichedPass);
       usedPass = enrichedPass;
+    } else if (options.profile === 'cascade') {
+      if (!enrichedPass) throw new Error('profile enriched indisponível');
+      let enrichedChunks = 0;
+      for (let index = 0; index < plan.chunks.length; index++) {
+        const chunk = plan.chunks[index];
+        if (!chunk) continue;
+        if (plan.chunks.length > 1) {
+          stderr(
+            `[jev] bloco ${index + 1}/${plan.chunks.length}: ${chunk.files.length} arquivo(s)\n`,
+          );
+        }
+        const coreResponse = await reviewChunkWithRetry(chunk, corePass.context);
+        const coreSummary = summarize(coreResponse);
+        let response = coreResponse;
+        let summary = coreSummary;
+        if (coreSummary.verdict !== 'approve' || (coreSummary.severity ?? 0) >= 2) {
+          response = await reviewChunkWithRetry(chunk, enrichedPass.context);
+          summary = summarize(response);
+          enrichedChunks++;
+        }
+        chunks.push({ index: index + 1, files: chunk.files, response, summary });
+      }
+      if (enrichedChunks > 0) {
+        usedPass = enrichedPass;
+        cascade = 'enriched';
+        stderr(
+          `[jev] cascata: ${enrichedChunks}/${plan.chunks.length} bloco(s) enriquecidos.\n`,
+        );
+      } else {
+        cascade = 'skipped';
+        stderr('[jev] cascata: core aprovou todos os blocos; enriched pulado.\n');
+      }
     } else {
       chunks = await runPass(corePass);
-      if (options.profile === 'cascade') {
-        const coreResponse = aggregateChunkResponses(chunks.map((chunk) => chunk.response));
-        const coreSummary = summarize(coreResponse);
-        if (coreSummary.verdict === 'approve' && (coreSummary.severity ?? 0) < 2) {
-          cascade = 'skipped';
-          stderr('[jev] cascata: core aprovou; enriched pulado.\n');
-        } else {
-          if (!enrichedPass) throw new Error('profile enriched indisponível');
-          stderr('[jev] cascata: core encontrou algo; rodando enriched.\n');
-          chunks = await runPass(enrichedPass);
-          usedPass = enrichedPass;
-          cascade = 'enriched';
-        }
-      }
     }
   } catch (error) {
     const message = `ERRO: ${errorMessage(error)}\n`;
@@ -1644,10 +1744,14 @@ export async function main(argv: string[], deps: MainDeps = {}): Promise<number>
   const summary = summarize(response);
   const consensusUsed =
     options.consensusModel !== undefined && usedPass.context.options.profile === 'enriched';
+  const attempted =
+    options.profile === 'cascade'
+      ? [...new Set([...corePass.modelState.attempted, ...usedPass.modelState.attempted])]
+      : [...usedPass.modelState.attempted];
   const meta: JevModelMeta = {
     primary: options.model,
-    attempted: [...usedPass.modelState.attempted],
-    fallbackUsed: usedPass.modelState.fallbackUsed,
+    attempted,
+    fallbackUsed: corePass.modelState.fallbackUsed || usedPass.modelState.fallbackUsed,
     ...(consensusUsed ? { consensus: options.consensusModel } : {}),
   };
   const aggregate: AggregateReview = {
