@@ -403,6 +403,7 @@ export function collectTestNames(
   head: string,
   files: string[],
   diff: string,
+  redact: (text: string) => string = (text) => text,
 ): { baseTests: string; prTests: string } {
   const options = {
     cwd: repo,
@@ -445,15 +446,19 @@ export function collectTestNames(
   const baseSelected = selectTestContext(readBlocks(base, [...baseFiles]), keywords);
   const prSelected = selectTestContext(readBlocks(head, changedTests), keywords);
   return {
-    baseTests: formatTestContext(
-      baseSelected.names,
-      baseSelected.excerpts,
-      '(nenhum teste existente encontrado na base)',
+    baseTests: redact(
+      formatTestContext(
+        baseSelected.names,
+        baseSelected.excerpts,
+        '(nenhum teste existente encontrado na base)',
+      ),
     ),
-    prTests: formatTestContext(
-      prSelected.names,
-      prSelected.excerpts,
-      '(nenhum teste adicionado/alterado no PR)',
+    prTests: redact(
+      formatTestContext(
+        prSelected.names,
+        prSelected.excerpts,
+        '(nenhum teste adicionado/alterado no PR)',
+      ),
     ),
   };
 }

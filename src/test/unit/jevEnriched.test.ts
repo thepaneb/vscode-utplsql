@@ -149,6 +149,28 @@ test('collectTestNames inclui nomes e trechos por grupo', () => {
   assert.match(context.prTests, /foo: caso novo/);
 });
 
+test('collectTestNames aplica o redactor nos trechos', () => {
+  const fake: ExecFileLike = (_file, args) => {
+    const command = args[2];
+    if (command === 'ls-tree') return 'src/test/unit/foo.test.ts\n';
+    if (command === 'show') {
+      return "test('foo: usa token abc123', () => { const token = 'abc123'; });\n";
+    }
+    return '';
+  };
+  const context = collectTestNames(
+    fake,
+    'repo',
+    'base',
+    'head',
+    ['src/foo.ts', 'src/test/unit/foo.test.ts'],
+    'diff --git a/src/foo.ts b/src/foo.ts',
+    (text) => text.replace(/abc123/g, '[REDACTED]'),
+  );
+  assert.doesNotMatch(context.baseTests, /abc123/);
+  assert.match(context.baseTests, /\[REDACTED\]/);
+});
+
 test('languageOf mapeia extensões comuns', () => {
   assert.equal(languageOf('src/foo.ts'), 'TypeScript');
   assert.equal(languageOf('scripts/x.cjs'), 'JavaScript');
