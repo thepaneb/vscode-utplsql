@@ -43,7 +43,7 @@ npm run sync-prds
 ## Status (gerado)
 
 <!-- brain:auto:start:prd-summary -->
-- 📝 Propostos: **13**
+- 📝 Propostos: **16**
 - 🔵 Aprovados: **0**
 - 🟡 Em desenvolvimento: **2**
 - 🟢 Concluídos: **136**
@@ -129,6 +129,9 @@ Detalhe completo (fonte da verdade): [docs/prd/index.md](../../prd/index.md)
 - [[prd-153-ai-security-prompt-injection-data-egress]] — `PRD-153`
 - [[prd-154-ai-disclosure-provenance]] — `PRD-154`
 - [[prd-155-jev-review-packs-profiles]] — `PRD-155`
+- [[prd-156-guardrail-producao-perfis]] — `PRD-156`
+- [[prd-157-validate-setup-discovery-nne]] — `PRD-157`
+- [[prd-158-open-vsx-publish]] — `PRD-158`
 - [[prd-16-integration-test-invocation-modes]] — `PRD-16`
 - [[prd-17-java-args-setting]] — `PRD-17`
 - [[prd-18-engine-node-ci]] — `PRD-18`

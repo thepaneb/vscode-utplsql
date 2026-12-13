@@ -239,6 +239,9 @@ notas `prd-*`. O índice navegável do vault é a [[MOC - PRDs]].
 | 145 | [Segurança do entregável: logging de credenciais, cadeia de build e triagem dos alertas do GitHub](proposed/prd-145-security-alerts-deliverable.md) | 0.24.0 | 2026-11-05 |
 | 151 | [CodeLens de debug de teste e suíte](proposed/prd-151-codelens-debug-test.md) | 0.25.0 | 2026-11-07 |
 | 155 | [Jev review: packs e profiles por domínio](proposed/prd-155-jev-review-packs-profiles.md) | 0.24.0 | 2026-11-27 |
+| 156 | [Guardrail de produção: ambiente tipado, confirmação e status bar em perfis](proposed/prd-156-guardrail-producao-perfis.md) | 0.24.0 | 2026-12-13 |
+| 157 | [Validate Setup: diagnósticos de descoberta e quick-fix para NNE](proposed/prd-157-validate-setup-discovery-nne.md) | 0.24.0 | 2026-12-13 |
+| 158 | [Publicação no Open VSX Registry a partir do mesmo release](proposed/prd-158-open-vsx-publish.md) | 0.24.0 | 2026-12-13 |
 <!-- prd:roadmap:end -->
 
 ---
@@ -404,6 +407,9 @@ docs/prd/
 │   ├── prd-145-security-alerts-deliverable.md
 │   ├── prd-151-codelens-debug-test.md
 │   ├── prd-155-jev-review-packs-profiles.md
+│   ├── prd-156-guardrail-producao-perfis.md
+│   ├── prd-157-validate-setup-discovery-nne.md
+│   ├── prd-158-open-vsx-publish.md
 ```
 <!-- prd:estrutura:end -->
 
