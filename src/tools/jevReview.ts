@@ -1563,6 +1563,7 @@ export async function main(argv: string[], deps: MainDeps = {}): Promise<number>
           options.head,
           plan.files,
           diff,
+          redactSecrets,
         );
   const enrichedQuestions = selectEnrichedQuestions(plan.files);
 
@@ -1583,7 +1584,7 @@ export async function main(argv: string[], deps: MainDeps = {}): Promise<number>
               omitted: 0,
               truncated: false,
               context: {
-                intent: options.intent,
+                intent: options.intent === undefined ? undefined : redactSecrets(options.intent),
                 baseTests: testContext?.baseTests,
                 prTests: testContext?.prTests,
               },
