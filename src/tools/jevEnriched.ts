@@ -90,10 +90,11 @@ export const ENRICHED_QUESTIONS: Record<string, JevQuestion> = {
   },
   contract_break: {
     type: 'noul',
-    instructions: 'O diff quebra um contrato público de API/tipo ou uma migração?',
+    instructions:
+      'O diff muda uma API pública de forma incompatível (sync para async, tipo, formato ou schema) sem versionamento?',
     criteria: {
-      true: 'O diff muda assinatura, formato, schema ou comportamento público sem compatibilidade.',
-      false: 'O diff não quebra contrato público nem migração.',
+      true: 'A assinatura, o tipo de retorno, o formato ou o schema público mudam sem compatibilidade.',
+      false: 'A API pública continua compatível ou não há mudança pública.',
     },
   },
   test_added: TEST_ADDED_QUESTION,
