@@ -46,6 +46,7 @@ test('selectEnrichedQuestions liga test-gap para código', () => {
   assert.ok(questions.test_added);
   assert.ok(questions.test_existing);
   assert.equal(Object.keys(questions).length, 12);
+  assert.match(questions.contract_break?.instructions ?? '', /incompatível/);
 });
 
 test('selectEnrichedQuestions desliga test-gap para CI/docs', () => {
