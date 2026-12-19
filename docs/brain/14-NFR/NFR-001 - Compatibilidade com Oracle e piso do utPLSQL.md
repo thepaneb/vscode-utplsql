@@ -5,7 +5,7 @@ tipo: nfr
 titulo: "Compatibilidade com Oracle e piso do utPLSQL"
 dominio: compatibilidade
 status: ativo
-verificado: 2026-10-31
+verificado: 2026-12-19
 implementacao: []
 testes: []
 regras: ["BR-EXEC-004", "BR-PARSE-008", "BR-TEST-001", "BR-CONN-019"]
@@ -47,6 +47,13 @@ Matriz de bancos Oracle local (`scripts/db-matrix/run.sh`), suíte de integraç�
 
 > O 23free exigiu recriar o volume na 2ª tentativa (`--clean`) após
 > `ORA-01578` (bloco corrompido) no bootstrap — falha de ambiente, não do projeto.
+
+Desde 2026-12-19 o job de integração da 23free (Oracle 26ai) roda o utPLSQL
+**v3.2.4**; a matriz semanal e os demais bancos continuam no default do
+bootstrap (`v.3.2.3`). O v3.2.4 exige **Oracle 19c+** e removeu a coluna
+`is_finished` do buffer de saída (o poll da extensão usa só
+`output_id`/`message_id`/`text`, comum a todas as versões). O 18c permanece em
+v3.2.3 e o 11g/12.2 em v3.1.14.
 
 ## Conexões
 

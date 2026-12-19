@@ -6,10 +6,12 @@ test('pollOutputStream: entrega as linhas e para quando done', async () => {
   const done = Promise.withResolvers<boolean>();
   const seen: string[] = [];
   const lastBinds: unknown[] = [];
+  const queries: string[] = [];
   let calls = 0;
   const conn = {
-    execute: async (_sql: string, binds?: Record<string, unknown>) => {
+    execute: async (sql: string, binds?: Record<string, unknown>) => {
       calls++;
+      queries.push(sql);
       lastBinds.push(binds?.last);
       if (calls === 1) {
         return {
@@ -37,6 +39,9 @@ test('pollOutputStream: entrega as linhas e para quando done', async () => {
 
   assert.deepStrictEqual(seen, ['a:one', 'b:two']);
   assert.deepStrictEqual(lastBinds.slice(0, 3), [0, 2, 3]);
+  // utPLSQL 3.2.4 removeu `is_finished` do buffer; a query usa só a interseção.
+  assert.match(queries[0]!, /SELECT output_id, message_id, text FROM/);
+  assert.ok(!/is_finished/i.test(queries[0]!), 'a coluna is_finished não existe mais no 3.2.4');
 });
 
 test('nextPollInterval: dobra no silêncio até 500 e reseta com texto', () => {
