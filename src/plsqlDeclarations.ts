@@ -87,7 +87,7 @@ export function parsePlsqlDeclarations(text: string): PlsqlDeclaration[] {
   const code = maskNonCode(text);
   const out: PlsqlDeclaration[] = [];
   for (const m of code.matchAll(DECL_RE)) {
-    const name = m[2].replace(/^"|"$/g, '');
+    const name = m[2]!.replace(/^"|"$/g, '');
     out.push({ name, line: lineAt(code, m.index) });
   }
   return out;
@@ -108,7 +108,8 @@ export function deriveDeclarationCoverage(
     .map((l) => l.line - 1) // 1-based → 0-based
     .sort((a, b) => a - b);
   return decls.map((d, idx) => {
-    const nextLine = idx + 1 < decls.length ? decls[idx + 1].line : Number.MAX_SAFE_INTEGER;
+    const next = decls[idx + 1];
+    const nextLine = next ? next.line : Number.MAX_SAFE_INTEGER;
     const executed = hits.some((h) => h >= d.line && h < nextLine);
     return { ...d, executed };
   });

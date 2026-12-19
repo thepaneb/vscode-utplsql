@@ -28,6 +28,8 @@
 
 **utPLSQL**(Oracle PL/SQL) 테스트를 VS Code에서 바로 실행하고 디버그하세요 — 네이티브 **Test Explorer**, 시각적 커버리지, PL/SQL 디버거, `node-oracledb` 기반 **Oracle 직접 실행**. **26개 언어** 지원, **VS Code 1.125+** (Node 24).
 
+> 📚 **Knowledge base:** rules, PRDs, ADRs, glossary and templates live in [docs/brain/README.md](https://github.com/thepaneb/vscode-utplsql/blob/main/docs/brain/README.md) and are reusable under the MIT license.
+
 ### Test Explorer 및 실행
 
 - 🧪 **네이티브 Test Explorer** — 테스트 뷰에 스위트와 테스트가 표시됩니다. 테스트, 스위트, 파일 또는 폴더 단위로 실행할 수 있습니다.

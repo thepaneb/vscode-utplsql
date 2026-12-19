@@ -8,6 +8,7 @@ import { __setConfigValue, commands, Range, tests, window, workspace } from '../
 // tocar banco.
 
 let refreshCount = 0;
+let refreshShouldThrow = false;
 const resolveCalls: string[] = [];
 const validateCalls: string[] = [];
 let validateShouldThrow = false;
@@ -51,6 +52,7 @@ mock.module('../../testTree.js', {
       },
     ) => {
       const refresher = async () => {
+        if (refreshShouldThrow) throw new Error('refresh boom');
         void perf?.enabled;
         perf?.start('discovery')();
         perf?.record('buildTree', 1);
@@ -238,6 +240,24 @@ test('watcher: URI alterado/removido usa refreshUri/removeUri e rajada cai no fu
   }
   await new Promise((resolve) => setTimeout(resolve, 30));
   assert.ok(refreshCount > before);
+});
+
+test('activation: falha no refresh é registrada e não vira unhandled rejection', async () => {
+  const { setLogSink } = await import('../../logger.js');
+  const logs: string[] = [];
+  refreshShouldThrow = true;
+  setLogSink((_level, msg) => logs.push(msg));
+  try {
+    workspace.__triggerWatcher('change');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  } finally {
+    refreshShouldThrow = false;
+    setLogSink(undefined);
+  }
+  assert.ok(
+    logs.some((line) => line.includes('refresh')),
+    logs.join('\n'),
+  );
 });
 
 test('run profiles: Run e Run with Coverage delegam com a flag correta', async () => {

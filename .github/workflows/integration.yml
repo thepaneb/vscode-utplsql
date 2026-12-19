@@ -96,6 +96,11 @@ jobs:
           fi
 
       - name: Run integration on Oracle 23ai Free
+        # PRD-158 do upstream: o utPLSQL v3.2.4 exige Oracle 19c+ e removeu a
+        # coluna is_finished do buffer; a 23free valida a versao mais recente
+        # enquanto a matriz semanal continua no default do bootstrap.
+        env:
+          UTPLSQL_VERSION: v3.2.4
         run: bash scripts/db-matrix/run.sh --only 23free --tests "xvfb-run -a bash -c '${{ steps.scope.outputs.cmd }}'"
 
   thick:

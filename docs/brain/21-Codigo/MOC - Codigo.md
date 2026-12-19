@@ -33,6 +33,7 @@ SORT id ASC
 - [[COD - 404.html]] — `COD-404.html`
 - [[COD - annotation.ts]] — `COD-annotation.ts`
 - [[COD - ar.ts]] — `COD-ar.ts`
+- [[COD - audit-catches.cjs]] — `COD-audit-catches.cjs`
 - [[COD - autoRun.ts]] — `COD-autoRun.ts`
 - [[COD - bg.ts]] — `COD-bg.ts`
 - [[COD - bing-index.yml]] — `COD-bing-index.yml`
@@ -42,9 +43,11 @@ SORT id ASC
 - [[COD - brain-gaps.cjs]] — `COD-brain-gaps.cjs`
 - [[COD - brain-rules.cjs]] — `COD-brain-rules.cjs`
 - [[COD - brain.cjs]] — `COD-brain.cjs`
+- [[COD - bundle-budget.cjs]] — `COD-bundle-budget.cjs`
 - [[COD - charset.ts]] — `COD-charset.ts`
 - [[COD - charsetSupport.ts]] — `COD-charsetSupport.ts`
 - [[COD - ci.yml]] — `COD-ci.yml`
+- [[COD - cli.ts]] — `COD-cli.ts`
 - [[COD - cobertura.ts]] — `COD-cobertura.ts`
 - [[COD - codelens.ts]] — `COD-codelens.ts`
 - [[COD - commands-scaffold.ts]] — `COD-commands-scaffold.ts`
@@ -93,6 +96,7 @@ SORT id ASC
 - [[COD - gen-diagrams.cjs]] — `COD-gen-diagrams.cjs`
 - [[COD - gen-icon.cjs]] — `COD-gen-icon.cjs`
 - [[COD - gen-social-preview.cjs]] — `COD-gen-social-preview.cjs`
+- [[COD - git.cjs]] — `COD-git.cjs`
 - [[COD - github-about.cjs]] — `COD-github-about.cjs`
 - [[COD - google-index.yml]] — `COD-google-index.yml`
 - [[COD - google408e9fc32b68946a.html]] — `COD-google408e9fc32b68946a.html`
@@ -113,6 +117,7 @@ SORT id ASC
 - [[COD - jev-review.cjs]] — `COD-jev-review.cjs`
 - [[COD - jevReview.ts]] — `COD-jevReview.ts`
 - [[COD - junit.ts]] — `COD-junit.ts`
+- [[COD - Knowledge-base.md]] — `COD-Knowledge-base.md`
 - [[COD - ko.ts]] — `COD-ko.ts`
 - [[COD - languageIdentity.ts]] — `COD-languageIdentity.ts`
 - [[COD - launch.json]] — `COD-launch.json`
@@ -127,25 +132,32 @@ SORT id ASC
 - [[COD - matching.ts]] — `COD-matching.ts`
 - [[COD - matrix.env]] — `COD-matrix.env`
 - [[COD - metadataCache.ts]] — `COD-metadataCache.ts`
+- [[COD - NOTICE]] — `COD-NOTICE`
 - [[COD - obsidian-mcp.py]] — `COD-obsidian-mcp.py`
 - [[COD - obsidian-portproxy.cmd]] — `COD-obsidian-portproxy.cmd`
 - [[COD - og.png]] — `COD-og.png`
 - [[COD - oracleClient.ts]] — `COD-oracleClient.ts`
+- [[COD - oracleConnection.ts]] — `COD-oracleConnection.ts`
 - [[COD - oracleIdentifiers.ts]] — `COD-oracleIdentifiers.ts`
 - [[COD - oraclePoll.ts]] — `COD-oraclePoll.ts`
+- [[COD - oraclePool.ts]] — `COD-oraclePool.ts`
 - [[COD - oracleRunCall.ts]] — `COD-oracleRunCall.ts`
 - [[COD - oracleRunner.ts]] — `COD-oracleRunner.ts`
+- [[COD - oracleSchema.ts]] — `COD-oracleSchema.ts`
 - [[COD - package-target.cjs]] — `COD-package-target.cjs`
 - [[COD - package.json]] — `COD-package.json`
 - [[COD - pages.yml]] — `COD-pages.yml`
 - [[COD - pagespeed.yml]] — `COD-pagespeed.yml`
 - [[COD - parse-version.cjs]] — `COD-parse-version.cjs`
 - [[COD - pathContainment.ts]] — `COD-pathContainment.ts`
+- [[COD - perf-baseline.json]] — `COD-perf-baseline.json`
+- [[COD - perf-budget.cjs]] — `COD-perf-budget.cjs`
 - [[COD - perf-run.sh]] — `COD-perf-run.sh`
 - [[COD - perf.ts]] — `COD-perf.ts`
 - [[COD - perfFixture.ts]] — `COD-perfFixture.ts`
 - [[COD - performance.yml]] — `COD-performance.yml`
 - [[COD - persisted.ts]] — `COD-persisted.ts`
+- [[COD - pkg.cjs]] — `COD-pkg.cjs`
 - [[COD - pl.ts]] — `COD-pl.ts`
 - [[COD - plsqlDeclarations.ts]] — `COD-plsqlDeclarations.ts`
 - [[COD - profile.ts]] — `COD-profile.ts`
@@ -154,6 +166,7 @@ SORT id ASC
 - [[COD - publish.yml]] — `COD-publish.yml`
 - [[COD - quickfix.ts]] — `COD-quickfix.ts`
 - [[COD - README (extensão).md]] — `COD-README-extens-o-.md`
+- [[COD - README.md]] — `COD-README.md`
 - [[COD - redact.ts]] — `COD-redact.ts`
 - [[COD - Referencia - descricoes de comandos.md]] — `COD-Referencia---descricoes-de-comandos.md`
 - [[COD - Referencia - descricoes de settings.md]] — `COD-Referencia---descricoes-de-settings.md`
@@ -177,6 +190,7 @@ SORT id ASC
 - [[COD - scriptRunner.ts]] — `COD-scriptRunner.ts`
 - [[COD - security.txt]] — `COD-security.txt`
 - [[COD - setup.sh]] — `COD-setup.sh`
+- [[COD - site-docs.cjs]] — `COD-site-docs.cjs`
 - [[COD - site-health.yml]] — `COD-site-health.yml`
 - [[COD - sitemap.xml]] — `COD-sitemap.xml`
 - [[COD - sr.ts]] — `COD-sr.ts`
@@ -199,6 +213,7 @@ SORT id ASC
 - [[COD - tnsnames.ts]] — `COD-tnsnames.ts`
 - [[COD - tr.ts]] — `COD-tr.ts`
 - [[COD - tsconfig.json]] — `COD-tsconfig.json`
+- [[COD - tsconfig.test.json]] — `COD-tsconfig.test.json`
 - [[COD - uk.ts]] — `COD-uk.ts`
 - [[COD - unpriv.ts]] — `COD-unpriv.ts`
 - [[COD - utility.ts]] — `COD-utility.ts`
@@ -215,4 +230,5 @@ SORT id ASC
 - [[COD - wiki.yml]] — `COD-wiki.yml`
 - [[COD - zh-cn.ts]] — `COD-zh-cn.ts`
 - [[COD - zh-tw.ts]] — `COD-zh-tw.ts`
+- [[TST - perfHarness.test.ts]] — `TST-perfHarness.test.ts`
 <!-- brain:auto:end -->

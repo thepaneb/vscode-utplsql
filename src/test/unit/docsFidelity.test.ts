@@ -466,6 +466,11 @@ test('docs-fidelity.cjs: CLI valida fixture isolada', () => {
   try {
     fs.mkdirSync(path.dirname(script), { recursive: true });
     fs.copyFileSync(require.resolve('../../../scripts/docs-fidelity.cjs'), script);
+    fs.cpSync(
+      path.join(path.dirname(require.resolve('../../../scripts/docs-fidelity.cjs')), 'lib'),
+      path.join(root, 'scripts', 'lib'),
+      { recursive: true },
+    );
     writeFixture(
       path.join(root, 'package.json'),
       JSON.stringify({
@@ -615,4 +620,125 @@ test('docs-fidelity: sem git/tags a checagem é pulada (clone raso)', () => {
 
 test('docs-fidelity: o repositório atual não cita símbolo/módulo descontinuado', () => {
   assert.deepStrictEqual(checkStaleReferences(), []);
+});
+
+function minimalFidelity(overrides: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    settings: [],
+    commandTitles: [],
+    modules: [],
+    commands: [],
+    settingEnums: [],
+    readme: '',
+    wikiCommands: '',
+    wikiConfiguration: '',
+    wikiArchitecture: '',
+    wikiPrds: '',
+    faq: '',
+    install: '',
+    marketplace: '',
+    completedPrds: [],
+    readmeVariants: [],
+    localeRegistry: '```json\n[{"code":"en","status":"ok","revisor":"x","cobertura":"ok"}]\n```',
+    localeCodes: ['en'],
+    ...overrides,
+  };
+}
+
+const MARKETPLACE_OK =
+  'VS Code 1.125 Oracle 12.1 11.2 node-oracledb 26 26 UI languages\n' +
+  '## Quick start\n## Requirements and compatibility\n## Troubleshooting\n## Documentation and support\n';
+
+test('docs-fidelity: MARKETPLACE curto e imagem ausente com marcador são reportados', () => {
+  const problems = checkFidelity(
+    minimalFidelity({
+      marketplace: `${MARKETPLACE_OK}![x](images/nope.png)\n<!-- marketplace:images-ready -->\n`,
+    }),
+  );
+  assert.ok(problems.some((p) => p.includes('palavras (alvo 1200-2000)')));
+  assert.ok(problems.some((p) => p.includes('imagem ausente images/nope.png')));
+});
+
+test('docs-fidelity: MARKETPLACE com setting fantasma/termo obsoleto/claim e seção ausentes', () => {
+  const problems = checkFidelity(
+    minimalFidelity({
+      marketplace: '`utplsql.ghost` Node 22',
+    }),
+  );
+  assert.ok(problems.some((p) => p.includes('utplsql.ghost') && p.includes('não existe')));
+  assert.ok(problems.some((p) => p.includes('termo obsoleto/proibido "Node 22"')));
+  assert.ok(problems.some((p) => p.includes('claim ausente "VS Code"')));
+  assert.ok(problems.some((p) => p.includes('seção ausente "## Quick start"')));
+});
+
+test('docs-fidelity: piso de VS Code/Node e target do esbuild divergentes são reportados', () => {
+  const problems = checkFidelity(
+    minimalFidelity({
+      pkg: {
+        version: '0.19.0',
+        engines: { vscode: '^1.125.0', node: '>=22.0.0' },
+        devDependencies: { '@types/vscode': '1.100.0', '@types/node': '22.0.0' },
+        dependencies: {},
+      },
+      esbuild: "target: 'node22'",
+    }),
+  );
+  assert.ok(problems.some((p) => p.includes('@types/vscode deve ser exatamente')));
+  assert.ok(problems.some((p) => p.includes('engines.node')));
+  assert.ok(problems.some((p) => p.includes('@types/node')));
+  assert.ok(problems.some((p) => p.includes('esbuild target node22')));
+});
+
+test('docs-fidelity: registro de locales inválido, não-array, incompleto e sem entrada', () => {
+  const invalid = checkFidelity(minimalFidelity({ localeRegistry: '```json\n{bad}\n```' }));
+  assert.ok(invalid.some((p) => p.includes('JSON inválido')));
+
+  const notArray = checkFidelity(minimalFidelity({ localeRegistry: '```json\n{}\n```' }));
+  assert.ok(notArray.some((p) => p.includes('deve ser um array')));
+
+  const incomplete = checkFidelity(
+    minimalFidelity({ localeRegistry: '```json\n[{"code":"en"}]\n```' }),
+  );
+  assert.ok(incomplete.some((p) => p.includes('entradas incompletas')));
+
+  const missing = checkFidelity(
+    minimalFidelity({
+      localeRegistry: '```json\n[{"code":"en","status":"ok","revisor":"x","cobertura":"ok"}]\n```',
+      localeCodes: ['en', 'pt'],
+    }),
+  );
+  assert.ok(missing.some((p) => p.includes('sem entrada para: pt')));
+});
+
+test('docs-fidelity: módulos de suporte e README com termo obsoleto', () => {
+  assert.deepStrictEqual(
+    checkFidelity(minimalFidelity({ modules: ['setup.ts', 'vscode-stub.ts'] })),
+    [],
+  );
+  const problems = checkFidelity(minimalFidelity({ readme: 'coverageSourceArgs' }));
+  assert.ok(problems.some((p) => p.includes('README.md: termo obsoleto "coverageSourceArgs"')));
+});
+
+test('docs-fidelity: entrada de locale sem code usa ? no relatório', () => {
+  const problems = checkFidelity(
+    minimalFidelity({
+      localeRegistry: '```json\n[{}]\n```',
+      localeCodes: [],
+    }),
+  );
+  assert.ok(problems.some((p) => p.includes('entradas incompletas: ?')));
+});
+
+test('docs-fidelity: variante sem utplsql-source/termo obsoleto e módulo fantasma', () => {
+  const problems = checkFidelity(
+    minimalFidelity({
+      settings: ['utplsql.a'],
+      readmeVariants: [{ name: 'pt', text: 'utplsql.a coverageSourceArgs' }],
+      modules: ['ghost.ts'],
+      wikiArchitecture: 'nada',
+    }),
+  );
+  assert.ok(problems.some((p) => p.includes('sem menção a utplsql-source')));
+  assert.ok(problems.some((p) => p.includes('termo obsoleto "coverageSourceArgs"')));
+  assert.ok(problems.some((p) => p.includes('módulo src/ghost.ts')));
 });

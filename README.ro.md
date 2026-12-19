@@ -28,6 +28,8 @@
 
 Rulează și depanează teste **utPLSQL** (Oracle PL/SQL) direct în VS Code — **Test Explorer** nativ, acoperire vizuală, depanator PL/SQL și execuție **directă Oracle** via `node-oracledb`. Disponibil în **26 de limbi**; necesită **VS Code 1.125+** (Node 24).
 
+> 📚 **Knowledge base:** rules, PRDs, ADRs, glossary and templates live in [docs/brain/README.md](https://github.com/thepaneb/vscode-utplsql/blob/main/docs/brain/README.md) and are reusable under the MIT license.
+
 ### Test Explorer și execuție
 
 - 🧪 **Test Explorer nativ** — suitele și testele apar în vizualizarea de testare; rulează după test, suită, fișier sau folder.

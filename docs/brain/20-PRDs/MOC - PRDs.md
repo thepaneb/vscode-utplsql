@@ -37,16 +37,16 @@ npm run sync-prds
 - **0.20.1 — “Confiabilidade de execução e estado”** (publicada): [[Roadmap - 0.20.1 (execução)]]
 - **0.21.0 — “Arquitetura, configuração e resiliência”** (publicada): [[Roadmap - 0.21.0 (planejamento)]]
 - **0.22.0 — “Localização completa”** (publicada): [[Roadmap - 0.22.0 (execução)]]
-- **0.23.0 — “Docs e qualidade residual”**: [[Roadmap - 0.23.0 (planejamento)]]
+- **0.23.0 — “Docs e qualidade residual”** (em execução): [[Roadmap - 0.23.0 (planejamento)]]
 - **0.24.0 — “Segurança e distribuição”**: [[Roadmap - 0.24.0 (planejamento)]]
 
 ## Status (gerado)
 
 <!-- brain:auto:start:prd-summary -->
-- 📝 Propostos: **22**
+- 📝 Propostos: **16**
 - 🔵 Aprovados: **0**
-- 🟡 Em desenvolvimento: **1**
-- 🟢 Concluídos: **128**
+- 🟡 Em desenvolvimento: **2**
+- 🟢 Concluídos: **136**
 
 Detalhe completo (fonte da verdade): [docs/prd/index.md](../../prd/index.md)
 <!-- brain:auto:end -->
@@ -129,6 +129,9 @@ Detalhe completo (fonte da verdade): [docs/prd/index.md](../../prd/index.md)
 - [[prd-153-ai-security-prompt-injection-data-egress]] — `PRD-153`
 - [[prd-154-ai-disclosure-provenance]] — `PRD-154`
 - [[prd-155-jev-review-packs-profiles]] — `PRD-155`
+- [[prd-156-guardrail-producao-perfis]] — `PRD-156`
+- [[prd-157-validate-setup-discovery-nne]] — `PRD-157`
+- [[prd-158-open-vsx-publish]] — `PRD-158`
 - [[prd-16-integration-test-invocation-modes]] — `PRD-16`
 - [[prd-17-java-args-setting]] — `PRD-17`
 - [[prd-18-engine-node-ci]] — `PRD-18`

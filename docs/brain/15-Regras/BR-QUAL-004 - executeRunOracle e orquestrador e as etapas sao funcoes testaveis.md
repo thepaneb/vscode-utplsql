@@ -20,7 +20,7 @@ tags: ["qualidade", "refatoracao"]
 
 `executeRunOracle` é um **orquestrador**: a montagem de reporters, escopo de
 cobertura, ordem aleatória e do `BEGIN ut_runner.run(...)` fica em funções
-nomeadas e testáveis (`src/oracleRunCall.ts`); o poll de 200 ms do
+nomeadas e testáveis (`src/oracleRunCall.ts`); o poll adaptativo (50→500 ms) do
 `UT_OUTPUT_BUFFER_TMP` fica em `src/oraclePoll.ts`; a conexão, o `execute` e o
 `run.appendOutput` ficam no orquestrador. O comportamento observável (PL/SQL,
 binds, ordem das mensagens) não muda.

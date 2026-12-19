@@ -2,14 +2,15 @@
 tipo: prd
 id: PRD-99
 aliases: [PRD-99]
-status: proposed
+status: completed
 titulo: "Cérebro reutilizável: guia de uso e reuso do knowledge base"
 versao: "0.23.0"
 data: "2026-10-09"
 autor: "Gil Cleber"
 versao_titulo: "0.23.0 — Docs e qualidade residual"
-verificado: 2026-10-09
-regras: []
+verificado: 2026-12-04
+regras: ["BR-DOC-004"]
+docs: ["CHANGELOG", "README", "wiki/Knowledge-base.md", "wiki/Contributing.md"]
 tags: [prd]
 ---
 
@@ -155,34 +156,49 @@ Nenhuma setting/comando da extensão. Eventual script de doc (nenhum obrigatóri
 
 - `docs/brain/README.md` tem a seção de **reuso** (o que copiar/adaptar) e a de
   **licença/atribuição**.
-- O **README principal** menciona o cérebro com link; as **23 variantes** também
+- O **README principal** menciona o cérebro com link; as **25 variantes** também
   (via `brain:build`).
 - Existe uma página **publicada** no wiki (e, na fase 2, no site) explicando uso e
   reuso.
 - `NOTICE`/seção de licença deixa claro o MIT e as exceções.
 - `brain:ci`/`docs:check`/`brain:gaps` verdes; sem drift.
 
-## 11. Questões em aberto
+## 11. Questões em aberto (resolvidas)
 
-- Licença dos **docs**: manter MIT (simples) ou adotar **CC BY 4.0** para o texto e
-  MIT para o código? (preferência: MIT, para simplicidade).
-- Nível de detalhe do "kit" (só documentar × incluir um exemplo/`_templates`
-  mínimo copiável).
-- Publicar o guia no **site** já na 0.23.0 ou só na fase 2 (PRD-97).
-- Mencionar o cérebro **também** na página do Marketplace? (README já resolve.)
+- Licença dos **docs**: **MIT** para texto e código, com pedido opcional de
+  atribuição no `NOTICE`.
+- Nível de detalhe do "kit": documentar o pipeline e apontar templates/MOCs,
+  com um checklist curto; sem exemplo executável separado.
+- Publicar o guia no site já na 0.23.0: **sim**, via PRD-97 (a página entra no
+  `brain:build` e no `site/docs`).
+- Marketplace: o README (e o link para o cérebro) já é a vitrine; sem ação extra.
 
 ## 12. Impacto no cérebro
 
-Nenhuma regra nesta proposta (PRD `proposed`). Na **conclusão**, criar a regra que a
-materializa — provavelmente `BR-DOC-*` ("o knowledge base é público, licenciado e
-documentado para reuso por terceiros") — com `prds: ["PRD-99"]`, `implementacao:` e
-`testes:`, e confirmar o vínculo bidirecional com `npm run brain:rules`.
+Regra: [[BR-DOC-004 - Knowledge base publico, licenciado e documentado para reuso|BR-DOC-004]]
+— RF1–RF4 (`implementacao:` + `testes:`), com vínculo bidirecional PRD ↔ regra.
+
+RNFs sem regra: RNF1 (sem dependências), RNF2 (drift no CI) e RNF3 (markdown puro)
+são verificados por `brain:ci`/`docs:check` e revisão manual.
+
+## Impacto nas docs
+
+O `README` (24 variantes) passa a apontar para o cérebro público; o guia de reuso
+vive em `wiki/Knowledge-base.md` (publicado no site pela PRD-97) e é linkado em
+`wiki/Contributing.md`; o `NOTICE` declara a licença MIT dos documentos e as
+exceções. `CHANGELOG` é atualizado no release da 0.23.0.
+
+<!-- prd:PRD-99 -->
 
 ## Conexões
 
 <!-- brain:auto:start:conexoes -->
 - 🗺️ [[MOC - PRDs]]
+- 📐 Regras: [[BR-DOC-004 - Knowledge base publico, licenciado e documentado para reuso|BR-DOC-004]]
 - 🔗 PRDs relacionados: [[prd-97-doc-no-site|PRD-97]]
-- 🔗 Mesma versão (0.23.0): [[prd-97-doc-no-site|PRD-97]] · [[prd-112-error-handling-audit|PRD-112]] · [[prd-116-direct-module-tests|PRD-116]] · [[prd-117-split-script-property-tests|PRD-117]] · [[prd-126-branch-coverage-cli-tests|PRD-126]]
+- 🎯 RF1 — Guia de reuso no `docs/brain/README.md` → [[BR-DOC-004 - Knowledge base publico, licenciado e documentado para reuso|BR-DOC-004]]
+- 🎯 RF2 — Descoberta (README principal e wiki/site) → [[BR-DOC-004 - Knowledge base publico, licenciado e documentado para reuso|BR-DOC-004]]
+- 🎯 RF3 — Licença e atribuição → [[BR-DOC-004 - Knowledge base publico, licenciado e documentado para reuso|BR-DOC-004]]
+- 🎯 RF4 — Kit reutilizável (documentação + amostra) → [[BR-DOC-004 - Knowledge base publico, licenciado e documentado para reuso|BR-DOC-004]]
 - 🚀 ⬅️ release anterior: [[prd-115-split-i18n-locales|PRD-115 (0.22.0)]] · ➡️ próxima release: [[prd-121-auditable-package-sourcemap|PRD-121 (0.24.0)]]
 <!-- brain:auto:end -->

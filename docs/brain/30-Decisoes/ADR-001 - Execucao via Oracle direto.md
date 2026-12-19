@@ -23,7 +23,7 @@ Usar **node-oracledb** em modo *thin* (sem Instant Client) e duas conexões:
 
 ```
 conn1 → ut_runner.run(...) bloqueante
-conn2 → poll UT_OUTPUT_BUFFER_TMP a cada 200ms → doc (real-time) + XML (final)
+conn2 → poll adaptativo 50→500 ms de UT_OUTPUT_BUFFER_TMP → doc (real-time) + XML (final)
 ```
 
 Todos os reporters (doc, JUnit, coverage) escrevem na **mesma**

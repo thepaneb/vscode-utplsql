@@ -1,6 +1,7 @@
 import './setup.js';
 import assert from 'node:assert';
 import { mock, test } from 'node:test';
+import * as oraclePool from '../../oraclePool';
 import * as oracleRunner from '../../oracleRunner';
 import { setupValidator } from '../../quickfix';
 import { createRunEventBus } from '../../runEvents';
@@ -167,7 +168,7 @@ test('executeRun: run vazio não abre atividade Oracle nem apaga o último resul
     const run = new vscode.TestRun();
     const controller = makeController(run);
     const began: string[] = [];
-    mock.method(oracleRunner, 'beginOracleActivity', () => {
+    mock.method(oraclePool, 'beginOracleActivity', () => {
       began.push('begin');
       return { end: async () => {} };
     });

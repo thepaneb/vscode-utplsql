@@ -145,7 +145,7 @@ The orchestrator (`scripts/db-matrix/run.sh`) pulls the image, brings up the con
 
 ### Thick mode (Instant Client)
 
-Optional and local. Thick initialization is **global and irreversible** in the extension host process, so it runs in an isolated host (a workspace with no `.pks`, and the host gets **no** `UTPLSQL_CONN`, so the extension — which activates on `onStartupFinished` — does not open a thin connection first; the test connection comes via `UTPLSQL_THICK_CONN`):
+Optional and local. Thick initialization is **global and irreversible** in the extension host process, so it runs in an isolated host (a workspace with no `.pks`, and the host gets **no** `UTPLSQL_CONN`, so the extension - which activates via `workspaceContains`/`onLanguage` - does not open a thin connection first; the test connection comes via `UTPLSQL_THICK_CONN`):
 
 ```bash
 # point to an Oracle Instant Client (Basic/Basic Light) on your machine

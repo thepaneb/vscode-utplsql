@@ -28,6 +28,8 @@
 
 Jalankan dan debug pengujian **utPLSQL** (Oracle PL/SQL) langsung di VS Code — **Test Explorer** native, cakupan visual, debugger PL/SQL, dan eksekusi **langsung Oracle** via `node-oracledb`. Tersedia dalam **26 bahasa**; memerlukan **VS Code 1.125+** (Node 24).
 
+> 📚 **Knowledge base:** rules, PRDs, ADRs, glossary and templates live in [docs/brain/README.md](https://github.com/thepaneb/vscode-utplsql/blob/main/docs/brain/README.md) and are reusable under the MIT license.
+
 ### Test Explorer dan eksekusi
 
 - 🧪 **Test Explorer asli** — suite dan pengujian muncul di tampilan testing; jalankan per pengujian, suite, file, atau folder.

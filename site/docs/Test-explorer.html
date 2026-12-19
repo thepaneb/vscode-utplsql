@@ -1,0 +1,235 @@
+<!doctype html>
+<!-- GENERATED FROM docs/wiki — DO NOT EDIT -->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Test Explorer — utPLSQL Test Runner</title>
+  <meta name="description" content="The extension registers a native VSCode Test Explorer (utplsql) — suites and tests appear in the Testing view (flask icon in the sidebar) and use all the standa" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://thepaneb.github.io/vscode-utplsql/docs/Test-explorer.html" />
+  <link rel="icon" href="../favicon.png" sizes="128x128" type="image/png" />
+  <link rel="stylesheet" href="docs.css" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="../">utPLSQL Test Runner</a>
+    <a class="muted" href="https://github.com/thepaneb/vscode-utplsql">GitHub</a>
+  </header>
+  <div class="shell">
+    <aside class="nav"><p><a href="index.html">Documentation home</a></p><ul>
+<li><strong>Getting Started</strong>
+<ul>
+<li><a href="Installation-and-requirements.html">Installation and Requirements</a></li>
+<li><a href="Connection.html">Connection Setup</a></li>
+</ul>
+</li>
+<li><strong>Usage</strong>
+<ul>
+<li><a href="Quick-start.html">Quick Start Guide</a></li>
+<li><a href="Test-explorer.html">Test Explorer</a></li>
+<li><a href="Editor-integration.html">Editor Integration</a></li>
+<li><a href="Coverage.html">Code Coverage</a></li>
+<li><a href="SQL-scripts.html">SQL Scripts</a></li>
+<li><a href="Reporters.html">Custom Reporters</a></li>
+</ul>
+</li>
+<li><strong>Advanced Tools</strong>
+<ul>
+<li><a href="Oracle-direct-execution.html">Direct Oracle Execution</a></li>
+<li><a href="Debugger.html">PL/SQL Debugger</a></li>
+<li><a href="Connection-profiles.html">Connection Profiles</a></li>
+<li><a href="Diagnostics-and-quick-fix.html">Diagnostics and Quick-fix</a></li>
+<li><a href="Tree-organization.html">Tree Organization</a></li>
+</ul>
+</li>
+<li><strong>Reference</strong>
+<ul>
+<li><a href="Configuration.html">Settings</a></li>
+<li><a href="Configuration-examples.html">Configuration Examples</a></li>
+<li><a href="Commands.html">Commands</a></li>
+<li><a href="Internationalization.html">Internationalization (i18n)</a></li>
+<li><a href="Database-requirements.html">Database Requirements (Grants)</a></li>
+</ul>
+</li>
+<li><strong>Development</strong>
+<ul>
+<li><a href="Architecture.html">Architecture</a></li>
+<li><a href="Knowledge-base.html">Knowledge base</a></li>
+<li><a href="Contributing.html">Contributing</a></li>
+<li><a href="Tests.html">Tests</a></li>
+<li><a href="PRDs.html">PRDs and Roadmap</a></li>
+</ul>
+</li>
+<li><strong>Help</strong>
+<ul>
+<li><a href="Troubleshooting.html">Troubleshooting</a></li>
+<li><a href="FAQ.html">FAQ</a></li>
+</ul>
+</li>
+</ul>
+</aside>
+    <main class="doc"><!-- GENERATED FROM docs/brain/70-Wiki/Test-explorer.md — DO NOT EDIT -->
+<h1 id="test-explorer">Test Explorer</h1>
+<!-- prd:PRD-103 -->
+<p>The extension registers a native VSCode <strong>Test Explorer</strong> (<code>utplsql</code>) — suites and
+tests appear in the <strong>Testing</strong> view (flask icon in the sidebar) and use all the
+standard test UI: run profiles, status icons, per-test output and coverage.</p>
+<h2 id="registering-and-refreshing">Registering and refreshing</h2>
+<p>The controller is created as:</p>
+<pre><code class="language-typescript">const controller = vscode.tests.createTestController('utplsql', 'utPLSQL');
+</code></pre>
+<ul>
+<li><code>resolveHandler</code> — runs the first refresh when the view is opened</li>
+<li><code>refreshHandler</code> — the <strong>Refresh</strong> action in the toolbar</li>
+<li>File watcher on <code>.pks</code>/<code>.pkb</code> with a debounce
+(<code>utplsql.refreshDebounceMs</code>) triggers automatic rediscovery</li>
+<li><code>utPLSQL: Refresh tests</code> (<code>utplsql.refresh</code>) forces a rediscovery</li>
+<li><strong>Auto-run on save</strong> (watch mode, PRD-50) — with <code>utplsql.autoRun = onSave</code>,
+saving a <code>.pks</code> re-runs its suites automatically (per-file debounce
+<code>utplsql.autoRunDelayMs</code>; <code>utplsql.autoRunQueue</code> = <code>skip</code>/<code>replace</code> when a run
+is already in progress)</li>
+</ul>
+<p>Discovery reads <code>%suite</code>/<code>%test</code> from <code>.pks</code> files and, in <code>schema</code> mode, also
+from the database. See <a href="Tree-organization.html">Tree Organization</a>.</p>
+<h2 id="trees">Trees</h2>
+<table>
+<thead>
+<tr>
+<th>Organization</th>
+<th>Structure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>file</code> (default)</td>
+<td>Workspace Folder &gt; <code>.pks</code> file &gt; Suite &gt; Test</td>
+</tr>
+<tr>
+<td><code>schema</code></td>
+<td>Schema &gt; Package &gt; Suite &gt; Test</td>
+</tr>
+<tr>
+<td><code>tag</code></td>
+<td>Tag &gt; Suite &gt; Test (from <code>%tags</code>; a suite with several tags appears under each tag)</td>
+</tr>
+</tbody>
+</table>
+<p>Suites and tests have stable ids: <code>suite:&lt;pkg&gt;</code>/<code>test:&lt;pkg&gt;.&lt;proc&gt;</code> in file/tag
+modes and <code>suite:&lt;schema&gt;:&lt;pkg&gt;</code>/<code>test:&lt;schema&gt;:&lt;pkg&gt;.&lt;proc&gt;</code> in schema mode,
+which keeps results consistent across both modes. Set <code>utplsql.organization</code> to switch.</p>
+<h2 id="run-profiles">Run profiles</h2>
+<p>Two profiles are created on the controller and are both <strong>default</strong> (shown in the
+Test Explorer toolbar and the editor gutter):</p>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Kind</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Run</strong></td>
+<td><code>TestRunProfileKind.Run</code></td>
+<td>Runs the selected items without coverage</td>
+</tr>
+<tr>
+<td><strong>Run with Coverage</strong></td>
+<td><code>TestRunProfileKind.Coverage</code></td>
+<td>Runs with the Cobertura profile and reports coverage</td>
+</tr>
+</tbody>
+</table>
+<p><code>Run with Coverage</code> also implements <code>loadDetailedCoverage</code>, reading back the
+per-line details stored for each file (<code>state.getCoverage</code>), so the editor can
+show the green/red gutters when you open a covered file.</p>
+<h2 id="running-tests">Running tests</h2>
+<p>Any of these produce a <code>TestRunRequest</code> against the controller:</p>
+<ul>
+<li><strong>Testing view toolbar</strong> — Run Tests / Run with Coverage (or a specific
+profile from the dropdown)</li>
+<li><strong>Gutter</strong> — ▶ next to a test/suite in the editor</li>
+<li><strong>CodeLens</strong> — Run / Run with Coverage over <code>%suite</code>/<code>%test</code></li>
+<li><strong>Right-click</strong> on a file or folder → <em>utPLSQL: Run tests…</em></li>
+<li><strong>Palette / shortcuts</strong> — <code>utPLSQL: Run all tests</code>, Rerun Last, Run at Cursor,
+Run Failed Only</li>
+<li><strong>By tag</strong> — <code>utPLSQL: Run Tests by Tag…</code> opens a multi-select QuickPick of the
+discovered <code>%tags</code> (<code>!tag</code> excludes); <code>utplsql.tags</code> filters every run</li>
+<li><strong>Related</strong> — on a production <code>.pks</code>/<code>.pkb</code>/<code>.sql</code>, <code>utPLSQL: Run Related Tests</code>
+runs the suites that follow the <code>ut_&lt;object&gt;</code> convention</li>
+<li><strong>On save</strong> — with <code>utplsql.autoRun = onSave</code> the suites of the saved <code>.pks</code>
+are re-run automatically (debounced; see <a href="Configuration.html">Configuration</a>)</li>
+</ul>
+<p>See <a href="Quick-start.html">Quick start</a> and <a href="Commands.html">Commands</a> for the full list.</p>
+<h2 id="result-status">Result status</h2>
+<p>Each item is marked as <strong>passed</strong>, <strong>failed</strong>, <strong>errored</strong> or <strong>skipped</strong>, and the
+utPLSQL documentation output streams to the test output in real time.</p>
+<ul>
+<li>Failure/error messages include the utPLSQL assertion message.</li>
+<li><strong>Inline expected × actual diff</strong> (PRD-52) — on assertion failures
+(<code>ut.expect(x).to_equal(y)</code>), the test panel shows VSCode's <strong>native diff</strong>
+with the <em>Expected</em>/<em>Actual</em> values parsed from the reporter message
+(<code>parseExpectedActual</code>); failures without those markers keep the normal text.</li>
+<li>Failures carry a <code>TestMessage.location</code>, enabling the native <strong>Go to Error</strong>
+action (jump to the failing assertion). See <a href="Editor-integration.html">Editor Integration</a>.</li>
+<li>The status bar summarises pass/fail count and total duration.</li>
+<li><strong>Persistence and duration (PRD-56)</strong> — the last result (status, message and
+per-test duration) is stored in the workspace state and restored when the
+workspace is reopened, so the decorations and the <strong>Run Failed</strong> set survive a
+reload. With <code>utplsql.showTestDuration</code> the duration of the last run is
+suffixed to the test labels (e.g. <code>(1.2s)</code>) — see <a href="Editor-integration.html">Editor Integration</a>.</li>
+</ul>
+<h2 id="annotations-that-affect-the-tree">Annotations that affect the tree</h2>
+<table>
+<thead>
+<tr>
+<th>Annotation</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-- %disabled</code></td>
+<td>Suite/test is hidden from the tree</td>
+</tr>
+<tr>
+<td><code>-- %displayname(Name)</code></td>
+<td>Label shown instead of the <code>%test</code> description</td>
+</tr>
+<tr>
+<td><code>-- %tags(...)</code></td>
+<td>Tags are attached to the test; filter execution with the <code>utplsql.tags</code> setting (e.g. <code>fast &amp; !integration</code>)</td>
+</tr>
+<tr>
+<td><code>-- %throws(...)</code>, <code>-- %before*</code></td>
+<td>Metadata only (no visual change yet)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="database-discovered-suites">Database-discovered suites</h2>
+<p>In <code>schema</code> mode, suites found only in the database (not in the workspace) use a
+virtual URI <code>utplsql-db:/SCHEMA/PKG.pks</code>. They can be <strong>executed</strong>; CodeLens and
+inline decorations require real files, but jump-to-failure works through the
+read-only <code>utplsql-source:</code> virtual document resolved from <code>ALL_SOURCE</code>.</p>
+<h2 id="incremental-refresh">Incremental refresh</h2>
+<p>In the default <code>file</code> organization, file watcher events are debounced <strong>per URI</strong>
+(PRD-103): editing one suite reindexes only that file and preserves the other
+items in the tree. Deleting a file removes its items and lets jump-to-failure
+resolve the object through the database virtual source.</p>
+<p><code>tag</code> and <code>schema</code> organizations, large bursts and any uncertain case fall back
+to the safe full refresh. The global <code>utplsql.refreshDebounceMs</code> still controls
+the coalescing window.</p>
+<h2 id="related">Related</h2>
+<ul>
+<li><a href="Tree-organization.html">Tree Organization</a> — how the tree is built and schema extraction</li>
+<li><a href="Editor-integration.html">Editor Integration</a> — CodeLens, decorations, status bar, jump-to-failure</li>
+<li><a href="Coverage.html">Coverage</a> — coverage model and mapping</li>
+<li><a href="Commands.html">Commands</a> — commands and keybindings</li>
+</ul>
+</main>
+  </div>
+  <footer class="foot">Generated from the project vault · <a href="../">home</a></footer>
+</body>
+</html>

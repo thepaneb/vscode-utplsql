@@ -6,6 +6,7 @@ import { effectiveCoverage } from '../coverageDecision';
 import { formatUserError } from '../errors';
 import { t } from '../i18n';
 import { isPlsqlDocument } from '../languageIdentity';
+import { logger } from '../logger';
 import { filterSuitesByFolder, filterSuitesByUri, relatedSuiteMetas } from '../matching';
 import { listReportersForConnection } from '../oracleRunner';
 import { setupValidator } from '../quickfix';
@@ -55,7 +56,9 @@ export function registerRunCommands(
     dispose: bus.on('run:complete', () => {
       const dm = deps.getDecorationManager();
       if (dm) dm.update(state.getLastResults(), (id) => state.getItem(id));
-      void refreshCompilationDiagnostics(state).catch(() => {});
+      void refreshCompilationDiagnostics(state).catch((e) => {
+        logger.debug('compilationDiagnostics: falha no refresh pós-run', { error: String(e) });
+      });
     }),
   });
   context.subscriptions.push({

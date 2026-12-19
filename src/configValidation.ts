@@ -96,6 +96,7 @@ function regexValue(value: unknown, fallback: string, setting: string, warn: Con
     new RegExp(value);
     return value;
   } catch {
+    // Regex inválida: reportada via `warn` e substituída pelo fallback.
     warn({ setting, value, fallback });
     return fallback;
   }

@@ -54,7 +54,7 @@ The code is authoritative. Read it first, then the docs:
 
 ## Docs under audit (versioned only)
 
-- `README.md` (+ 23 `README.<locale>.md`)
+- `README.md` (+ 25 `README.<locale>.md`)
 - `docs/wiki/*.md` (EN wiki)
 - `docs/functional/*.md` (PT functional spec)
 - `docs/prd/index.md`, `.opencode/skills/*/SKILL.md`, `AGENTS.md`, `CONTRIBUTING.md`

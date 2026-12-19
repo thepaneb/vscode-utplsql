@@ -1,6 +1,6 @@
 ---
 name: oracle-schema-discovery
-description: Oracle schema introspection — ALL_OBJECTS, ALL_SYNONYMS, ALL_TABLES, invalid object detection. Use when working with discovery.ts, oracleRunner.ts discoverUtplsqlSchema, or schema-mode organization.
+description: Oracle schema introspection - ALL_OBJECTS, ALL_SYNONYMS, ALL_TABLES, invalid object detection. Use when working with discovery.ts, oracleSchema.ts discoverUtplsqlSchema, or schema-mode organization.
 compatibility: opencode
 ---
 
@@ -8,7 +8,7 @@ compatibility: opencode
 
 ## Project patterns
 
-### discoverUtplsqlSchema (`oracleRunner.ts`)
+### discoverUtplsqlSchema (`oracleSchema.ts`)
 
 Resolves the utPLSQL owner in Oracle name-resolution order: package `UT_RUNNER`
 in the current schema → private synonym → public synonym → accessible

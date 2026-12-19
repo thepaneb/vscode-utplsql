@@ -170,9 +170,12 @@ test('DecorationManager: applyToEditor com hoverMessage', () => {
     },
   };
 
-  mgr.applyToEditor(mockEditor as any, [{ line: 3, status: 'passed', message: 'OK 10ms' }]);
+  mgr.applyToEditor(mockEditor as any, [
+    { line: 3, status: 'passed', message: '**OK** <b>10ms</b>' },
+  ]);
   assert.strictEqual(decoratedOpts.length, 1);
-  assert.ok(decoratedOpts[0].hoverMessage);
+  // PRD-112 RF7: a mensagem do banco vai como texto puro (sem MarkdownString).
+  assert.strictEqual(decoratedOpts[0].hoverMessage, '**OK** <b>10ms</b>');
 });
 
 test('DecorationManager: desabilitado via config nao aplica', () => {

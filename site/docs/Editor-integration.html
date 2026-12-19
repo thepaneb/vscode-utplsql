@@ -1,0 +1,193 @@
+<!doctype html>
+<!-- GENERATED FROM docs/wiki — DO NOT EDIT -->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Editor Integration — utPLSQL Test Runner</title>
+  <meta name="description" content="How the extension surfaces test results inside the editor: CodeLens, inline decorations, the status bar, smart re-run and jump-to-failure." />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://thepaneb.github.io/vscode-utplsql/docs/Editor-integration.html" />
+  <link rel="icon" href="../favicon.png" sizes="128x128" type="image/png" />
+  <link rel="stylesheet" href="docs.css" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="../">utPLSQL Test Runner</a>
+    <a class="muted" href="https://github.com/thepaneb/vscode-utplsql">GitHub</a>
+  </header>
+  <div class="shell">
+    <aside class="nav"><p><a href="index.html">Documentation home</a></p><ul>
+<li><strong>Getting Started</strong>
+<ul>
+<li><a href="Installation-and-requirements.html">Installation and Requirements</a></li>
+<li><a href="Connection.html">Connection Setup</a></li>
+</ul>
+</li>
+<li><strong>Usage</strong>
+<ul>
+<li><a href="Quick-start.html">Quick Start Guide</a></li>
+<li><a href="Test-explorer.html">Test Explorer</a></li>
+<li><a href="Editor-integration.html">Editor Integration</a></li>
+<li><a href="Coverage.html">Code Coverage</a></li>
+<li><a href="SQL-scripts.html">SQL Scripts</a></li>
+<li><a href="Reporters.html">Custom Reporters</a></li>
+</ul>
+</li>
+<li><strong>Advanced Tools</strong>
+<ul>
+<li><a href="Oracle-direct-execution.html">Direct Oracle Execution</a></li>
+<li><a href="Debugger.html">PL/SQL Debugger</a></li>
+<li><a href="Connection-profiles.html">Connection Profiles</a></li>
+<li><a href="Diagnostics-and-quick-fix.html">Diagnostics and Quick-fix</a></li>
+<li><a href="Tree-organization.html">Tree Organization</a></li>
+</ul>
+</li>
+<li><strong>Reference</strong>
+<ul>
+<li><a href="Configuration.html">Settings</a></li>
+<li><a href="Configuration-examples.html">Configuration Examples</a></li>
+<li><a href="Commands.html">Commands</a></li>
+<li><a href="Internationalization.html">Internationalization (i18n)</a></li>
+<li><a href="Database-requirements.html">Database Requirements (Grants)</a></li>
+</ul>
+</li>
+<li><strong>Development</strong>
+<ul>
+<li><a href="Architecture.html">Architecture</a></li>
+<li><a href="Knowledge-base.html">Knowledge base</a></li>
+<li><a href="Contributing.html">Contributing</a></li>
+<li><a href="Tests.html">Tests</a></li>
+<li><a href="PRDs.html">PRDs and Roadmap</a></li>
+</ul>
+</li>
+<li><strong>Help</strong>
+<ul>
+<li><a href="Troubleshooting.html">Troubleshooting</a></li>
+<li><a href="FAQ.html">FAQ</a></li>
+</ul>
+</li>
+</ul>
+</aside>
+    <main class="doc"><!-- GENERATED FROM docs/brain/70-Wiki/Editor-integration.md — DO NOT EDIT -->
+<h1 id="editor-integration">Editor Integration</h1>
+<p>How the extension surfaces test results inside the editor: CodeLens, inline
+decorations, the status bar, smart re-run and jump-to-failure.</p>
+<h2 id="codelens">CodeLens</h2>
+<p><strong>Run</strong> and <strong>Run with Coverage</strong> buttons appear over every <code>%suite</code> and <code>%test</code>
+in PL/SQL files. They are configurable with <code>utplsql.codeLens.enabled</code>.</p>
+<ul>
+<li>Registered by a selector that combines the canonical <code>**/*.pks</code> glob, the globs
+derived from <code>utplsql.discovery.languageIds</code> (default <code>plsql</code>, <code>sql</code>,
+<code>oracle-sql</code>) and <code>files.associations</code>, plus the configured language IDs —
+covering <code>.pls</code>, <code>.plb</code>, <code>.tps</code>, <code>.tpb</code>, <code>.vw</code> and custom extensions.</li>
+<li>A document matched by both a glob and a language ID yields a <strong>single</strong> set of
+lenses (the provider is registered once, not once per selector).</li>
+<li><code>%suite</code> runs all suites in the file; <code>%test</code> runs only that procedure.</li>
+<li>Database-discovered suites (virtual <code>utplsql-db:/</code> URIs) have no CodeLens.</li>
+</ul>
+<h2 id="snippets">Snippets</h2>
+<p><code>contributes.snippets</code> registers <code>snippets/utplsql.code-snippets</code> for <code>sql</code> and
+<code>plsql</code> (<code>oracle-sql</code> remains accepted by discovery/CodeLens; registering
+snippets for a language ID no installed extension contributes makes VS Code
+emit a warning). Type <code>ut-</code> in the editor to get:</p>
+<ul>
+<li><code>ut-suite</code> — full suite package skeleton (<code>%suite</code> + <code>%suitepath</code> + <code>%test</code>);</li>
+<li><code>ut-%suite</code>, <code>ut-%suitepath</code>, <code>ut-%test</code>, <code>ut-%context</code>/<code>ut-%endcontext</code>,
+<code>ut-%name</code>, <code>ut-%beforeall</code>/<code>ut-%afterall</code>, <code>ut-%beforeeach</code>/<code>ut-%aftereach</code>,
+<code>ut-%beforetest</code>/<code>ut-%aftertest</code>, <code>ut-%disabled</code>, <code>ut-%tags</code>, <code>ut-%rollback</code>,
+<code>ut-%throws</code>, <code>ut-%displayname</code>;</li>
+<li><code>ut-expect-*</code> for the main matchers (<code>to_equal</code>, <code>to_be_*</code>, <code>to_match</code>,
+<code>to_be_like</code>, <code>to_contain</code>, <code>to_have_count</code>, cursor modifiers, JSON) and
+<code>ut-fail</code>;</li>
+<li><code>ut-nls-cursor</code> with <code>ut.set_nls</code> → <code>to_equal</code> → <code>ut.reset_nls</code> (avoids
+<code>ORA-01861</code> when comparing <code>DATE</code> values).</li>
+</ul>
+<p>The JSON is validated by <code>src/test/unit/snippets.test.ts</code> in the unit suite.</p>
+<h2 id="inline-decorations">Inline decorations</h2>
+<p>After a run, ✓/✗/⚠ markers appear on the <code>%suite</code>/<code>%test</code> lines, with the failure
+message as a hover and a matching overview-ruler mark. Controlled by
+<code>utplsql.decorations.enabled</code>. Works in both <code>file</code> and <code>schema</code> tree modes.</p>
+<p>On assertion failures, the Test Explorer item shows VS Code's <strong>native diff</strong> with
+the <em>Expected</em> and <em>Actual</em> values extracted from the reporter message.</p>
+<h2 id="status-bar">Status bar</h2>
+<p>The status bar shows an idle indicator, live progress (<code>Running N/M suites</code>) and
+the final pass/fail count with duration. With an active connection profile,
+clicking it switches profiles; the item also carries the <strong>coverage toggle</strong>
+(<code>utPLSQL: Toggle Coverage</code>, <code>Ctrl+Shift+U Shift+C</code>) that switches the session
+coverage mode. Controlled by <code>utplsql.statusBar.enabled</code>.</p>
+<h2 id="smart-re-run">Smart re-run</h2>
+<table>
+<thead>
+<tr>
+<th>Shortcut</th>
+<th>Command</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Ctrl+Shift+U L</code></td>
+<td>Rerun Last</td>
+<td>Repeats the last execution (with/without coverage)</td>
+</tr>
+<tr>
+<td><code>Ctrl+Shift+U U</code></td>
+<td>Run at Cursor</td>
+<td>Runs the <code>%test</code>/<code>%suite</code> under the cursor</td>
+</tr>
+<tr>
+<td><code>Ctrl+Shift+U X</code></td>
+<td>Run Failed Only</td>
+<td>Re-runs only the tests that failed</td>
+</tr>
+<tr>
+<td><code>Ctrl+Shift+U Shift+R</code></td>
+<td>Run Related Tests</td>
+<td>Runs the suites related to the active production file, by the <code>ut_&lt;object&gt;</code> convention (PRD-58)</td>
+</tr>
+</tbody>
+</table>
+<p>Run/Debug at Cursor use the PL/SQL identity: <code>.pks</code> always works, and
+<code>utplsql.discovery.languageIds</code> (plus <code>files.associations</code>) adds other
+extensions/languages for discovery and the cursor commands.</p>
+<h2 id="jump-to-failure">Jump to failure</h2>
+<p>Failures include a native <strong>&quot;Go to Error&quot;</strong> action that jumps to the exact line
+of the failing assertion. The extension parses the utPLSQL stack trace from the
+JUnit <code>&lt;failure&gt;</code>/<code>&lt;error&gt;</code> body, filters framework frames and sets
+<code>TestMessage.location</code>.</p>
+<ul>
+<li>Accepts the three stack formats: <code>at &quot;SCHEMA.PKG&quot;.&quot;PROC&quot;, line N</code> (DBMS
+backtrace), <code>at &quot;SCHEMA.PKG.PROC&quot;, line N</code> (the one the utPLSQL reporter really
+emits) and <code>at PKG.PROC, line N</code> (unquoted).</li>
+<li>Framework frames are filtered <strong>per object segment</strong> (<code>UT_*</code>, <code>UT$*</code>, <code>UT3_*</code>,
+<code>UT3$*</code>); the install schema prefix is not a reason to drop a frame, so tests
+living in the install schema (<code>UT3.MY_TESTS.P</code>) still resolve.</li>
+<li>The package is taken from the frame (1 segment = itself, 2 = last, 3+ =
+second-to-last) and matched against the discovered suite, falling back to
+<code>&lt;package&gt;.pks</code> in the workspace roots.</li>
+<li>Works for local workspace files and, when there is no local file, through the
+read-only <code>utplsql-source:</code> virtual document resolved from <code>ALL_SOURCE</code>.</li>
+<li>Only the first user frame is used; external/Oracle-internal code resolves to no
+location.</li>
+<li>Test results are read from <strong>nested</strong> <code>&lt;testsuite&gt;</code> levels too, so suites run
+with <code>--%suitepath</code> (or with utPLSQL installed in another schema) are not
+reported as &quot;No JUnit result found&quot;.</li>
+</ul>
+<h2 id="generate-test-suite-code-action">Generate test suite (Code Action)</h2>
+<p>On a production <code>.pks</code>/<code>.pkb</code> (never on a <code>ut_*</code> suite) the editor offers a
+<strong>Code Action</strong> — and the palette the command <strong><code>utPLSQL: Generate test suite</code></strong> —
+that writes <code>ut_&lt;package&gt;.pks</code> next to the file (or in the first workspace folder
+when the source is a database object, prompted as <code>SCHEMA.OBJECT</code>). With no
+routines to extract it writes the skeleton (<code>%suite</code> + one example <code>%test</code>);
+otherwise it writes one <code>%test</code> per procedure/function. An existing file is never
+overwritten without confirmation. Options: <code>utplsql.generate.testPackagePrefix</code>,
+<code>…testPackageSuffix</code>, <code>…numberOfTestsPerUnit</code> and <code>…generateComments</code>.</p>
+<h2 id="context-menu-and-shortcuts">Context menu and shortcuts</h2>
+<p>Execution commands are also available from the right-click context menu on files
+and folders. See <a href="Commands.html">Commands</a> for the full list and all keybindings.</p>
+</main>
+  </div>
+  <footer class="foot">Generated from the project vault · <a href="../">home</a></footer>
+</body>
+</html>
