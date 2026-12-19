@@ -39,7 +39,7 @@ code --install-extension vscode-utplsql-*.vsix
 To verify whether utPLSQL is installed:
 ```sql
 SELECT ut_runner.version() FROM dual;
--- should return something like: v3.2.3
+-- should return something like: v3.2.4
 ```
 
 For a **shared install** (owner `UT3`), the test schema also needs grants on

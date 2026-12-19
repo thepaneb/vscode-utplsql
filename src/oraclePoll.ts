@@ -64,7 +64,7 @@ export async function pollOutputStream(options: PollOptions): Promise<void> {
     let hadText = false;
     try {
       const rows = await options.conn.execute(
-        `SELECT output_id, message_id, text, is_finished FROM ${options.utSchema}UT_OUTPUT_BUFFER_TMP WHERE message_id > :last ORDER BY message_id`,
+        `SELECT output_id, message_id, text FROM ${options.utSchema}UT_OUTPUT_BUFFER_TMP WHERE message_id > :last ORDER BY message_id`,
         { last: lastMsgId },
       );
 
