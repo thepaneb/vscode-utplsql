@@ -378,9 +378,17 @@ describeDB('run timeout E2E — break expira o teste e o pool é reciclado', () 
         cts.token,
       );
       // Amostra o pool com o run em andamento: o `break` só significa alguma
-      // coisa se as duas conexões do runner estiverem checked out.
-      await new Promise((r) => setTimeout(r, 600));
-      poolInUseDuringFirstRun = pool.connectionsInUse;
+      // coisa se as duas conexões do runner estiverem checked out. O pool pode
+      // demorar alguns instantes para refletir as duas conexões, então espera
+      // até um deadline guardando o máximo observado. Se nunca chegar a 2, a
+      // asserção abaixo falha (não mascara bug de aquisição).
+      const sampleDeadline = Date.now() + 10_000;
+      poolInUseDuringFirstRun = 0;
+      while (Date.now() < sampleDeadline) {
+        poolInUseDuringFirstRun = Math.max(poolInUseDuringFirstRun, pool.connectionsInUse);
+        if (poolInUseDuringFirstRun >= 2) break;
+        await new Promise((r) => setTimeout(r, 100));
+      }
       try {
         await slowRun;
       } catch (e) {
