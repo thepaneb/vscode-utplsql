@@ -46,13 +46,24 @@ export async function closeIdleOraclePool(cfg: UtConfig = readConfig()): Promise
   const entry = currentPool;
   if (!entry || entry.pool.connectionsInUse > 0) return;
   currentPool = undefined;
-  try {
-    await entry.pool.close(0);
-    logger.info('pool Oracle fechado após a execução');
-  } catch (e) {
-    logger.warn('falha ao fechar pool Oracle ocioso', {
-      error: redactConnection(String(e), entry.connection),
+  const closing = entry.pool
+    .close(0)
+    .then(() => {
+      logger.info('pool Oracle fechado após a execução');
+    })
+    .catch((e) => {
+      logger.warn('falha ao fechar pool Oracle ocioso', {
+        error: redactConnection(String(e), entry.connection),
+      });
     });
+  // `ensurePool` espera este fechamento antes de criar outro pool: enquanto o
+  // alias `default` ainda está no cache do driver, um `createPool` concorrente
+  // criaria um pool sem alias (o `getPool()` deixa de enxergá-lo).
+  poolClosing = closing;
+  try {
+    await closing;
+  } finally {
+    if (poolClosing === closing) poolClosing = undefined;
   }
 }
 
@@ -62,6 +73,7 @@ export async function closeIdleOraclePool(cfg: UtConfig = readConfig()): Promise
  * perdedor (BUG-06).
  */
 let poolCreation: Promise<OraclePool> | undefined;
+let poolClosing: Promise<void> | undefined;
 
 async function closeCurrentPool(): Promise<void> {
   if (currentPool) {
@@ -96,8 +108,14 @@ export async function ensurePool(
     await poolCreation.catch(() => {});
     if (currentPool?.key === key) return currentPool.pool;
   }
+  if (poolClosing) {
+    await poolClosing;
+    if (currentPool?.key === key) return currentPool.pool;
+  }
 
   const creation = (async () => {
+    if (currentPool?.key === key) return currentPool.pool;
+    if (poolClosing) await poolClosing;
     if (currentPool?.key === key) return currentPool.pool;
     clearOracleMetadataCache();
     await closeCurrentPool();
@@ -158,9 +176,10 @@ export function discardOraclePool(): void {
 }
 
 export async function closeOraclePool(): Promise<void> {
-  // Não fecha o pool enquanto uma criação concorrente está em andamento; senão
-  // o `ensurePool` terminaria com um pool já fechado.
+  // Não fecha o pool enquanto uma criação/fechamento concorrente está em
+  // andamento; senão o `ensurePool` terminaria com um pool já fechado.
   if (poolCreation) await poolCreation.catch(() => {});
+  if (poolClosing) await poolClosing;
   await closeCurrentPool();
 }
 
