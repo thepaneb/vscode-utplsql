@@ -20,7 +20,7 @@ export interface OracleActivity {
   end(): Promise<void>;
 }
 
-export function beginOracleActivity(cfg: UtConfig = readConfig()): OracleActivity {
+export function beginOracleActivity(_cfg?: UtConfig): OracleActivity {
   activeOracleActivities += 1;
   let ended = false;
   return {
@@ -28,7 +28,10 @@ export function beginOracleActivity(cfg: UtConfig = readConfig()): OracleActivit
       if (ended) return;
       ended = true;
       activeOracleActivities = Math.max(0, activeOracleActivities - 1);
-      if (activeOracleActivities === 0) await closeIdleOraclePool(cfg);
+      // Usa o config fresco no fechamento: uma atividade longa iniciada antes
+      // de o usuário mudar `oraclePoolCloseAfterRun` não pode fechar o pool
+      // com o snapshot antigo.
+      if (activeOracleActivities === 0) await closeIdleOraclePool();
     },
   };
 }

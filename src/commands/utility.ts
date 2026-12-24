@@ -10,12 +10,12 @@ import type { CommandDeps } from './deps';
 export function registerUtilityCommands(context: vscode.ExtensionContext, deps: CommandDeps): void {
   context.subscriptions.push(
     vscode.commands.registerCommand('utplsql.refresh', () => deps.refresh()),
-    vscode.commands.registerCommand('utplsql.copyGrantsToClipboard', () => {
+    vscode.commands.registerCommand('utplsql.copyGrantsToClipboard', async () => {
       const grants = [
         'GRANT EXECUTE ON SYS.DBMS_PROFILER TO <your_schema>;',
         'GRANT EXECUTE ON SYS.DBMS_PLSQL_CODE_COVERAGE TO <your_schema>;',
       ].join('\n');
-      vscode.env.clipboard.writeText(grants);
+      await vscode.env.clipboard.writeText(grants);
       vscode.window.showInformationMessage(t(getExtensionLocale(), 'ext.grants.copied'));
     }),
     vscode.commands.registerCommand('utplsql.validateSetup', async () => {

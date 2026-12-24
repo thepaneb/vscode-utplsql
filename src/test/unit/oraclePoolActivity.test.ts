@@ -124,6 +124,19 @@ test('PRD-101: setting desligado preserva o pool', async () => {
   assert.deepStrictEqual(pool.closed, []);
 });
 
+test('PRD-101: mudança da setting durante atividade usa o config fresco', async () => {
+  __setConfigValue('oraclePoolCloseAfterRun', true);
+  const { db, pool } = makeFakeDb();
+  const cfg = readConfig();
+  await ensurePool(db as never, CONN, cfg);
+
+  const activity = beginOracleActivity(cfg);
+  __setConfigValue('oraclePoolCloseAfterRun', false);
+  await activity.end();
+
+  assert.deepStrictEqual(pool.closed, []);
+});
+
 test('PRD-101: remove do cache antes do close (novo ensurePool recria)', async () => {
   __setConfigValue('oraclePoolCloseAfterRun', true);
   const { db, pool } = makeFakeDb();
