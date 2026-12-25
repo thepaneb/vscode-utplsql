@@ -105,6 +105,8 @@ export async function refreshCompilationDiagnostics(state: TestStateManager): Pr
       ((mod as Record<string, unknown>).default as typeof import('oracledb')) ??
       (mod as typeof import('oracledb'));
   } catch {
+    // Diagnósticos de compilação são opcionais; sem driver não há o que publicar.
+    logger.debug('compilationDiagnostics: oracledb indisponível');
     return;
   }
 

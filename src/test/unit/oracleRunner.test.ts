@@ -926,20 +926,23 @@ function makeOracleRunFake(opts: {
   let polls = 0;
   const conn2 = {
     callTimeout: 0,
-    execute: async (sql: string) => {
+    execute: async (sql: string, binds?: Record<string, unknown>) => {
       if (/UT_OUTPUT_BUFFER_TMP/.test(sql) && /SELECT/.test(sql)) {
         polls++;
+        const last = Number(binds?.last ?? 0);
         if (polls === 1) {
           return {
             rows: [{ OUTPUT_ID: Buffer.from('doc'), MESSAGE_ID: 1, TEXT: 'Doc output' }],
           };
         }
         return {
-          rows: opts.buffer.map((item, i) => {
-            const text = typeof item === 'string' ? item : item.text;
-            const outputId = typeof item === 'string' ? 'xml' : item.id;
-            return { OUTPUT_ID: outputId, MESSAGE_ID: 2 + i, TEXT: text };
-          }),
+          rows: opts.buffer
+            .map((item, i) => {
+              const text = typeof item === 'string' ? item : item.text;
+              const outputId = typeof item === 'string' ? 'xml' : item.id;
+              return { OUTPUT_ID: outputId, MESSAGE_ID: 2 + i, TEXT: text };
+            })
+            .filter((r) => r.MESSAGE_ID > last),
         };
       }
       return {};
@@ -2497,10 +2500,11 @@ test('executeRunOracle: rows com TEXT null são ignorados no poll', async () => 
   };
   const conn2 = {
     callTimeout: 0,
-    execute: async () => {
+    execute: async (_sql: string, binds?: Record<string, unknown>) => {
       polled++;
       if (polled === 1) return { rows: [{ MESSAGE_ID: 1, TEXT: null }] };
-      return { rows: [{ MESSAGE_ID: 2, TEXT: JUNIT_XML }] };
+      const last = Number(binds?.last ?? 0);
+      return { rows: last < 2 ? [{ MESSAGE_ID: 2, TEXT: JUNIT_XML }] : [] };
     },
     close: async () => {},
     break: async () => {},
@@ -2575,10 +2579,11 @@ test('executeRunOracle: poll com erro em conn2 é ignorado', async () => {
   };
   const conn2 = {
     callTimeout: 0,
-    execute: async () => {
+    execute: async (_sql: string, binds?: Record<string, unknown>) => {
       polled++;
       if (polled === 1) throw new Error('poll temporario');
-      return { rows: [{ MESSAGE_ID: 1, TEXT: JUNIT_XML }] };
+      const last = Number(binds?.last ?? 0);
+      return { rows: last < 1 ? [{ MESSAGE_ID: 1, TEXT: JUNIT_XML }] : [] };
     },
     close: async () => {},
     break: async () => {},

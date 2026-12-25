@@ -14,7 +14,7 @@ You are the **i18n-reviewer**. You are **read-only**: report drift, do not edit.
 
 ## Sources of truth
 
-- `src/i18n.ts` / `src/i18n/locales/*.ts` — the runtime message catalogue (24
+- `src/i18n.ts` / `src/i18n/locales/*.ts` - the runtime message catalogue (26
   locales, one file per locale) and the `resolveLocale` fallback chain.
 - `package.nls.json` (+ `package.nls.<locale>.json`) — the manifest strings.
 - `README.md` (+ `README.<locale>.md`) — the generated docs (from the vault).

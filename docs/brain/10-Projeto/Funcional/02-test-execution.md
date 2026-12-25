@@ -4,7 +4,7 @@ status: ativo
 numero: 02
 titulo: "02 — Test Execution"
 publicar: docs/functional/02-test-execution.md
-verificado: 2026-09-23
+verificado: 2026-12-04
 regras: ["BR-EXEC-001", "BR-EXEC-002", "BR-EXEC-003", "BR-EXEC-004", "BR-EXEC-005", "BR-EXEC-006", "BR-EXEC-007", "BR-EXEC-008", "BR-EXEC-009", "BR-EXEC-010", "BR-EXEC-011", "BR-EXEC-012", "BR-EXEC-013", "BR-EXEC-014"]
 relacionado: ["[[NFR-004 - Latência do streaming]]", "[[NFR-005 - Cancelamento e timeout]]"]
 tags: [funcional]
@@ -56,7 +56,7 @@ async function executeRunOracle(options: OracleRunOptions, token: CancellationTo
 3. **Schema discovery**: `discoverUtplsqlSchema(conn1)` — resolve o owner do utPLSQL (schema atual → synonym privado → synonym público → pacote acessível em `ALL_OBJECTS`)
 4. **Limpeza**: `DELETE FROM ${utSchema}UT_OUTPUT_BUFFER_TMP` + `UT_OUTPUT_BUFFER_INFO_TMP`
 5. **Execução**: `conn1.execute('BEGIN ${utSchema}ut_runner.run(...) END;')` — bloqueante (`ut_runner`, `ut_reporters` e `ut_varchar2_list` qualificados com o schema descoberto)
-6. **Polling**: `conn2.execute('SELECT ... FROM UT_OUTPUT_BUFFER_TMP WHERE message_id > :last')` a cada 200ms
+6. **Polling**: `conn2.execute('SELECT ... FROM UT_OUTPUT_BUFFER_TMP WHERE message_id > :last')` com primeira consulta imediata e backoff adaptativo (50→500 ms)
 7. **Separação por `output_id`**: cada reporter escreve em um grupo próprio,
    classificado como `html`, `xml` ou `console`; um chunk inicial só com brancos
    aguarda o primeiro texto real. O HTML nunca entra no buffer XML
@@ -67,8 +67,7 @@ async function executeRunOracle(options: OracleRunOptions, token: CancellationTo
 
 ### Connection pooling (PRD-38)
 
-O pool é criado **lazy** no primeiro run e gerenciado por
-`oracleRunner.ts`:
+O pool é criado **lazy** no primeiro run e gerenciado por `oraclePool.ts`:
 
 ```typescript
 let currentPool: { pool: oracledb.Pool; key: string } | undefined;
@@ -138,7 +137,7 @@ Parse da string `user/pass@//host:port/service` para objeto de configuração do
 ```
 conn1 (run)                              conn2 (poll)
     │                                        │
-    ├─► ut_runner.run(...)                   ├─► LOOP a cada 200ms:
+    ├─► ut_runner.run(...)                   ├─► LOOP adaptativo 50→500 ms:
     │       ├─► doc_reporter                 │       SELECT message_id, text, is_finished
     │       ├─► junit_reporter               │       FROM UT_OUTPUT_BUFFER_TMP
     │       └─► coverage_reporter            │       WHERE message_id > :last
@@ -201,7 +200,7 @@ seguem a convenção `ut_<objeto>` e as executa. A resolução vive em
 ## Conexões
 
 <!-- brain:auto:start:conexoes -->
-- 📐 Regras: [[BR-EXEC-001 - Execução usa duas conexões dedicadas (conn1 runner, conn2 poll)|BR-EXEC-001]] · [[BR-EXEC-002 - Conexões do runner têm callTimeout zerado|BR-EXEC-002]] · [[BR-EXEC-003 - Falha na segunda conexão libera a primeira (sem vazamento)|BR-EXEC-003]] · [[BR-EXEC-004 - Prefixo de schema utPLSQL descoberto via ALL_SYNONYMS|BR-EXEC-004]] · [[BR-EXEC-005 - Buffer de saída é limpo antes de cada run|BR-EXEC-005]] · [[BR-EXEC-006 - Reporters gravam na mesma UT_OUTPUT_BUFFER_TMP; CLOB não é usada|BR-EXEC-006]] · [[BR-EXEC-007 - Poll do buffer a cada 200ms por message_id incremental|BR-EXEC-007]] · [[BR-EXEC-008 - Roteamento por output_id separa console XML e HTML|BR-EXEC-008]] · [[BR-EXEC-009 - Separação do XML de cobertura do XML JUnit no mesmo buffer|BR-EXEC-009]] · [[BR-EXEC-010 - Cancelamento dispara conn.break() nas duas conexões|BR-EXEC-010]] · [[BR-EXEC-011 - Timeout opcional reusa o caminho de cancelamento|BR-EXEC-011]] · [[BR-EXEC-012 - Binds tipados - nenhum valor de usuário concatenado no PL-SQL|BR-EXEC-012]] · [[BR-EXEC-013 - Reporter de cobertura só entra se existir no banco|BR-EXEC-013]] · [[BR-EXEC-014 - Reporters adicionais são validados e sanitizados antes do PL-SQL|BR-EXEC-014]]
+- 📐 Regras: [[BR-EXEC-001 - Execução usa duas conexões dedicadas (conn1 runner, conn2 poll)|BR-EXEC-001]] · [[BR-EXEC-002 - Conexões do runner têm callTimeout zerado|BR-EXEC-002]] · [[BR-EXEC-003 - Falha na segunda conexão libera a primeira (sem vazamento)|BR-EXEC-003]] · [[BR-EXEC-004 - Prefixo de schema utPLSQL descoberto via ALL_SYNONYMS|BR-EXEC-004]] · [[BR-EXEC-005 - Buffer de saída é limpo antes de cada run|BR-EXEC-005]] · [[BR-EXEC-006 - Reporters gravam na mesma UT_OUTPUT_BUFFER_TMP; CLOB não é usada|BR-EXEC-006]] · [[BR-EXEC-007 - Poll adaptativo do buffer por message_id incremental|BR-EXEC-007]] · [[BR-EXEC-008 - Roteamento por output_id separa console XML e HTML|BR-EXEC-008]] · [[BR-EXEC-009 - Separação do XML de cobertura do XML JUnit no mesmo buffer|BR-EXEC-009]] · [[BR-EXEC-010 - Cancelamento dispara conn.break() nas duas conexões|BR-EXEC-010]] · [[BR-EXEC-011 - Timeout opcional reusa o caminho de cancelamento|BR-EXEC-011]] · [[BR-EXEC-012 - Binds tipados - nenhum valor de usuário concatenado no PL-SQL|BR-EXEC-012]] · [[BR-EXEC-013 - Reporter de cobertura só entra se existir no banco|BR-EXEC-013]] · [[BR-EXEC-014 - Reporters adicionais são validados e sanitizados antes do PL-SQL|BR-EXEC-014]]
 - 🔗 [[NFR-004 - Latência do streaming]] · [[NFR-005 - Cancelamento e timeout]]
 - ↩️ Referenciada por: [[ENT-001 - Run|ENT-001]] · [[Invocation-mode]] · [[Oracle-direct-execution]] · [[PAT-002 - Orquestrador com handlers agrupados por área|PAT-002]] · [[PAT-004 - Streaming por poll incremental de buffer|PAT-004]] · [[PAT-005 - Degradação graciosa (best-effort)|PAT-005]] · [[PAT-006 - Options object para execuções longas|PAT-006]] · [[Tests]]
 <!-- brain:auto:end -->

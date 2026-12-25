@@ -350,3 +350,25 @@ test('registerDbSourceProvider: scheme utplsql-source é servido', async () => {
     workspace.__resetTextDocumentContentProviders();
   }
 });
+
+test('fetchDbSource: falha de conexão registra debug e retorna vazio', async () =>
+  withConn(async () => {
+    const text = await fetchDbSource(Uri.parse('utplsql-db:/APP/UT_PKG.pks') as never, async () =>
+      fakeOracledb({}, { createPoolThrows: true, getConnThrows: true }),
+    );
+    assert.strictEqual(text, '');
+  }));
+
+test('fetchDbSource: falha na consulta registra debug e retorna vazio', async () =>
+  withConn(async () => {
+    const conn = {
+      execute: async () => {
+        throw new Error('query down');
+      },
+      close: async () => {},
+    };
+    const text = await fetchDbSource(Uri.parse('utplsql-db:/APP/UT_PKG.pks') as never, async () =>
+      fakeOracledb(conn),
+    );
+    assert.strictEqual(text, '');
+  }));

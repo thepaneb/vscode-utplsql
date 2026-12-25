@@ -1,0 +1,266 @@
+<!doctype html>
+<!-- GENERATED FROM docs/wiki — DO NOT EDIT -->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Connection Profiles — utPLSQL Test Runner</title>
+  <meta name="description" content="Connection profiles let you save several Oracle environments (DEV/TEST/PROD) and switch between them without reconfiguring the extension. Each profile can carry" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://thepaneb.github.io/vscode-utplsql/docs/Connection-profiles.html" />
+  <link rel="icon" href="../favicon.png" sizes="128x128" type="image/png" />
+  <link rel="stylesheet" href="docs.css" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="../">utPLSQL Test Runner</a>
+    <a class="muted" href="https://github.com/thepaneb/vscode-utplsql">GitHub</a>
+  </header>
+  <div class="shell">
+    <aside class="nav"><p><a href="index.html">Documentation home</a></p><ul>
+<li><strong>Getting Started</strong>
+<ul>
+<li><a href="Installation-and-requirements.html">Installation and Requirements</a></li>
+<li><a href="Connection.html">Connection Setup</a></li>
+</ul>
+</li>
+<li><strong>Usage</strong>
+<ul>
+<li><a href="Quick-start.html">Quick Start Guide</a></li>
+<li><a href="Test-explorer.html">Test Explorer</a></li>
+<li><a href="Editor-integration.html">Editor Integration</a></li>
+<li><a href="Coverage.html">Code Coverage</a></li>
+<li><a href="SQL-scripts.html">SQL Scripts</a></li>
+<li><a href="Reporters.html">Custom Reporters</a></li>
+</ul>
+</li>
+<li><strong>Advanced Tools</strong>
+<ul>
+<li><a href="Oracle-direct-execution.html">Direct Oracle Execution</a></li>
+<li><a href="Debugger.html">PL/SQL Debugger</a></li>
+<li><a href="Connection-profiles.html">Connection Profiles</a></li>
+<li><a href="Diagnostics-and-quick-fix.html">Diagnostics and Quick-fix</a></li>
+<li><a href="Tree-organization.html">Tree Organization</a></li>
+</ul>
+</li>
+<li><strong>Reference</strong>
+<ul>
+<li><a href="Configuration.html">Settings</a></li>
+<li><a href="Configuration-examples.html">Configuration Examples</a></li>
+<li><a href="Commands.html">Commands</a></li>
+<li><a href="Internationalization.html">Internationalization (i18n)</a></li>
+<li><a href="Database-requirements.html">Database Requirements (Grants)</a></li>
+</ul>
+</li>
+<li><strong>Development</strong>
+<ul>
+<li><a href="Architecture.html">Architecture</a></li>
+<li><a href="Knowledge-base.html">Knowledge base</a></li>
+<li><a href="Contributing.html">Contributing</a></li>
+<li><a href="Tests.html">Tests</a></li>
+<li><a href="PRDs.html">PRDs and Roadmap</a></li>
+</ul>
+</li>
+<li><strong>Help</strong>
+<ul>
+<li><a href="Troubleshooting.html">Troubleshooting</a></li>
+<li><a href="FAQ.html">FAQ</a></li>
+</ul>
+</li>
+</ul>
+</aside>
+    <main class="doc"><!-- GENERATED FROM docs/brain/70-Wiki/Connection-profiles.md — DO NOT EDIT -->
+<h1 id="connection-profiles">Connection Profiles</h1>
+<p>Connection profiles let you save several Oracle environments (DEV/TEST/PROD) and
+switch between them without reconfiguring the extension. Each profile can carry
+its own <code>sourcePath</code>, <code>coverageOwner</code>, <code>includePatterns</code>, <code>walletLocation</code>,
+<code>description</code> and <code>charset</code>, in addition to the connection string.</p>
+<blockquote>
+<p>Introduced in PRD-34. Since PRD-65 the password is <strong>not</strong> stored in settings.</p>
+</blockquote>
+<h2 id="creating-and-switching">Creating and switching</h2>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Create</td>
+<td><code>utPLSQL: New connection profile...</code> (wizard)</td>
+</tr>
+<tr>
+<td>Switch</td>
+<td><code>utPLSQL: Switch connection profile...</code> or click the status bar</td>
+</tr>
+<tr>
+<td>Manage</td>
+<td><code>utPLSQL: Manage connection profiles</code> (opens <code>utplsql.profiles</code>)</td>
+</tr>
+<tr>
+<td>Import</td>
+<td><code>utPLSQL: Import connections from SQL Developer</code></td>
+</tr>
+</tbody>
+</table>
+<p>The status bar shows the active profile (<code>$(database) &lt;profile&gt;</code>), and clicking it
+switches profiles.</p>
+<h2 id="where-passwords-are-stored">Where passwords are stored</h2>
+<p>The profile's <code>connection</code> field stores only <code>user@//host:port/service</code> — <strong>no
+password</strong>. The password lives in the OS keychain (<strong>VS Code SecretStorage</strong>),
+keyed by the profile <code>id</code>, and is recombined at connection time.</p>
+<p>Since <strong>PRD-81</strong> the password is <strong>bound to the connection</strong>: if the profile's
+<code>connection</code> changes, the stored password is <strong>discarded</strong> instead of being sent
+to the new host. The connection settings (<code>utplsql.connection</code>, <code>utplsql.profiles</code>,
+<code>utplsql.activeProfile</code>, <code>utplsql.oracleClientLibDir</code>,
+<code>utplsql.oracleClientConfigDir</code>, <code>utplsql.connections.tnsAdminPath</code>) are
+<strong><code>machine</code>-scoped</strong> — a workspace
+<code>.vscode/settings.json</code> cannot override them — and the extension is <strong>disabled in
+untrusted workspaces</strong> (trust the folder to enable it).</p>
+<p>Profiles saved before this change (with an inline password) are <strong>migrated
+automatically on first use</strong>.</p>
+<h2 id="profile-fields-utplsql-profiles">Profile fields (<code>utplsql.profiles</code>)</h2>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>No (auto)</td>
+<td>—</td>
+<td>Profile UUID</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>—</td>
+<td>Friendly name (e.g. &quot;DEV Local&quot;)</td>
+</tr>
+<tr>
+<td><code>connection</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>—</td>
+<td>Connection string <strong>without password</strong></td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>string</td>
+<td>No</td>
+<td>—</td>
+<td>Shown in the picker</td>
+</tr>
+<tr>
+<td><code>charset</code></td>
+<td>enum</td>
+<td>No</td>
+<td><code>utf8</code></td>
+<td>Script file encoding: <code>utf8</code>, <code>latin1</code>, <code>win1252</code></td>
+</tr>
+<tr>
+<td><code>sourcePath</code></td>
+<td>string</td>
+<td>No</td>
+<td>inherits global</td>
+<td>Overrides <code>utplsql.sourcePath</code></td>
+</tr>
+<tr>
+<td><code>coverageOwner</code></td>
+<td>string</td>
+<td>No</td>
+<td>inherits global</td>
+<td>Overrides <code>utplsql.coverageOwner</code></td>
+</tr>
+<tr>
+<td><code>includePatterns</code></td>
+<td>string[]</td>
+<td>No</td>
+<td>inherits global</td>
+<td>Overrides <code>utplsql.includePatterns</code></td>
+</tr>
+<tr>
+<td><code>walletLocation</code></td>
+<td>string</td>
+<td>No</td>
+<td>—</td>
+<td>Oracle Cloud wallet location (thin driver)</td>
+</tr>
+<tr>
+<td><code>isDefault</code></td>
+<td>boolean</td>
+<td>No</td>
+<td><code>false</code></td>
+<td>Default badge in the picker (does <strong>not</strong> auto-select)</td>
+</tr>
+<tr>
+<td><code>lastUsed</code></td>
+<td>string</td>
+<td>No</td>
+<td>—</td>
+<td>Reserved — not read/written today</td>
+</tr>
+</tbody>
+</table>
+<h2 id="wallet-oracle-cloud">Wallet (Oracle Cloud)</h2>
+<p>For databases that require an Oracle Cloud wallet, set <code>walletLocation</code> on the
+profile and store the wallet password with <strong><code>utPLSQL: Set wallet password</code></strong>
+(run it with the profile active; leave the input empty to clear). The password
+lives in the SecretStorage (<code>utplsql.wallet.&lt;profileId&gt;</code>), never in settings.
+The secret is <strong>bound to the profile <code>connection</code></strong>: changing it discards the
+stored wallet password, and a legacy raw-string secret is migrated on first
+hydration (PRD-137).</p>
+<h2 id="example">Example</h2>
+<pre><code class="language-jsonc">{
+  &quot;utplsql.activeProfile&quot;: &quot;dev&quot;,
+  &quot;utplsql.profiles&quot;: [
+    {
+      &quot;id&quot;: &quot;a1b2c3d4-...&quot;,
+      &quot;name&quot;: &quot;DEV Local&quot;,
+      &quot;connection&quot;: &quot;app@//localhost:1521/XEPDB1&quot;,
+      &quot;description&quot;: &quot;Local development database&quot;,
+      &quot;charset&quot;: &quot;utf8&quot;,
+      &quot;sourcePath&quot;: &quot;src&quot;
+    },
+    {
+      &quot;id&quot;: &quot;e5f6g7h8-...&quot;,
+      &quot;name&quot;: &quot;LEGACY Windows&quot;,
+      &quot;connection&quot;: &quot;legacy@//old-db:1521/LEGACY&quot;,
+      &quot;description&quot;: &quot;Legacy Windows-1252 database&quot;,
+      &quot;charset&quot;: &quot;win1252&quot;,
+      &quot;sourcePath&quot;: &quot;legacy/src&quot;
+    }
+  ]
+}
+</code></pre>
+<h2 id="resolution-order">Resolution order</h2>
+<p>When resolving the connection, the extension tries:</p>
+<ol>
+<li><strong>Active profile</strong> (<code>utplsql.activeProfile</code> → <code>profile.connection</code>) — overrides everything below</li>
+<li>Setting <code>utplsql.connection</code></li>
+<li>Environment variable <code>UTPLSQL_CONN</code></li>
+<li>Session cache</li>
+<li>Prompt</li>
+</ol>
+<p>See <a href="Connection.html">Connection</a> for the full table and security recommendations.
+The active profile also overrides <code>sourcePath</code>, <code>coverageOwner</code>, etc. via
+<code>mergeProfileConfig</code>.</p>
+<h2 id="sql-developer-import">SQL Developer import</h2>
+<p><code>utPLSQL: Import connections from SQL Developer</code> parses the SQL Developer
+<code>connections.xml</code> under <code>~/.sqldeveloper</code> and <code>%APPDATA%/SQL Developer</code>
+(<code>system*</code> subfolders). Passwords found there are moved to SecretStorage.</p>
+</main>
+  </div>
+  <footer class="foot">Generated from the project vault · <a href="../">home</a></footer>
+</body>
+</html>

@@ -1,8 +1,10 @@
 import * as vscode from 'vscode';
 import { readConfig, resolveConnectionNoPrompt } from './config';
+import { logger } from './logger';
 import { LruMap } from './lru';
 import { clearOracleMetadataCache } from './metadataCache';
 import { beginOracleActivity, ensurePool, parseConnString } from './oracleRunner';
+import { redactConnection } from './redact';
 import { LEGACY_DB_SCHEME, parseSourceUri, VIRTUAL_SOURCE_SCHEME } from './virtualSource';
 
 export {
@@ -54,6 +56,8 @@ async function loadOracledb(): Promise<LoadedOracledb | undefined> {
     const mod = await import('oracledb');
     return ((mod as Record<string, unknown>).default as LoadedOracledb) ?? (mod as LoadedOracledb);
   } catch {
+    // Driver ausente: a fonte do banco fica indisponível (há fallback local).
+    logger.debug('dbSourceProvider: oracledb indisponível');
     return undefined;
   }
 }
@@ -108,7 +112,10 @@ async function withConnectionCore<T>(
     conn = pool
       ? await pool.getConnection()
       : await oracledb.getConnection(parseConnString(connStr));
-  } catch {
+  } catch (e) {
+    logger.debug('dbSourceProvider: falha ao conectar', {
+      error: redactConnection(e instanceof Error ? e.message : String(e), connStr),
+    });
     return undefined;
   }
   try {
@@ -125,7 +132,7 @@ export async function fetchDbSource(
 ): Promise<string> {
   const { schema, pkg } = parseDbSourceUri(uri);
   if (!schema || !pkg) return '';
-  const text = await withConnection(loadOracledbMod, async (conn) => {
+  const text = await withConnection(loadOracledbMod, async (conn, connStr) => {
     try {
       const result = await conn.execute(
         `SELECT text FROM all_source
@@ -134,7 +141,10 @@ export async function fetchDbSource(
         { schema, name: pkg },
       );
       return (result.rows ?? []).map((r) => cell(r, 'TEXT')).join('\n');
-    } catch {
+    } catch (e) {
+      logger.debug('dbSourceProvider: consulta de fonte falhou', {
+        error: redactConnection(e instanceof Error ? e.message : String(e), connStr),
+      });
       return '';
     }
   });

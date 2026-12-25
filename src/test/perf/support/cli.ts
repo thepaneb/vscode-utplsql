@@ -21,15 +21,30 @@ async function main(): Promise<void> {
     password: credentials.slice(slash + 1),
     connectString,
   });
+  const owner = credentials.slice(0, slash).toUpperCase();
+  const refreshCache = async (): Promise<void> => {
+    await conn.execute(
+      "BEGIN ut_runner.purge_cache(:owner, 'PACKAGE'); END;",
+      { owner },
+      { autoCommit: true },
+    );
+    await conn.execute(
+      "BEGIN ut_runner.rebuild_annotation_cache(:owner, 'PACKAGE'); END;",
+      { owner },
+      { autoCommit: true },
+    );
+  };
   try {
     if (command === 'drop') {
       await conn.execute(dropPerfSql(options.prefix), {}, { autoCommit: true });
+      await refreshCache();
       console.log(JSON.stringify({ dropped: options.prefix }));
       return;
     }
     const sql = generatePerfSql(options);
     const started = Date.now();
     await conn.execute(sql, {}, { autoCommit: true });
+    await refreshCache();
     console.log(
       JSON.stringify({
         generated: options.packages,

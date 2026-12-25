@@ -1,0 +1,185 @@
+<!doctype html>
+<!-- GENERATED FROM docs/wiki — DO NOT EDIT -->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Home — utPLSQL Test Runner</title>
+  <meta name="description" content="Run and debug utPLSQL (Oracle PL/SQL) tests right in VS Code — native Test Explorer, visual coverage, a PL/SQL debugger and Oracle-direct execution via node-ora" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://thepaneb.github.io/vscode-utplsql/docs/" />
+  <link rel="icon" href="../favicon.png" sizes="128x128" type="image/png" />
+  <link rel="stylesheet" href="docs.css" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="../">utPLSQL Test Runner</a>
+    <a class="muted" href="https://github.com/thepaneb/vscode-utplsql">GitHub</a>
+  </header>
+  <div class="shell">
+    <aside class="nav"><p><a href="index.html">Documentation home</a></p><ul>
+<li><strong>Getting Started</strong>
+<ul>
+<li><a href="Installation-and-requirements.html">Installation and Requirements</a></li>
+<li><a href="Connection.html">Connection Setup</a></li>
+</ul>
+</li>
+<li><strong>Usage</strong>
+<ul>
+<li><a href="Quick-start.html">Quick Start Guide</a></li>
+<li><a href="Test-explorer.html">Test Explorer</a></li>
+<li><a href="Editor-integration.html">Editor Integration</a></li>
+<li><a href="Coverage.html">Code Coverage</a></li>
+<li><a href="SQL-scripts.html">SQL Scripts</a></li>
+<li><a href="Reporters.html">Custom Reporters</a></li>
+</ul>
+</li>
+<li><strong>Advanced Tools</strong>
+<ul>
+<li><a href="Oracle-direct-execution.html">Direct Oracle Execution</a></li>
+<li><a href="Debugger.html">PL/SQL Debugger</a></li>
+<li><a href="Connection-profiles.html">Connection Profiles</a></li>
+<li><a href="Diagnostics-and-quick-fix.html">Diagnostics and Quick-fix</a></li>
+<li><a href="Tree-organization.html">Tree Organization</a></li>
+</ul>
+</li>
+<li><strong>Reference</strong>
+<ul>
+<li><a href="Configuration.html">Settings</a></li>
+<li><a href="Configuration-examples.html">Configuration Examples</a></li>
+<li><a href="Commands.html">Commands</a></li>
+<li><a href="Internationalization.html">Internationalization (i18n)</a></li>
+<li><a href="Database-requirements.html">Database Requirements (Grants)</a></li>
+</ul>
+</li>
+<li><strong>Development</strong>
+<ul>
+<li><a href="Architecture.html">Architecture</a></li>
+<li><a href="Knowledge-base.html">Knowledge base</a></li>
+<li><a href="Contributing.html">Contributing</a></li>
+<li><a href="Tests.html">Tests</a></li>
+<li><a href="PRDs.html">PRDs and Roadmap</a></li>
+</ul>
+</li>
+<li><strong>Help</strong>
+<ul>
+<li><a href="Troubleshooting.html">Troubleshooting</a></li>
+<li><a href="FAQ.html">FAQ</a></li>
+</ul>
+</li>
+</ul>
+</aside>
+    <main class="doc"><!-- GENERATED FROM docs/brain/70-Wiki/Home (wiki).md — DO NOT EDIT -->
+<h1 id="utplsql-test-runner">utPLSQL Test Runner</h1>
+<!-- prd:PRD-127 -->
+<p>Run and debug <strong>utPLSQL</strong> (Oracle PL/SQL) tests right in VS Code — native
+<strong>Test Explorer</strong>, visual coverage, a PL/SQL debugger and <strong>Oracle-direct</strong>
+execution via <code>node-oracledb</code>. Available in <strong>26 UI languages</strong>; requires
+<strong>VS Code 1.125+</strong> (Node 24).</p>
+<p align="center">
+  <a href="https://marketplace.visualstudio.com/items?itemName=paneb.vscode-utplsql"><img alt="Marketplace" src="https://vsmarketplacebadges.dev/version-short/paneb.vscode-utplsql.svg"></a>
+  <a href="https://marketplace.visualstudio.com/items?itemName=paneb.vscode-utplsql"><img alt="Installs" src="https://vsmarketplacebadges.dev/installs-short/paneb.vscode-utplsql.svg"></a>
+  <a href="https://marketplace.visualstudio.com/items?itemName=paneb.vscode-utplsql"><img alt="Downloads" src="https://vsmarketplacebadges.dev/downloads-short/paneb.vscode-utplsql.svg"></a>
+  <a href="https://github.com/thepaneb/vscode-utplsql/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/thepaneb/vscode-utplsql/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://codecov.io/gh/thepaneb/vscode-utplsql"><img alt="Coverage" src="https://codecov.io/gh/thepaneb/vscode-utplsql/branch/main/graph/badge.svg"></a>
+  <img alt="VS Code" src="https://img.shields.io/badge/VS%20Code-1.125%2B-007ACC">
+  <img alt="Node" src="https://img.shields.io/badge/node-24-339933?logo=nodedotjs&logoColor=white">
+  <img alt="Oracle" src="https://img.shields.io/badge/Oracle-12.1%2B-F80000?logo=oracle&logoColor=white">
+  <img alt="License" src="https://img.shields.io/badge/license-MIT-blue">
+</p>
+<h3 id="test-explorer-execution">Test Explorer &amp; execution</h3>
+<ul>
+<li>🧪 <strong>Native Test Explorer</strong> — suites and tests appear in the testing view; run by test, suite, file, or folder (<a href="Test-explorer.html">Test-explorer</a>).</li>
+<li>🔍 <strong>CodeLens</strong> — Run/Run with Coverage buttons over <code>%suite</code> and <code>%test</code> in the editor, without leaving your code (<a href="Editor-integration.html">Editor-integration</a>).</li>
+<li>🧬 <strong>PL/SQL language identity</strong> — discovery, CodeLens and decorations honor <code>utplsql.discovery.languageIds</code> (default <code>plsql</code>, <code>sql</code>, <code>oracle-sql</code>) and <code>files.associations</code>; <code>.pls</code>, <code>.plb</code>, <code>.tps</code>, <code>.tpb</code>, <code>.vw</code> and custom extensions work too (<a href="Editor-integration.html">Editor-integration</a>, <a href="Configuration.html">Configuration</a>).</li>
+<li>✂️ <strong>Snippets</strong> — <code>ut-</code> snippets for the utPLSQL annotations and the main <code>ut.expect</code> matchers, available in <code>sql</code> and <code>plsql</code> (<a href="Editor-integration.html">Editor-integration</a>).</li>
+<li>⌨️ <strong>Keyboard shortcuts</strong> — <code>Ctrl+Shift+U</code> prefix + key for the main commands (R = Run All, T = Run File, L = Rerun Last, etc.) (<a href="Commands.html">Commands</a>).</li>
+<li>🖱️ <strong>Context menu</strong> — right-click a <strong>folder</strong> or a <strong><code>.pks</code>/<code>.pkb</code></strong> file (in the Explorer or in the editor) to run tests (<a href="Commands.html">Commands</a>).</li>
+<li>🔁 <strong>Smart Re-run</strong> — Rerun Last, Run at Cursor, Run Failed Only with a single shortcut (<a href="Editor-integration.html">Editor-integration</a>).</li>
+<li>🧩 <strong>Schema-aware tree</strong> — organize tests by Schema &gt; Package &gt; Suite &gt; Test in the Test Explorer (<a href="Tree-organization.html">Tree-organization</a>).</li>
+<li>🏷️ <strong>Tags and random order</strong> — filter tests with <code>utplsql.tags</code> (e.g. <code>fast &amp; !integration</code>) or the <code>utPLSQL: Run Tests by Tag...</code> command (multi-select QuickPick; <code>!tag</code> excludes), and run in random order with a reproducible seed (<code>utplsql.run.randomOrder</code>) (<a href="Configuration.html">Configuration</a>).</li>
+<li>🧭 <strong>Tag-based tree</strong> — organize the Test Explorer as <strong>Tag &gt; Suite &gt; Test</strong> with <code>utplsql.organization = tag</code> (a suite with several tags appears under each tag) and show <code>[tag1, tag2]</code> on the labels with <code>utplsql.showTagsInTree</code> (<a href="Tree-organization.html">Tree-organization</a>).</li>
+<li>🏗️ <strong>Test suite scaffold</strong> — generates <code>ut_&lt;package&gt;.pks</code> with one <code>%test</code> per routine from a <code>.pks</code>/<code>.pkb</code> or a database object, using the <code>utplsql.generate.*</code> options (<a href="Commands.html">Commands</a>).</li>
+<li>⏱️ <strong>Duration and persistence</strong> — the last run result (status, message and per-test duration) survives a workspace reload; optionally shows <code>(1.2s)</code> on the test labels (<code>utplsql.showTestDuration</code>) (<a href="Test-explorer.html">Test-explorer</a>).</li>
+<li>🔗 <strong>Run Related Tests</strong> — on a production <code>.pks</code>/<code>.pkb</code>/<code>.sql</code>, runs the suites that follow the <code>ut_&lt;object&gt;</code> convention (<code>Ctrl+Shift+U Shift+R</code>) (<a href="Commands.html">Commands</a>).</li>
+<li>♻️ <strong>Auto-run on save</strong> — re-run the suites of the saved <code>.pks</code> with <code>utplsql.autoRun = onSave</code>, with a per-file debounce (<code>utplsql.autoRunDelayMs</code>) and a queue policy when a run is in progress (<code>utplsql.autoRunQueue</code>: <code>skip</code>/<code>replace</code>) (<a href="Configuration.html">Configuration</a>).</li>
+<li>🗄️ <strong>Database-first discovery</strong> — build the tree from <code>ut_runner.get_suites_info</code> and rebuild the annotation cache from the palette (<a href="Test-explorer.html">Test-explorer</a>).</li>
+<li>🌳 <strong>Lazy test tree</strong> — in <code>schema</code> mode, packages/suites/tests are resolved on demand when you expand, so large schemas open instantly (<a href="Tree-organization.html">Tree-organization</a>).</li>
+<li>📁 <strong>Multi-root workspace</strong> — every workspace folder gets its own suites, with independent discovery, execution and coverage (<a href="Test-explorer.html">Test-explorer</a>).</li>
+<li>⚡ <strong>Incremental reindex</strong> — in file mode the watcher debounces per URI and reindexes only the changed suite; tag/schema and bursts fall back to a full refresh (<a href="Architecture.html">Architecture</a>).</li>
+<li>🧹 <strong>Idle pool cleanup</strong> — <code>utplsql.oraclePoolCloseAfterRun</code> closes idle Oracle pool connections after the last run/coverage/export/discovery; disable it to keep the pool warm (<a href="Configuration.html">Configuration</a>).</li>
+<li>🪶 <strong>Lean activation</strong> — the extension activates only for PL/SQL workspaces; setup validation is lazy, memoized and never opens Oracle during activation (<a href="Architecture.html">Architecture</a>).</li>
+<li>🔎 <strong>Trace and performance</strong> — opt-in <code>utplsql.trace</code> and <code>utplsql.perf.enabled</code>/<code>perf.reportFile</code> measure discovery, tree build, run, polling and XML parsing; off by default and never log credentials (<a href="Performance.html">Performance</a>).</li>
+<li>🚀 <strong>Oracle direct (via node-oracledb)</strong> — real-time streaming, without waiting for the batch to finish (<a href="Oracle-direct-execution.html">Oracle-direct-execution</a>).</li>
+<li>📜 <strong>SQL scripts</strong> — run the current script, an Explorer file, or a whole folder against the active connection profile (charset-aware, with <code>DBMS_OUTPUT</code> and <code>stopOnError</code>) (<a href="SQL-scripts.html">SQL-scripts</a>).</li>
+</ul>
+<h3 id="coverage">Coverage</h3>
+<ul>
+<li>📊 <strong>Visual coverage</strong> — colored gutters per line (covered/not covered) and per-file percentage in the <strong>Coverage</strong> tab (<a href="Coverage.html">Coverage</a>).</li>
+<li>📈 <strong>Statement and view coverage</strong> — the Coverage tab shows <code>% of statements</code> (PROCEDURE/FUNCTION) per file and tracks views executed via <code>V$SQL</code> (<a href="Coverage.html">Coverage</a>).</li>
+<li>🎯 <strong>Coverage scope</strong> — include/exclude objects and schema/object regexes (<code>utplsql.coverage.*</code>) to drop framework noise and add dynamically reached objects (<a href="Coverage.html">Coverage</a>).</li>
+<li>🗂️ <strong>Virtual database source</strong> — with no local file, <em>jump to failure</em> and coverage open a read-only document resolved from <code>ALL_SOURCE</code> (<code>utplsql-source:/…</code>) (<a href="Coverage.html">Coverage</a>).</li>
+<li>🧾 <strong>HTML coverage report</strong> — with <code>utplsql.coverage.htmlReport</code>, the run writes <code>test-results/coverage.html</code> and offers <strong>Open in Browser</strong> / <strong>Save to file…</strong> without blocking the Test Explorer (<a href="Coverage.html">Coverage</a>).</li>
+</ul>
+<h3 id="debugger">Debugger</h3>
+<ul>
+<li>🐛 <strong>PL/SQL Debug</strong> — breakpoints and step debugging of utPLSQL tests via <code>DBMS_DEBUG</code> (native Debug Adapter); debug <strong>at cursor</strong>, the <strong>failed</strong> tests or the <strong>last run</strong> from the palette (<code>utPLSQL: Debug Test at Cursor</code>, <code>Debug Failed Tests</code>, <code>Debug Last Run</code>), plus <strong>Debug test</strong> / <strong>Compile for Debug</strong> in the editor context menu (<a href="Debugger.html">Debugger</a>).</li>
+</ul>
+<h3 id="connections-security">Connections &amp; security</h3>
+<ul>
+<li>🔌 <strong>Connection profiles</strong> — save and switch between multiple environments (DEV/TEST/PROD) with per-profile settings, via status bar or command palette (<a href="Connection-profiles.html">Connection-profiles</a>).</li>
+<li>🔐 <strong>TNS in thin + wallet</strong> — <code>utplsql.connections.tnsAdminPath</code> resolves <code>tnsnames.ora</code> aliases in the thin driver (fallback to SQL Developer/<code>TNS_ADMIN</code>); the profile <code>walletLocation</code> and <code>utPLSQL: Set wallet password</code> keep the wallet password in the SecretStorage, bound to the profile <code>connection</code> (<a href="Connection.html">Connection</a>).</li>
+<li>🔒 <strong>Connection security hardening</strong> — connection settings are <code>machine</code>-scoped, the extension is disabled in untrusted workspaces, and the profile password is bound to the connection (<a href="Connection.html">Connection</a>).</li>
+<li>🔧 <strong>Setup diagnostics</strong> — proactive validation of connection, grants, and version with quick-fix (<a href="Diagnostics-and-quick-fix.html">Diagnostics-and-quick-fix</a>).</li>
+</ul>
+<h3 id="reporting">Reporting</h3>
+<ul>
+<li>🧾 <strong>Run with Reporter (Export)</strong> — run the selection with any database reporter and write the output to the Output panel or a file (<code>utplsql.reporter.*</code>), without changing the Test Explorer results (<a href="Reporters.html">Reporters</a>).</li>
+</ul>
+<h3 id="ux-diagnostics">UX &amp; diagnostics</h3>
+<ul>
+<li>✅ <strong>Inline decorations</strong> — ✓/✗/⚠ icons in the editor after execution, with failure tooltip and overview ruler (<a href="Editor-integration.html">Editor-integration</a>).</li>
+<li>🔬 <strong>Inline expected × actual diff</strong> — on assertion failures, the Test Explorer shows VS Code's <strong>native diff</strong> with the <em>Expected</em>/<em>Actual</em> values extracted from the reporter message (<a href="Editor-integration.html">Editor-integration</a>).</li>
+<li>📌 <strong>Status Bar</strong> — indicator with pass/fail count, duration and real-time progress; click the <strong>coverage toggle</strong> to switch the session coverage mode (<code>utPLSQL: Toggle Coverage</code>) (<a href="Editor-integration.html">Editor-integration</a>).</li>
+<li>🎯 <strong>Jump to failure</strong> — direct navigation to the line of the assertion that failed (via native &quot;Go to Error&quot;) (<a href="Editor-integration.html">Editor-integration</a>).</li>
+<li>🧱 <strong>Compilation diagnostics</strong> — after every run, PL/SQL compilation errors (<code>ALL_ERRORS</code>) show up in the Problems Panel under the <code>utPLSQL Compilation</code> source (<a href="Diagnostics-and-quick-fix.html">Diagnostics-and-quick-fix</a>).</li>
+<li>⏳ <strong>Progress and cancellation</strong> — long runs show a progress notification with counts and a <em>Cancel</em> button (plus the optional <code>utplsql.timeoutMinutes</code>) (<a href="Test-explorer.html">Test-explorer</a>).</li>
+<li>🌍 <strong>i18n — 26 languages</strong> — <code>utplsql.language</code> follows VSCode (26 locales: pt-br, en, en-gb, es, zh-cn, zh-tw, ja, de, fr, it, ko, ru, tr, pl, cs, hu, bg, el, id, ro, sr, th, uk, vi, ar, he) (<a href="Internationalization.html">Internationalization</a>).</li>
+</ul>
+<p><img src="images/test-explorer-suites.png" alt=""></p>
+<h2 id="getting-started">Getting started</h2>
+<ul>
+<li><a href="Installation-and-requirements.html">Installation and Requirements</a> — install the extension and the <code>UT3</code> framework.</li>
+<li><a href="Connection.html">Connection</a> — configure the Oracle connection (profiles, <code>UTPLSQL_CONN</code>, wallet).</li>
+<li><a href="Quick-start.html">Quick Start Guide</a> — run your first suite in a few steps.</li>
+<li><a href="FAQ.html">FAQ</a> — common questions.</li>
+</ul>
+<h2 id="navigation">Navigation</h2>
+<p>Use the sidebar on the left (or the ≡ menu on mobile) to navigate between sections.</p>
+<ul>
+<li><strong>Getting Started</strong>: <a href="Installation-and-requirements.html">Installation and Requirements</a> · <a href="Connection.html">Connection</a> · <a href="Quick-start.html">Quick Start Guide</a></li>
+<li><strong>Usage</strong>: <a href="Test-explorer.html">Test Explorer</a> · <a href="Editor-integration.html">Editor Integration</a> · <a href="Coverage.html">Coverage</a> · <a href="SQL-scripts.html">SQL Scripts</a> · <a href="Reporters.html">Reporters</a></li>
+<li><strong>Advanced</strong>: <a href="Oracle-direct-execution.html">Direct Oracle Execution</a> · <a href="Debugger.html">PL/SQL Debugger</a> · <a href="Connection-profiles.html">Connection Profiles</a> · <a href="Diagnostics-and-quick-fix.html">Diagnostics and Quick-fix</a> · <a href="Tree-organization.html">Tree Organization</a></li>
+<li><strong>Reference</strong>: <a href="Configuration.html">Settings</a> · <a href="Commands.html">Commands</a> · <a href="Internationalization.html">Internationalization</a> · <a href="Database-requirements.html">Database Requirements</a></li>
+<li><strong>Development</strong>: <a href="Architecture.html">Architecture</a> · <a href="Contributing.html">Contributing</a> · <a href="Tests.html">Tests</a> · <a href="PRDs.html">PRDs and Roadmap</a></li>
+<li><strong>Help</strong>: <a href="Troubleshooting.html">Troubleshooting</a> · <a href="FAQ.html">FAQ</a></li>
+</ul>
+<h2 id="links">Links</h2>
+<ul>
+<li><a href="https://github.com/thepaneb/vscode-utplsql">Repository</a></li>
+<li><a href="https://marketplace.visualstudio.com/items?itemName=paneb.vscode-utplsql">Marketplace</a></li>
+<li><a href="https://github.com/utPLSQL/utPLSQL">utPLSQL Framework</a></li>
+</ul>
+<h2 id="disclaimer">Disclaimer</h2>
+<blockquote>
+<p>[!WARNING]
+<strong>This is an independent community project.</strong> It is <strong>not affiliated with,
+endorsed by, or sponsored by</strong> the utPLSQL framework team or Oracle
+Corporation. <strong>utPLSQL</strong> and <strong>Oracle</strong> are trademarks of their respective
+owners.</p>
+</blockquote>
+</main>
+  </div>
+  <footer class="foot">Generated from the project vault · <a href="../">home</a></footer>
+</body>
+</html>

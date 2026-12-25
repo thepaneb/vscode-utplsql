@@ -124,6 +124,66 @@ test('PRD-101: setting desligado preserva o pool', async () => {
   assert.deepStrictEqual(pool.closed, []);
 });
 
+test('PRD-101: mudança da setting durante atividade usa o config fresco', async () => {
+  __setConfigValue('oraclePoolCloseAfterRun', true);
+  const { db, pool } = makeFakeDb();
+  const cfg = readConfig();
+  await ensurePool(db as never, CONN, cfg);
+
+  const activity = beginOracleActivity(cfg);
+  __setConfigValue('oraclePoolCloseAfterRun', false);
+  await activity.end();
+
+  assert.deepStrictEqual(pool.closed, []);
+});
+
+test('PRD-101: ensurePool espera o close do pool ocioso antes de criar outro', async () => {
+  __setConfigValue('oraclePoolCloseAfterRun', true);
+  const events: string[] = [];
+  let releaseClose: (() => void) | undefined;
+  const pool1 = {
+    connectionsInUse: 0,
+    closed: [] as number[],
+    async close(drainTime: number) {
+      events.push('close-start');
+      await new Promise<void>((resolve) => {
+        releaseClose = resolve;
+      });
+      this.closed.push(drainTime);
+      events.push('close-end');
+    },
+  };
+  const pool2 = {
+    connectionsInUse: 0,
+    closed: [] as number[],
+    async close(drainTime: number) {
+      this.closed.push(drainTime);
+    },
+  };
+  const db = {
+    created: [] as unknown[],
+    async createPool(attrs: unknown) {
+      db.created.push(attrs);
+      events.push(`create-${db.created.length}`);
+      return db.created.length === 1 ? pool1 : pool2;
+    },
+  };
+
+  const cfg = readConfig();
+  await ensurePool(db as never, CONN, cfg);
+  const closing = closeIdleOraclePool();
+  __setConfigValue('oraclePoolCloseAfterRun', false);
+  const creating = ensurePool(db as never, CONN, readConfig());
+  await Promise.resolve();
+  assert.strictEqual(db.created.length, 1, 'não pode criar outro pool antes do close terminar');
+
+  releaseClose?.();
+  await closing;
+  const pool = await creating;
+  assert.strictEqual(pool, pool2);
+  assert.deepStrictEqual(events, ['create-1', 'close-start', 'close-end', 'create-2']);
+});
+
 test('PRD-101: remove do cache antes do close (novo ensurePool recria)', async () => {
   __setConfigValue('oraclePoolCloseAfterRun', true);
   const { db, pool } = makeFakeDb();

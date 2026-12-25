@@ -1,7 +1,7 @@
 ---
 tipo: moc
 status: ativo
-verificado: 2026-09-23
+verificado: 2026-12-04
 modulo: testes
 tags: [moc, testes, tdd]
 ---
@@ -42,7 +42,7 @@ node --test --test-name-pattern "duração" out/test/unit/**/*.test.js
 ## Cobertura TS (c8)
 
 - `.c8rc` exclui `out/test/**`. Source maps mapeiam `out/*.js` → `src/*.ts`.
-- Thresholds (global, sem `per-file`): 97% lines/statements, 93% branches, 97%
+- Thresholds (global, sem `per-file`): 97% lines/statements, 94% branches, 98%
   functions. O Codecov (`codecov.yml`) acompanha o alvo de projeto (97%).
 
 ## Dependências

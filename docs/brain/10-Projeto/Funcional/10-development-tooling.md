@@ -4,8 +4,8 @@ status: ativo
 numero: 10
 titulo: "10 — Development Tooling"
 publicar: docs/functional/10-development-tooling.md
-verificado: 2026-10-21
-regras: ["BR-SITE-001", "BR-QUAL-001", "BR-QUAL-002", "BR-DEP-001", "BR-PKG-001", "BR-PLAT-005", "BR-QUAL-004", "BR-CONN-021", "BR-CONN-024", "BR-TEST-004", "BR-TEST-005", "BR-DOC-003", "BR-PKG-002"]
+verificado: 2026-12-04
+regras: ["BR-SITE-001", "BR-QUAL-001", "BR-QUAL-002", "BR-DEP-001", "BR-PKG-001", "BR-PLAT-005", "BR-QUAL-004", "BR-CONN-021", "BR-CONN-024", "BR-TEST-004", "BR-TEST-005", "BR-TEST-006", "BR-TEST-007", "BR-DOC-003", "BR-PKG-002"]
 implementacao: ["scripts/brain.cjs", "scripts/brain-build.cjs", "scripts/brain-rules.cjs", "scripts/brain-gaps.cjs", "scripts/docs-check.cjs", "scripts/docs-fidelity.cjs", "scripts/version-check.cjs", "scripts/run-tests.cjs", "scripts/test-setup.cjs", "scripts/sync-prds.cjs", "scripts/create-pr.cjs", "scripts/create-release.cjs", "scripts/publish.cjs", "scripts/vsce.cjs", "scripts/package-target.cjs", "scripts/gen-icon.cjs", "scripts/gen-diagrams.cjs", "scripts/gen-social-preview.cjs", "scripts/obsidian-mcp.py", "scripts/db-matrix/bootstrap.sh", "scripts/db-matrix/wait-ready.sh", "scripts/db-matrix/parse-version.cjs", "scripts/marketplace-images.cjs"]
 testes: ["src/test/unit/brainBuild.test.ts", "src/test/unit/brainRules.test.ts", "src/test/unit/brainScripts.test.ts", "src/test/unit/docsFidelity.test.ts", "src/test/unit/docsFidelityNls.test.ts", "src/test/unit/packageTarget.test.ts", "src/test/unit/vsixIgnore.test.ts"]
 relacionado: ["[[NFR-007 - Cobertura de testes TypeScript]]", "[[PAT-001 - Módulos puros vs dependentes de vscode]]", "[[PAT-007 - Stub de vscode em duas camadas]]", "[[ADR-006 - Modulos puros vs dependentes de vscode]]"]
@@ -17,6 +17,15 @@ tags: [funcional]
 
 Ferramentas e infraestrutura de desenvolvimento do projeto.
 
+<!-- prd:PRD-116 --> <!-- prd:PRD-117 -->
+
+Módulos puros com lógica têm teste unitário direto (bordas de annotation,
+charset e forma dos catálogos); módulos type-only, como `src/types.ts`, são
+isentos com a justificativa registrada no próprio arquivo. O parser de scripts
+(`splitScript`) tem uma camada de propriedades com seed fixa, cobrindo
+totalidade, round-trip, fronteiras de literal/comentário e CRLF.
+
+
 O gate `npm run marketplace:check` (`scripts/marketplace-images.cjs`) valida o manifesto/dimensões/tamanhos das imagens do Marketplace (PRD-147).
 
 ## Scripts npm
@@ -24,12 +33,12 @@ O gate `npm run marketplace:check` (`scripts/marketplace-images.cjs`) valida o m
 | Script | Descrição |
 |---|---|
 | `npm install` | Instala dependências (inclui `oracledb` em `dependencies`) |
-| `npm run compile` | `tsc -p ./` → compila para `out/` |
-| `npm run typecheck` | `tsc -p ./ --noEmit` (usado no CI) |
-| `npm run watch` | Compilação incremental |
-| `npm run lint` | `biome check src/` |
-| `npm run lint:fix` | `biome check --write src/` |
-| `npm run format` | `biome format --write src/` |
+| `npm run compile` | `tsc -p ./ && tsc -p tsconfig.test.json` → compila para `out/` |
+| `npm run typecheck` | `tsc -p ./ --noEmit && tsc -p tsconfig.test.json --noEmit` (usado no CI) |
+| `npm run watch` | `tsc -watch -p tsconfig.test.json` (incremental) |
+| `npm run lint` | `biome check .` |
+| `npm run lint:fix` | `biome check --write .` |
+| `npm run format` | `biome format --write .` |
 | `npm test` | = `test:unit` |
 | `npm run test:unit` | `pretest:unit` (compile + lint) → `node scripts/run-tests.cjs` |
 | `npm run test:coverage` | `compile` → `c8 node --experimental-test-module-mocks --require ./scripts/test-setup.cjs --test out/test/unit/**/*.test.js` |
@@ -104,12 +113,12 @@ extensão normalmente.
 
 ```json
 {
-  "exclude": ["out/test/**", "src/test/**"],
+  "exclude": ["out/test/**", "src/test/**", "scripts/brain-gaps.cjs", "scripts/docs-check.cjs", "scripts/version-check.cjs"],
   "reporter": ["text", "lcov", "html"],
   "check-coverage": true,
   "lines": 97,
-  "branches": 93,
-  "functions": 97,
+  "branches": 94,
+  "functions": 98,
   "statements": 97
 }
 ```
@@ -138,10 +147,10 @@ extensão normalmente.
 
 | Metrics | Threshold | Current |
 |---|---|---|
-| Lines | 97% | 97.98% |
-| Branches | 93% | 93.78% |
-| Functions | 97% | 97.77% |
-| Statements | 97% | 97.98% |
+| Lines | 97% | 98.2% |
+| Branches | 94% | 94.0% |
+| Functions | 98% | 98.1% |
+| Statements | 97% | 98.2% |
 
 ## Testes unitários
 
@@ -149,7 +158,7 @@ extensão normalmente.
 
 ```
 src/test/
-├── unit/                       (109 arquivos .test.ts + setup.ts)
+├── unit/                       (125 arquivos .test.ts + setup.ts)
 │   ├── cobertura / codelens / config / connectionProfiles / coverage
 │   ├── dbSourceProvider / dbmsDebug / debounce / debugger / decorations
 │   ├── discovery / i18n / junit / logger / matching / oracleClient / oracleRunner
@@ -347,7 +356,7 @@ Requer Node 24+ local (`engines.node >=24`, PRD-127/47).
 ## Conexões
 
 <!-- brain:auto:start:conexoes -->
-- 📐 Regras: [[BR-SITE-001 - Landing page gerada de site e publicada no GitHub Pages, sem noindex|BR-SITE-001]] · [[BR-QUAL-001 - Thresholds de cobertura (c8) sao globais e bloqueiam o CI|BR-QUAL-001]] · [[BR-QUAL-002 - Formatacao e lint do codigo sao do Biome|BR-QUAL-002]] · [[BR-DEP-001 - Runtime deps em dependencies e nota DEP- para cada dep direta|BR-DEP-001]] · [[BR-PKG-001 - VSIX nao inclui fontes, scripts nem segredos|BR-PKG-001]] · [[BR-PLAT-005 - Bundle de producao e ESM e os testes continuam CJS|BR-PLAT-005]] · [[BR-QUAL-004 - executeRunOracle e orquestrador e as etapas sao funcoes testaveis|BR-QUAL-004]] · [[BR-CONN-021 - Major do driver Oracle so entra com matriz e packaging validados|BR-CONN-021]] · [[BR-CONN-024 - Abort em thick descarta conexoes e pool quebrados|BR-CONN-024]] · [[BR-TEST-004 - Fixture de privilegio e sessao usa usuario restrito e skip quando ausente|BR-TEST-004]] · [[BR-TEST-005 - Harness de perf usa fixture por seed e fica fora do caminho critico|BR-TEST-005]] · [[BR-DOC-003 - Marketplace usa MARKETPLACE.md gerado e README do GitHub segue como referencia|BR-DOC-003]] · [[BR-PKG-002 - VSIX publica apenas o README do Marketplace|BR-PKG-002]]
+- 📐 Regras: [[BR-SITE-001 - Landing page gerada de site e publicada no GitHub Pages, sem noindex|BR-SITE-001]] · [[BR-QUAL-001 - Thresholds de cobertura (c8) sao globais e bloqueiam o CI|BR-QUAL-001]] · [[BR-QUAL-002 - Formatacao e lint do codigo sao do Biome|BR-QUAL-002]] · [[BR-DEP-001 - Runtime deps em dependencies e nota DEP- para cada dep direta|BR-DEP-001]] · [[BR-PKG-001 - VSIX nao inclui fontes, scripts nem segredos|BR-PKG-001]] · [[BR-PLAT-005 - Bundle de producao e ESM e os testes continuam CJS|BR-PLAT-005]] · [[BR-QUAL-004 - executeRunOracle e orquestrador e as etapas sao funcoes testaveis|BR-QUAL-004]] · [[BR-CONN-021 - Major do driver Oracle so entra com matriz e packaging validados|BR-CONN-021]] · [[BR-CONN-024 - Abort em thick descarta conexoes e pool quebrados|BR-CONN-024]] · [[BR-TEST-004 - Fixture de privilegio e sessao usa usuario restrito e skip quando ausente|BR-TEST-004]] · [[BR-TEST-005 - Harness de perf usa fixture por seed e fica fora do caminho critico|BR-TEST-005]] · [[BR-TEST-006 - Modulos puros tem teste direto e isencoes sao documentadas|BR-TEST-006]] · [[BR-TEST-007 - O parser de scripts e validado por testes de propriedade|BR-TEST-007]] · [[BR-DOC-003 - Marketplace usa MARKETPLACE.md gerado e README do GitHub segue como referencia|BR-DOC-003]] · [[BR-PKG-002 - VSIX publica apenas o README do Marketplace|BR-PKG-002]]
 - 🧩 Código: [[COD - brain.cjs]] · [[COD - brain-build.cjs]] · [[COD - brain-rules.cjs]] · [[COD - brain-gaps.cjs]] · [[COD - docs-check.cjs]] · [[COD - docs-fidelity.cjs]] · [[COD - version-check.cjs]] · [[COD - run-tests.cjs]] · [[COD - test-setup.cjs]] · [[COD - sync-prds.cjs]] · [[COD - create-pr.cjs]] · [[COD - create-release.cjs]] · [[COD - publish.cjs]] · [[COD - vsce.cjs]] · [[COD - package-target.cjs]] · [[COD - gen-icon.cjs]] · [[COD - gen-diagrams.cjs]] · [[COD - gen-social-preview.cjs]] · [[COD - obsidian-mcp.py]] · [[COD - bootstrap.sh]] · [[COD - wait-ready.sh]] · [[COD - parse-version.cjs]] · [[COD - marketplace-images.cjs]]
 - 🧪 Testes: [[TST - brainBuild.test.ts]] · [[TST - brainRules.test.ts]] · [[TST - brainScripts.test.ts]] · [[TST - docsFidelity.test.ts]] · [[TST - docsFidelityNls.test.ts]] · [[TST - packageTarget.test.ts]] · [[TST - vsixIgnore.test.ts]]
 - 🔗 [[NFR-007 - Cobertura de testes TypeScript]] · [[PAT-001 - Módulos puros vs dependentes de vscode]] · [[PAT-007 - Stub de vscode em duas camadas]] · [[ADR-006 - Modulos puros vs dependentes de vscode]]

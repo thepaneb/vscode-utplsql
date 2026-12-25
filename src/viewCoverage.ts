@@ -3,8 +3,10 @@ import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { getExtensionLocale, readConfig } from './config';
 import { t } from './i18n';
+import { logger } from './logger';
 import { beginOracleActivity, ensurePool, parseConnString } from './oracleRunner';
 import { isInside, isReallyInside } from './pathContainment';
+import { redactConnection } from './redact';
 import type { TestStateManager } from './state';
 
 export interface ViewFile {
@@ -20,9 +22,13 @@ function escapeRegExp(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-function hasWord(text: string, word: string): boolean {
-  const e = escapeRegExp(word);
-  return new RegExp(`(?:^|[^A-Z0-9_])${e}(?:[^A-Z0-9_]|$)`).test(text);
+/** Nome sem metacaracteres: pode ser comparado por token (`[A-Z0-9_]+`). */
+function isSimpleName(name: string): boolean {
+  return /^[A-Z0-9_]+$/.test(name);
+}
+
+function wordPattern(name: string): RegExp {
+  return new RegExp(`(?:^|[^A-Z0-9_])${escapeRegExp(name)}(?:[^A-Z0-9_]|$)`);
 }
 
 /**
@@ -31,9 +37,19 @@ function hasWord(text: string, word: string): boolean {
  */
 export function matchExecutedViews(sqlTexts: string[], viewFiles: ViewFile[]): boolean[] {
   const normalized = sqlTexts.map((s) => s.toUpperCase());
+  // Nomes simples viram tokens uma única vez; nomes com metacaracteres usam um
+  // RegExp pré-compilado por nome (nunca por par view × SQL).
+  const tokenSets = normalized.map((text) => new Set(text.match(/[A-Z0-9_]+/g) ?? []));
+  const patterns = new Map<string, RegExp>();
   return viewFiles.map((vf) => {
     const name = viewNameFromPath(vf.uri.fsPath);
-    return normalized.some((t) => hasWord(t, name));
+    if (isSimpleName(name)) return tokenSets.some((tokens) => tokens.has(name));
+    let pattern = patterns.get(name);
+    if (!pattern) {
+      pattern = wordPattern(name);
+      patterns.set(name, pattern);
+    }
+    return normalized.some((text) => pattern.test(text));
   });
 }
 
@@ -44,6 +60,7 @@ function walk(dir: string, ext: string, acc: string[]): void {
     // ANTES de segui-los (um link dentro de `views/` poderia apontar para fora).
     entries = fs.readdirSync(dir, { withFileTypes: true });
   } catch {
+    // Diretório inacessível: não há views a cobrir nesta raiz.
     return;
   }
   for (const entry of entries) {
@@ -75,6 +92,8 @@ async function loadOracledb(): Promise<LoadedOracledb | undefined> {
     const mod = await import('oracledb');
     return ((mod as Record<string, unknown>).default as LoadedOracledb) ?? (mod as LoadedOracledb);
   } catch {
+    // Driver ausente: a cobertura de views é opcional e fica desligada.
+    logger.debug('viewCoverage: oracledb indisponível');
     return undefined;
   }
 }
@@ -126,7 +145,10 @@ async function applySqlCoverageCore(
     conn = pool
       ? await pool.getConnection()
       : await oracledb.getConnection(parseConnString(connection));
-  } catch {
+  } catch (e) {
+    logger.debug('viewCoverage: falha ao conectar', {
+      error: redactConnection(e instanceof Error ? e.message : String(e), connection),
+    });
     return;
   }
 
@@ -144,6 +166,7 @@ async function applySqlCoverageCore(
       );
       rows = result.rows ?? [];
     } catch {
+      // Sem acesso a V$SQL: avisa no output do run e mantém a cobertura atual.
       run.appendOutput(`${t(getExtensionLocale(), 'viewCoverage.vsqlDenied')}\r\n`);
       return;
     }
@@ -175,7 +198,8 @@ async function applySqlCoverageCore(
     const executed = matchExecutedViews(sqlTexts, viewFiles);
 
     for (let i = 0; i < viewFiles.length; i++) {
-      const uri = viewFiles[i].uri;
+      const viewFile = viewFiles[i]!;
+      const uri = viewFile.uri;
       const lines = readLines(uri.fsPath);
       if (lines.length === 0) continue;
       const details: vscode.FileCoverageDetail[] = lines.map(
@@ -198,6 +222,7 @@ function readLines(filePath: string): string[] {
     const text = fs.readFileSync(filePath, 'utf-8');
     return text.split(/\r?\n/);
   } catch {
+    // Arquivo removido/ilegível desde a descoberta: ignora esta view.
     return [];
   }
 }

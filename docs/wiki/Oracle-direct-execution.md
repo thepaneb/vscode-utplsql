@@ -13,7 +13,8 @@ without waiting for the entire batch.
 
 1. The extension opens **two Oracle connections** via `node-oracledb` (thin driver by default; optional thick driver for NNE — see below).
 2. **conn1** executes `ut_runner.run(a_paths => ..., a_reporters => ...)` — blocking.
-3. **conn2** polls the `UT_OUTPUT_BUFFER_TMP` table every 200ms.
+3. **conn2** polls the `UT_OUTPUT_BUFFER_TMP` table with an immediate first query
+   and adaptive backoff (50→100→200→400→500 ms; resets on new text).
 4. Documentation lines (text) are displayed in real time in the Output.
 5. XML lines (JUnit) are accumulated and parsed at the end with `parseJUnit()`.
 6. Coverage is extracted from the same buffer (tag `<coverage` in the XML).

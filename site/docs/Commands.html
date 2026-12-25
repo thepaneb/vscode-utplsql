@@ -1,0 +1,406 @@
+<!doctype html>
+<!-- GENERATED FROM docs/wiki — DO NOT EDIT -->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Commands — utPLSQL Test Runner</title>
+  <meta name="description" content="All extension commands available in the command palette (Ctrl+Shift+P), prefixed with utPLSQL:." />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://thepaneb.github.io/vscode-utplsql/docs/Commands.html" />
+  <link rel="icon" href="../favicon.png" sizes="128x128" type="image/png" />
+  <link rel="stylesheet" href="docs.css" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="../">utPLSQL Test Runner</a>
+    <a class="muted" href="https://github.com/thepaneb/vscode-utplsql">GitHub</a>
+  </header>
+  <div class="shell">
+    <aside class="nav"><p><a href="index.html">Documentation home</a></p><ul>
+<li><strong>Getting Started</strong>
+<ul>
+<li><a href="Installation-and-requirements.html">Installation and Requirements</a></li>
+<li><a href="Connection.html">Connection Setup</a></li>
+</ul>
+</li>
+<li><strong>Usage</strong>
+<ul>
+<li><a href="Quick-start.html">Quick Start Guide</a></li>
+<li><a href="Test-explorer.html">Test Explorer</a></li>
+<li><a href="Editor-integration.html">Editor Integration</a></li>
+<li><a href="Coverage.html">Code Coverage</a></li>
+<li><a href="SQL-scripts.html">SQL Scripts</a></li>
+<li><a href="Reporters.html">Custom Reporters</a></li>
+</ul>
+</li>
+<li><strong>Advanced Tools</strong>
+<ul>
+<li><a href="Oracle-direct-execution.html">Direct Oracle Execution</a></li>
+<li><a href="Debugger.html">PL/SQL Debugger</a></li>
+<li><a href="Connection-profiles.html">Connection Profiles</a></li>
+<li><a href="Diagnostics-and-quick-fix.html">Diagnostics and Quick-fix</a></li>
+<li><a href="Tree-organization.html">Tree Organization</a></li>
+</ul>
+</li>
+<li><strong>Reference</strong>
+<ul>
+<li><a href="Configuration.html">Settings</a></li>
+<li><a href="Configuration-examples.html">Configuration Examples</a></li>
+<li><a href="Commands.html">Commands</a></li>
+<li><a href="Internationalization.html">Internationalization (i18n)</a></li>
+<li><a href="Database-requirements.html">Database Requirements (Grants)</a></li>
+</ul>
+</li>
+<li><strong>Development</strong>
+<ul>
+<li><a href="Architecture.html">Architecture</a></li>
+<li><a href="Knowledge-base.html">Knowledge base</a></li>
+<li><a href="Contributing.html">Contributing</a></li>
+<li><a href="Tests.html">Tests</a></li>
+<li><a href="PRDs.html">PRDs and Roadmap</a></li>
+</ul>
+</li>
+<li><strong>Help</strong>
+<ul>
+<li><a href="Troubleshooting.html">Troubleshooting</a></li>
+<li><a href="FAQ.html">FAQ</a></li>
+</ul>
+</li>
+</ul>
+</aside>
+    <main class="doc"><!-- GENERATED FROM docs/brain/70-Wiki/Commands.md — DO NOT EDIT -->
+<h1 id="commands">Commands</h1>
+<p>All extension commands available in the command palette (<code>Ctrl+Shift+P</code>),
+prefixed with <code>utPLSQL:</code>.</p>
+<p><img src="images/palette-commands.png" alt=""></p>
+<h2 id="full-list">Full list</h2>
+<!-- brain:auto:start:commands -->
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>ID</th>
+<th>Description</th>
+<th>UI shortcut</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Show Test Explorer</code></td>
+<td><code>utplsql.showTestExplorer</code></td>
+<td>Focuses the Testing view</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>Run test (CodeLens)</code></td>
+<td><code>utplsql.runLens</code></td>
+<td>Internal — triggered by CodeLens buttons</td>
+<td>▶ button over <code>%suite</code>/<code>%test</code></td>
+</tr>
+<tr>
+<td><code>Refresh tests</code></td>
+<td><code>utplsql.refresh</code></td>
+<td>Forces rediscovery of <code>.pks</code> files</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>Run all tests</code></td>
+<td><code>utplsql.runAll</code></td>
+<td>Runs all suites in the workspace</td>
+<td>▶ button in Testing view</td>
+</tr>
+<tr>
+<td><code>utPLSQL: Run tests in this file</code></td>
+<td><code>utplsql.runFile</code></td>
+<td>Runs suites from the active <code>.pks</code>/<code>.pkb</code></td>
+<td>Right-click → file</td>
+</tr>
+<tr>
+<td><code>utPLSQL: Run tests in this file (with coverage)</code></td>
+<td><code>utplsql.runFileCoverage</code></td>
+<td>Same, with coverage profile</td>
+<td>Right-click → file</td>
+</tr>
+<tr>
+<td><code>utPLSQL: Run tests in this folder</code></td>
+<td><code>utplsql.runFolder</code></td>
+<td>Runs suites from the selected folder</td>
+<td>Right-click → folder</td>
+</tr>
+<tr>
+<td><code>utPLSQL: Run tests in this folder (with coverage)</code></td>
+<td><code>utplsql.runFolderCoverage</code></td>
+<td>Same, with coverage profile</td>
+<td>Right-click → folder</td>
+</tr>
+<tr>
+<td><code>Cancel run</code></td>
+<td><code>utplsql.cancelRun</code></td>
+<td>Stops the current execution</td>
+<td><code>Escape</code></td>
+</tr>
+<tr>
+<td><code>Clear session connection</code></td>
+<td><code>utplsql.clearConnection</code></td>
+<td>Removes connection from cache</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>Show utPLSQL info</code></td>
+<td><code>utplsql.showInfo</code></td>
+<td>API/DB versions</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>Select additional reporter...</code></td>
+<td><code>utplsql.selectReporter</code></td>
+<td>QuickPick with database reporters</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>utPLSQL: Rerun Last</code></td>
+<td><code>utplsql.rerunLast</code></td>
+<td>Repeats the last run</td>
+<td><code>Ctrl+Shift+U L</code></td>
+</tr>
+<tr>
+<td><code>utPLSQL: Run Test at Cursor</code></td>
+<td><code>utplsql.runAtCursor</code></td>
+<td>Runs the test under the cursor</td>
+<td><code>Ctrl+Shift+U U</code></td>
+</tr>
+<tr>
+<td><code>utPLSQL: Run Failed Tests</code></td>
+<td><code>utplsql.runFailed</code></td>
+<td>Re-runs only failed tests</td>
+<td><code>Ctrl+Shift+U X</code></td>
+</tr>
+<tr>
+<td><code>utPLSQL: Toggle Coverage</code></td>
+<td><code>utplsql.toggleCoverage</code></td>
+<td>Toggles the session coverage mode used by run commands without explicit coverage</td>
+<td>Click on the status bar item</td>
+</tr>
+<tr>
+<td><code>utPLSQL: Run Tests by Tag...</code></td>
+<td><code>utplsql.runByTag</code></td>
+<td>Multi-select QuickPick of discovered <code>%tags</code>; a <code>!tag</code> entry excludes it</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>Configure connection</code></td>
+<td><code>utplsql.configureConnection</code></td>
+<td>Opens settings at <code>utplsql.connection</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>Copy coverage grants to clipboard</code></td>
+<td><code>utplsql.copyGrantsToClipboard</code></td>
+<td>Copies SQL grants to clipboard</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>Validate setup</code></td>
+<td><code>utplsql.validateSetup</code></td>
+<td>Runs full setup validation (including UT3 installation integrity)</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>Switch Connection Profile...</code></td>
+<td><code>utplsql.switchProfile</code></td>
+<td>QuickPick to switch the active connection profile</td>
+<td>Click on status bar</td>
+</tr>
+<tr>
+<td><code>New Connection Profile...</code></td>
+<td><code>utplsql.newProfile</code></td>
+<td>Creates a new connection profile</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>Manage Connection Profiles</code></td>
+<td><code>utplsql.manageProfiles</code></td>
+<td>Opens saved connection profiles</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>utPLSQL: Set wallet password</code></td>
+<td><code>utplsql.setWalletPassword</code></td>
+<td>Sets or clears the active profile's Oracle Cloud wallet password (stored in SecretStorage)</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>utPLSQL: Run with Reporter (Export)</code></td>
+<td><code>utplsql.runWithReporter</code></td>
+<td>Runs the selection with a chosen database reporter and writes the output to a dedicated Output channel or a file (<code>utplsql.reporter.*</code> settings)</td>
+<td>Test Explorer item context menu</td>
+</tr>
+<tr>
+<td><code>Import SQL Developer Connections</code></td>
+<td><code>utplsql.importSqlDevConnections</code></td>
+<td>Imports SQL Developer connections as profiles</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>Debug Test (PL/SQL)</code></td>
+<td><code>utplsql.debugTest</code></td>
+<td>Starts debugging a test via DBMS_DEBUG (<code>utplsql</code> Debug Adapter)</td>
+<td>Editor context menu (<code>.pks</code>/<code>.pkb</code>)</td>
+</tr>
+<tr>
+<td><code>utPLSQL: Debug Test at Cursor</code></td>
+<td><code>utplsql.debugAtCursor</code></td>
+<td>Starts a debug session of the <code>%test</code>/<code>%suite</code> under the cursor</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>utPLSQL: Debug Failed Tests</code></td>
+<td><code>utplsql.debugFailed</code></td>
+<td>Starts a debug session of the tests that failed in the last run (QuickPick when several)</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>utPLSQL: Debug Last Run</code></td>
+<td><code>utplsql.debugLast</code></td>
+<td>Starts a debug session of the last run</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>utPLSQL: Compile for Debug</code></td>
+<td><code>utplsql.compileForDebug</code></td>
+<td>Compiles the selected file/folder object with debug information (<code>ALTER … COMPILE DEBUG PLSQL_OPTIMIZE_LEVEL = 1</code>)</td>
+<td>Editor/Explorer context menu</td>
+</tr>
+<tr>
+<td><code>utPLSQL: Rebuild Annotation Cache</code></td>
+<td><code>utplsql.rebuildAnnotations</code></td>
+<td>Rebuilds the utPLSQL annotation cache in the database (<code>ut_runner.rebuild_annotation_cache</code>) and refreshes the tree</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>utPLSQL: Run script</code></td>
+<td><code>utplsql.runScript</code></td>
+<td>Runs the script open in the editor against a profile (connection QuickPick)</td>
+<td>Right-click → <code>.sql</code>/<code>.pks</code>/<code>.pkb</code>/<code>.fnc</code>/<code>.prc</code>/<code>.trg</code> file</td>
+</tr>
+<tr>
+<td><code>utPLSQL: Run script file</code></td>
+<td><code>utplsql.runScriptFile</code></td>
+<td>Runs an Explorer script file (decoded with the profile <code>charset</code>)</td>
+<td>Right-click → file</td>
+</tr>
+<tr>
+<td><code>utPLSQL: Run script folder</code></td>
+<td><code>utplsql.runScriptFolder</code></td>
+<td>Runs the folder scripts in alphabetical order (<code>utplsql.scriptRunner.filePattern</code> filter)</td>
+<td>Right-click → folder</td>
+</tr>
+<tr>
+<td><code>utPLSQL: Generate test suite…</code></td>
+<td><code>utplsql.generateTestSuite</code></td>
+<td>Generates <code>ut_&lt;package&gt;.pks</code> from a <code>.pks</code>/<code>.pkb</code> or a database object — one <code>%test</code> per routine, with the <code>utplsql.generate.*</code> settings</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>utPLSQL: Run Related Tests</code></td>
+<td><code>utplsql.runRelated</code></td>
+<td>Runs the suites related to the active production file, by the <code>ut_&lt;object&gt;</code> naming convention</td>
+<td>Right-click → file</td>
+</tr>
+</tbody>
+</table>
+<!-- brain:auto:end -->
+<blockquote>
+<p><strong>Recompile UT3</strong> does not appear in the palette — it is an internal quick-fix of
+the &quot;utPLSQL Setup&quot; diagnostic (<code>UTPLSQL_INVALID_OBJECTS</code>).</p>
+</blockquote>
+<h2 id="context-menu">Context menu</h2>
+<p>Execution commands also appear in the context menu:</p>
+<ul>
+<li><strong>Right-click on a file</strong> <code>.pks</code>/<code>.pkb</code> → runs the suites in that file</li>
+<li><strong>Right-click on a folder</strong> → runs the suites in all <code>.pks</code> files inside it</li>
+<li><strong>Right-click on a file</strong> <code>.sql</code>/<code>.pks</code>/<code>.pkb</code>/<code>.fnc</code>/<code>.prc</code>/<code>.trg</code> → runs the script against a connection profile (output in the &quot;utPLSQL Script&quot; OutputChannel)</li>
+<li><strong>Right-click on a folder</strong> → runs the folder scripts in alphabetical order</li>
+</ul>
+<blockquote>
+<p>SQL*Plus client directives (<code>PROMPT</code>, <code>SHOW ERRORS</code>, <code>SET</code>, <code>SPOOL</code>, <code>@file</code>, …)
+at the start of a statement are ignored (not sent to Oracle). <code>SET</code> is skipped
+only when it starts a statement, so <code>UPDATE … SET …</code> keeps working.</p>
+</blockquote>
+<p><img src="images/context-menu-folder.png" alt=""></p>
+<h2 id="keyboard-shortcuts">Keyboard shortcuts</h2>
+<p>All shortcuts use the prefix <code>Ctrl+Shift+U</code> (<code>Cmd+Shift+U</code> on Mac):</p>
+<table>
+<thead>
+<tr>
+<th>Shortcut</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Ctrl+Shift+U R</code></td>
+<td>Run all tests</td>
+</tr>
+<tr>
+<td><code>Ctrl+Shift+U T</code></td>
+<td>Run tests in file</td>
+</tr>
+<tr>
+<td><code>Ctrl+Shift+U Shift+T</code></td>
+<td>Run tests in file with coverage</td>
+</tr>
+<tr>
+<td><code>Ctrl+Shift+U F</code></td>
+<td>Refresh tests</td>
+</tr>
+<tr>
+<td><code>Ctrl+Shift+U I</code></td>
+<td>Show utPLSQL info</td>
+</tr>
+<tr>
+<td><code>Ctrl+Shift+U C</code></td>
+<td>Clear session connection</td>
+</tr>
+<tr>
+<td><code>Ctrl+Shift+U L</code></td>
+<td>Rerun last</td>
+</tr>
+<tr>
+<td><code>Ctrl+Shift+U U</code></td>
+<td>Run at cursor</td>
+</tr>
+<tr>
+<td><code>Ctrl+Shift+U X</code></td>
+<td>Run failed only</td>
+</tr>
+<tr>
+<td><code>Ctrl+Shift+U Shift+C</code></td>
+<td>Toggle coverage</td>
+</tr>
+<tr>
+<td><code>Ctrl+Shift+U Shift+R</code></td>
+<td>Run related tests</td>
+</tr>
+<tr>
+<td><code>Ctrl+Shift+U D</code></td>
+<td>Debug at cursor</td>
+</tr>
+<tr>
+<td><code>Ctrl+Shift+U Shift+D</code></td>
+<td>Debug failed tests</td>
+</tr>
+<tr>
+<td><code>Escape</code></td>
+<td>Cancel run</td>
+</tr>
+</tbody>
+</table>
+<p>To customize, go to File → Preferences → Keyboard Shortcuts and search for <code>utplsql</code>.</p>
+<p><img src="images/keyboard-shortcuts.png" alt=""></p>
+</main>
+  </div>
+  <footer class="foot">Generated from the project vault · <a href="../">home</a></footer>
+</body>
+</html>

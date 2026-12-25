@@ -1,6 +1,6 @@
 ---
 name: oracle-nodejs
-description: node-oracledb best practices — connection pooling, bind variables, PL/SQL calls, streaming, LOB handling. Use when working with oracleRunner.ts or any node-oracledb code in this project.
+description: node-oracledb best practices - connection pooling, bind variables, PL/SQL calls, streaming, LOB handling. Use when working with oracleRunner.ts/oraclePool.ts or any node-oracledb code in this project.
 compatibility: opencode
 ---
 
@@ -11,7 +11,7 @@ compatibility: opencode
 **Always use connection pooling for applications, not raw connections.**
 
 ```js
-// Pool is created lazily on the first run (ensurePool in oracleRunner.ts)
+// Pool is created lazily on the first run (ensurePool in oraclePool.ts)
 await oracledb.createPool({
   user:          'hr',
   password:      'password',

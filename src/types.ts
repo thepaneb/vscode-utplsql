@@ -1,3 +1,4 @@
+// Módulo type-only (PRD-116 RNF3): sem comportamento de runtime; isento de teste direto.
 import type * as vscode from 'vscode';
 
 export type ItemMeta =

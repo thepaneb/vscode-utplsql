@@ -4,7 +4,7 @@ status: ativo
 titulo: "_Sidebar"
 publicar: docs/wiki/_Sidebar.md
 origem: ["MOC - Documentacao"]
-verificado: 2026-09-23
+verificado: 2026-12-04
 tags: [wiki]
 ---
 
@@ -32,6 +32,7 @@ tags: [wiki]
   - [[Database-requirements|Database Requirements (Grants)]]
 - **Development**
   - [[Architecture]]
+  - [[Knowledge-base|Knowledge base]]
   - [[Contributing]]
   - [[Tests]]
   - [[PRDs|PRDs and Roadmap]]

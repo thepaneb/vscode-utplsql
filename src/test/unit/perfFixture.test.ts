@@ -10,7 +10,7 @@ import {
 } from '../perf/perfFixture';
 
 test('perfPackageName: prefixo e zero-padding determinísticos', () => {
-  assert.strictEqual(perfPackageName(1), 'UT_PERF_0001');
+  assert.strictEqual(perfPackageName(1), 'PERF_0001');
   assert.strictEqual(perfPackageName(42, 'UT_X_'), 'UT_X_0042');
 });
 
@@ -49,7 +49,7 @@ test('parsePerfArgs: defaults e flags', () => {
       packages: 1000,
       testsPerPackage: 15,
       seed: 1,
-      prefix: 'UT_PERF_',
+      prefix: 'PERF_',
       mode: 'mixed',
     },
   });

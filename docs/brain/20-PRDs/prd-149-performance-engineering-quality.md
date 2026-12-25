@@ -2,13 +2,13 @@
 tipo: prd
 id: PRD-149
 aliases: [PRD-149]
-status: proposed
+status: completed
 titulo: "Performance mensurável e qualidade de engenharia"
 versao: "0.23.0"
 data: "2026-11-07"
 autor: "Gil Cleber Barboza"
-verificado: "2026-11-07"
-regras: []
+verificado: 2026-12-04
+regras: ["BR-ARCH-004", "BR-EXEC-007", "BR-PERF-001", "BR-PERF-002", "BR-QUAL-005", "BR-TEST-005"]
 docs: ["CHANGELOG", "wiki/Architecture.md"]
 tags: [prd]
 ---
@@ -111,6 +111,10 @@ Otimizar antes disso é arriscado. Além disso:
   PRs pequenos.
 - `exactOptionalPropertyTypes` e `noImplicitOverride` ficam para avaliação
   posterior, com PRD própria se o custo for alto.
+- **Status (2026-12-04):** flags ligadas no código de produção via
+  `tsconfig.json`; 86 erros corrigidos. Os testes usam `tsconfig.test.json` com
+  as duas flags desligadas nesta fase (584 erros medidos, majoritariamente
+  `TS2532`/`TS18048`); a migração fica em follow-up.
 
 ### RF7 — Fatiar o restante de `oracleRunner.ts` e `scripts/lib`
 
@@ -118,6 +122,10 @@ Otimizar antes disso é arriscado. Além disso:
   testes atuais.
 - Criar `scripts/lib/{pkg,git}.cjs` para leitura de `package.json`/`git`
   duplicada; sem mudança de saída dos CLIs.
+- **Status (2026-12-04):** `oracleConnection.ts`/`oraclePool.ts`/
+  `oracleSchema.ts` extraídos e reexportados por `oracleRunner.ts`; helpers
+  `scripts/lib/pkg.cjs`/`git.cjs` usados pelos CLIs. A saída dos comandos foi
+  preservada e os testes existentes seguem verdes.
 
 ### RF8 — Orçamento de bundle
 
@@ -190,9 +198,22 @@ Nenhuma setting nova obrigatória. Se o poll adaptativo precisar de controle,
 
 ## 12. Impacto no cérebro
 
-Criar/ajustar regras `BR-PERF-*` (orçamento de poll/cobertura/bundle) e
-`BR-QUAL-*` (CI Windows/tsconfig) com `prds: ["PRD-149"]`, `implementacao:` e
-`testes:`. Se alguma RF não gerar regra, registrar **nenhuma** e justificar.
+Regras criadas/ajustadas nesta versão:
+
+- [[BR-PERF-001 - Bundle tem budget de tamanho no CI|BR-PERF-001]] — RF8
+  (`implementacao:` + `testes:`).
+- [[BR-PERF-002 - Harness de performance mede fases reais e falha em regressao|BR-PERF-002]]
+  — RF1 (`implementacao:` + `testes:`); o harness mede o `executeRunOracle` real
+  e o budget roda no workflow `Performance`.
+- [[BR-QUAL-005 - tsconfig estrito separa producao e testes|BR-QUAL-005]] — RF6
+  (`implementacao:` + `testes:`); produção estrita e testes no config separado
+  até a migração de follow-up.
+- [[BR-ARCH-004 - Orquestrador separa conexao, pool e schema; scripts usam lib comum|BR-ARCH-004]]
+  — RF7 (`implementacao:` + `testes:`); `oracleRunner` mantém o contrato público
+  e os módulos extraídos concentram pool/schema/conexão.
+- RFs concluídas nesta versão; a migração das flags estritas nos testes fica em
+  follow-up.
+- RNFs sem regra: RNF1, RNF2, RNF3 (suíte/cobertura verdes, sem dependência nova e números no CHANGELOG).
 
 ## Impacto nas docs
 
@@ -204,7 +225,13 @@ Criar/ajustar regras `BR-PERF-*` (orçamento de poll/cobertura/bundle) e
 
 <!-- brain:auto:start:conexoes -->
 - 🗺️ [[MOC - PRDs]]
+- 📐 Regras: [[BR-ARCH-004 - Orquestrador separa conexao, pool e schema; scripts usam lib comum|BR-ARCH-004]] · [[BR-EXEC-007 - Poll adaptativo do buffer por message_id incremental|BR-EXEC-007]] · [[BR-PERF-001 - Bundle tem budget de tamanho no CI|BR-PERF-001]] · [[BR-PERF-002 - Harness de performance mede fases reais e falha em regressao|BR-PERF-002]] · [[BR-QUAL-005 - tsconfig estrito separa producao e testes|BR-QUAL-005]] · [[BR-TEST-005 - Harness de perf usa fixture por seed e fica fora do caminho critico|BR-TEST-005]]
 - 🔗 PRDs relacionados: [[prd-115-split-i18n-locales|PRD-115]] · [[prd-126-branch-coverage-cli-tests|PRD-126]] · [[prd-129-orchestration-strategy|PRD-129]] · [[prd-130-config-validation-typed-errors|PRD-130]] · [[prd-131-discovery-resilience-cache|PRD-131]] · [[prd-139-state-store-slicing-lru|PRD-139]]
 - ⚙️ Pipelines: [[PIPE-ci - CI|PIPE-ci]]
+- 🎯 RF1 — Harness de perf real → [[BR-PERF-002 - Harness de performance mede fases reais e falha em regressao|BR-PERF-002]] · [[BR-TEST-005 - Harness de perf usa fixture por seed e fica fora do caminho critico|BR-TEST-005]]
+- 🎯 RF2 — Poll adaptativo → [[BR-EXEC-007 - Poll adaptativo do buffer por message_id incremental|BR-EXEC-007]]
+- 🎯 RF6 — `tsconfig` estrito incremental → [[BR-QUAL-005 - tsconfig estrito separa producao e testes|BR-QUAL-005]]
+- 🎯 RF7 — Fatiar o restante de `oracleRunner.ts` e `scripts/lib` → [[BR-ARCH-004 - Orquestrador separa conexao, pool e schema; scripts usam lib comum|BR-ARCH-004]]
+- 🎯 RF8 — Orçamento de bundle → [[BR-PERF-001 - Bundle tem budget de tamanho no CI|BR-PERF-001]]
 - 🚀 ⬅️ release anterior: [[prd-115-split-i18n-locales|PRD-115 (0.22.0)]] · ➡️ próxima release: [[prd-121-auditable-package-sourcemap|PRD-121 (0.24.0)]]
 <!-- brain:auto:end -->

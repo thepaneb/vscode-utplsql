@@ -145,6 +145,7 @@ async function compileForDebugCore(targets: CompileTarget[]): Promise<CompileFor
       ((mod as Record<string, unknown>).default as typeof import('oracledb')) ??
       (mod as typeof import('oracledb'));
   } catch {
+    // Driver ausente: devolvido em `failed` (a UI mostra a mensagem).
     return {
       ok: [],
       failed: [{ name: '*', error: t(getExtensionLocale(), 'common.oracledbMissing') }],

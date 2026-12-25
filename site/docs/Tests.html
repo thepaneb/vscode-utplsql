@@ -1,0 +1,236 @@
+<!doctype html>
+<!-- GENERATED FROM docs/wiki — DO NOT EDIT -->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tests — utPLSQL Test Runner</title>
+  <meta name="description" content="O gate src/test/unit/marketplaceImages.test.ts valida o manifesto de imagens do Marketplace." />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://thepaneb.github.io/vscode-utplsql/docs/Tests.html" />
+  <link rel="icon" href="../favicon.png" sizes="128x128" type="image/png" />
+  <link rel="stylesheet" href="docs.css" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="../">utPLSQL Test Runner</a>
+    <a class="muted" href="https://github.com/thepaneb/vscode-utplsql">GitHub</a>
+  </header>
+  <div class="shell">
+    <aside class="nav"><p><a href="index.html">Documentation home</a></p><ul>
+<li><strong>Getting Started</strong>
+<ul>
+<li><a href="Installation-and-requirements.html">Installation and Requirements</a></li>
+<li><a href="Connection.html">Connection Setup</a></li>
+</ul>
+</li>
+<li><strong>Usage</strong>
+<ul>
+<li><a href="Quick-start.html">Quick Start Guide</a></li>
+<li><a href="Test-explorer.html">Test Explorer</a></li>
+<li><a href="Editor-integration.html">Editor Integration</a></li>
+<li><a href="Coverage.html">Code Coverage</a></li>
+<li><a href="SQL-scripts.html">SQL Scripts</a></li>
+<li><a href="Reporters.html">Custom Reporters</a></li>
+</ul>
+</li>
+<li><strong>Advanced Tools</strong>
+<ul>
+<li><a href="Oracle-direct-execution.html">Direct Oracle Execution</a></li>
+<li><a href="Debugger.html">PL/SQL Debugger</a></li>
+<li><a href="Connection-profiles.html">Connection Profiles</a></li>
+<li><a href="Diagnostics-and-quick-fix.html">Diagnostics and Quick-fix</a></li>
+<li><a href="Tree-organization.html">Tree Organization</a></li>
+</ul>
+</li>
+<li><strong>Reference</strong>
+<ul>
+<li><a href="Configuration.html">Settings</a></li>
+<li><a href="Configuration-examples.html">Configuration Examples</a></li>
+<li><a href="Commands.html">Commands</a></li>
+<li><a href="Internationalization.html">Internationalization (i18n)</a></li>
+<li><a href="Database-requirements.html">Database Requirements (Grants)</a></li>
+</ul>
+</li>
+<li><strong>Development</strong>
+<ul>
+<li><a href="Architecture.html">Architecture</a></li>
+<li><a href="Knowledge-base.html">Knowledge base</a></li>
+<li><a href="Contributing.html">Contributing</a></li>
+<li><a href="Tests.html">Tests</a></li>
+<li><a href="PRDs.html">PRDs and Roadmap</a></li>
+</ul>
+</li>
+<li><strong>Help</strong>
+<ul>
+<li><a href="Troubleshooting.html">Troubleshooting</a></li>
+<li><a href="FAQ.html">FAQ</a></li>
+</ul>
+</li>
+</ul>
+</aside>
+    <main class="doc"><!-- GENERATED FROM docs/brain/70-Wiki/Tests.md — DO NOT EDIT -->
+<h1 id="tests">Tests</h1>
+<!-- prd:PRD-106 --> <!-- prd:PRD-107 --> <!-- prd:PRD-125 --> <!-- prd:PRD-147 --> <!-- prd:PRD-150 --> <!-- prd:PRD-149 -->
+<p>O gate <code>src/test/unit/marketplaceImages.test.ts</code> valida o manifesto de imagens do Marketplace.</p>
+<!-- prd:PRD-125 -->
+<p>Overview of the extension's tests and how to run them.</p>
+<h2 id="test-types">Test types</h2>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Runner</th>
+<th>Location</th>
+<th>Requires database?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unit</td>
+<td><code>node --test</code></td>
+<td><code>src/test/unit/</code></td>
+<td>No</td>
+</tr>
+<tr>
+<td>Integration</td>
+<td><code>@vscode/test-cli</code></td>
+<td><code>src/test/integration/</code></td>
+<td>Optional (with <code>.env</code>)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="unit-tests">Unit tests</h2>
+<p>Unit tests live in <code>src/test/unit/</code> (125 files). They cover pure
+modules and modules that depend on <code>vscode</code>, using <code>src/test/vscode-stub.ts</code>.
+The folder is the source of truth for the current list; run
+<code>npm run test:unit</code> to execute it.</p>
+<blockquote>
+<p>Tests using <code>mock.module</code> (<code>oracledb-missing-catch.test.ts</code>,
+<code>oracledb-default-absent.test.ts</code>) need <code>--experimental-test-module-mocks</code>.
+That flag is already wired into <code>npm run test:unit</code> and <code>npm run test:coverage</code>.</p>
+</blockquote>
+<p>There is also <strong>TypeScript coverage</strong> with <code>c8</code>:</p>
+<pre><code class="language-bash">npm run test:coverage   # thresholds: 97% lines/statements, 94% branches, 98% functions
+</code></pre>
+<h3 id="how-to-create-a-test">How to create a test</h3>
+<ol>
+<li>Create <code>src/test/unit/my_module.test.ts</code>:</li>
+</ol>
+<pre><code class="language-typescript">import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { myFunction } from '../../my_module.js';
+
+describe('myFunction', () =&gt; {
+  it('returns x for input y', () =&gt; {
+    assert.strictEqual(myFunction('y'), 'x');
+  });
+
+  it('throws an error for invalid input', () =&gt; {
+    assert.throws(() =&gt; myFunction(null));
+  });
+});
+</code></pre>
+<ol start="2">
+<li>If the test uses vscode-dependent modules, add the following line at the top:</li>
+</ol>
+<pre><code class="language-typescript">import './setup.js';  // redirects require('vscode') → stub
+</code></pre>
+<h3 id="how-to-run">How to run</h3>
+<pre><code class="language-bash"># All
+npm test
+
+# Specific file
+node --test out/test/unit/junit.test.js
+
+# By name pattern
+node --test --test-name-pattern &quot;parse&quot; out/test/unit/**/*.test.js
+</code></pre>
+<blockquote>
+<p><code>node --test &lt;directory&gt;</code> fails (tries to load the folder as a module).
+Always use the glob <code>out/test/unit/**/*.test.js</code>. Compile before running (<code>npm run compile</code>).</p>
+</blockquote>
+<h2 id="integration-tests">Integration tests</h2>
+<p>Test the extension inside a real VSCode instance:</p>
+<p>Integration tests live in <code>src/test/integration/</code> (31 files); the folder is
+the source of truth for the list, with two modes:</p>
+<ul>
+<li><strong>Without database</strong>: test discovery, commands, UI — do not require Oracle</li>
+<li><strong>With database</strong> (<code>describeDB</code>): test real execution, coverage, reporters —
+require Oracle + environment variables</li>
+</ul>
+<p>Fast subsets / modes:</p>
+<ul>
+<li><code>npm run test:integration:smoke</code> — Oracle capabilities + the DBMS_DEBUG cycle
+(package via direct call and standalone function/namespace <code>toplevel</code>) +
+<code>v017-features</code> (CodeLens/associations/snippets/HTML coverage), ~1 min.</li>
+<li><code>npm run test:integration:thick</code> — thick mode (Instant Client) in an isolated
+host; needs <code>ORACLE_CLIENT_LIB_DIR</code> (Oracle Client 19c+).</li>
+<li><code>npm run test:integration:thick-full</code> - thick suite (23ai nightly; 11g
+experimental; PRD-125/PRD-150).
+Excludes the thin-only tests (<code>prd70-sqlplus</code>, <code>v014-tns</code>), <code>thickMode</code>
+(reinicializa o cliente), os testes de UI/comandos (<code>extension</code>,
+<code>commandsE2E</code>) e o debugger de function standalone. It needs
+<code>ORACLE_CLIENT_LIB_DIR</code> and <code>UTPLSQL_CONN</code>.</li>
+<li><code>npm run db:matrix</code> — runs the suite against multiple Oracle versions (see
+<a href="Contributing.html">Contributing</a>). The 11g legacy axis is thick-only:
+<code>npm run db:matrix -- --only 11xe --thick</code> (requires <code>ORACLE_CLIENT_LIB_DIR_11XE</code>
+or the global <code>ORACLE_CLIENT_LIB_DIR</code>). The full thick axis is
+<code>--thick-full</code> (experimental).</li>
+</ul>
+<h3 id="setup">Setup</h3>
+<p>Create a <code>.env</code> file at the project root:</p>
+<pre><code class="language-bash">UTPLSQL_CONN=UT3/password@//localhost:1521/XEPDB1
+</code></pre>
+<h3 id="database-fixtures">Database fixtures</h3>
+<p>Tests with database use a test schema with example packages:</p>
+<pre><code>src/test/integration/fixtures/
+├── setup.sh                       ← environment setup script
+├── setup.sql                      ← schema creation + grants (idempotent)
+├── compile_packages.sql           ← test package compilation
+├── settings.example.json          ← example workspace settings
+├── test_betwnvarchar.pks          ← example suite 1
+├── test_calculator.pks/.sql       ← suite + production object
+├── test_employees.pks             ← example suite 3
+├── test_math.pks                  ← example suite 4
+└── test_math_fail.pks             ← suite with intentional failure
+</code></pre>
+<h3 id="how-to-run">How to run</h3>
+<pre><code class="language-bash">npm run test:integration
+</code></pre>
+<h3 id="vscode-stub">VSCode stub</h3>
+<p>Modules that depend on <code>vscode</code> use <code>src/test/vscode-stub.ts</code> — a complete
+mock of the VSCode APIs (<code>TestController</code>, <code>TestRun</code>, <code>workspace</code>, etc.).
+The stub is loaded in two ways:</p>
+<ol>
+<li><code>import './setup.js'</code> at the top of the test file (explicit)</li>
+<li><code>--require scripts/test-setup.cjs</code> in the global runner (safety net)</li>
+</ol>
+<h2 id="performance-harness-and-thick-full">Performance harness and thick-full</h2>
+<p>The performance harness (PRD-106) generates a deterministic in-database fixture
+(<code>PERF_####</code>) with <code>npm run perf:generate</code> and runs the extension phases with
+<code>npm run test:perf</code>. Measurements are written as JSONL to
+<code>test-results/perf-report.jsonl</code>; the script is intended for weekly/dispatch CI
+and never for the PR critical path.</p>
+<p>The thick-full axis (PRD-125/PRD-150) runs the integration suite with
+<code>npm run test:integration:thick-full</code>. The harness initializes Instant Client
+before raw-connection tests, so it no longer silently falls back to thin
+(<code>NJS-118</code>), and <code>thickSetup</code> fails the host if <code>oracledb.thin !== false</code>
+(guard test). After a timeout/cancellation the runner drops the broken
+connections and discards the pool, so the next run gets a clean pool.</p>
+<p>Known skips in this axis (documented, not <code>continue-on-error</code>): UI/commands and
+multi-root (thin axis), <code>thickMode</code> (isolated host), thin-only tests, and the
+DBMS_DEBUG E2E files — they pass isolated but leave <code>pipe get</code> sessions that
+destabilize the shared thick host (#288). On 11g/utPLSQL 3.1 the axis also skips
+<code>runTimeoutE2E</code> (before-hook flow), schema-node run, cancellation, random-order
+bind BOOLEAN and the stack-frame qualification assertion; with those skips the
+11g full is green (75 passing / 17 pending). In thick, <code>break()</code> does not reliably
+preempt a blocking <code>execute</code> (12.2/18c always; 19c/21c can be intermittent), so
+the cancellation/timeout tests are skipped on the thick axis; the thin axis and
+the dedicated 23free run cover the abort path. The 11g dispatch remains
+experimental and the thick smoke (5 tests) is the supported gate.</p>
+</main>
+  </div>
+  <footer class="foot">Generated from the project vault · <a href="../">home</a></footer>
+</body>
+</html>

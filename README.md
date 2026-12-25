@@ -32,6 +32,10 @@
 
 Run and debug **utPLSQL** (Oracle PL/SQL) tests right in VS Code — native **Test Explorer**, visual coverage, a PL/SQL debugger and **Oracle-direct** execution via `node-oracledb`. Available in **26 UI languages**; requires **VS Code 1.125+** (Node 24).
 
+> 📚 **Knowledge base:** rules, PRDs, ADRs, glossary and templates live in [docs/brain/README.md](https://github.com/thepaneb/vscode-utplsql/blob/main/docs/brain/README.md) and are reusable under the MIT license.
+
+<!-- prd:PRD-99 -->
+
 ### Test Explorer & execution
 
 - 🧪 **Native Test Explorer** — suites and tests appear in the testing view; run by test, suite, file, or folder.
@@ -496,6 +500,11 @@ GRANT SELECT ON SYS.DBA_PROCEDURES TO <ut3_owner>;
   identical descriptions in different packages can create ambiguity (the index is
   scoped by package to minimize this).
 - Discovery reads the `.pks` (specs); keep the `%suite`/`%test` annotations in the spec.
+- **Branch/block coverage**: the utPLSQL Cobertura reporter can emit
+  `branch="true"`/`condition-coverage` for **partially covered blocks**, not
+  control-flow branches; the branch totals are hardcoded to zero. The extension
+  publishes only `StatementCoverage`/`DeclarationCoverage` and does not map
+  block data to `BranchCoverage` (see PRD-60). <!-- prd:PRD-60 -->
 
 ## Troubleshooting
 

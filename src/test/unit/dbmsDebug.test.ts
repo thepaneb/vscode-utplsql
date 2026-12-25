@@ -8,6 +8,7 @@ import {
   namespacesForExt,
   parseBreakpointTarget,
 } from '../../dbmsDebug';
+import { setLogSink } from '../../logger';
 
 function makeConn(
   executeImpl: (
@@ -239,6 +240,21 @@ test('checkDebugAccess: reflete os grants reais', async () => {
   assert.strictEqual(denied, false);
 });
 
+test('checkDebugAccess: reconhece grants de role custom (object e system)', async () => {
+  const sqls: string[] = [];
+  const granted = await checkDebugAccess({
+    execute: async (sql: string) => {
+      sqls.push(sql);
+      return { rows: [{ N: 1 }] };
+    },
+    close: async () => {},
+  });
+  assert.strictEqual(granted, true);
+  assert.match(sqls[0], /role_tab_privs/i);
+  assert.match(sqls[0], /role_sys_privs/i);
+  assert.match(sqls[0], /session_privs/i);
+});
+
 test('checkDebugAccess: suporta linhas em array (OUT_FORMAT_ARRAY)', async () => {
   let call = 0;
   const granted = await checkDebugAccess({
@@ -309,4 +325,39 @@ test('parseBreakpointTarget: caminho sem extensão usa o nome completo', () => {
   const t = parseBreakpointTarget('/x/foo', 'S');
   assert.strictEqual(t.unit, 'FOO');
   assert.deepStrictEqual(t.namespaces, ['toplevel', 'pkg_body', 'trigger']);
+});
+
+test('dbmsDebugClient: attachSession redige a connection no log', async () => {
+  const conn = 'scott/tiger@//host:1521/svc';
+  const logs: string[] = [];
+  setLogSink((_level, msg, ctx) => logs.push(`${msg} ${JSON.stringify(ctx ?? {})}`));
+  try {
+    const err = makeConn(async () => {
+      throw new Error(`ORA-12541 para ${conn}`);
+    });
+    const client = new DbmsDebugClient(err.conn, undefined, conn);
+    assert.strictEqual(await client.attachSession('S'), false);
+    const text = logs.join('\n');
+    assert.ok(text.includes('scott@//host:1521/svc'), text);
+    assert.ok(!text.includes('tiger'), text);
+  } finally {
+    setLogSink(undefined);
+  }
+});
+
+test('checkDebugAccess: redige a connection no log de falha', async () => {
+  const conn = 'scott/tiger@//host:1521/svc';
+  const logs: string[] = [];
+  setLogSink((_level, msg, ctx) => logs.push(`${msg} ${JSON.stringify(ctx ?? {})}`));
+  try {
+    const err = makeConn(async () => {
+      throw new Error(`ORA-12541 para ${conn}`);
+    });
+    assert.strictEqual(await checkDebugAccess(err.conn, conn), false);
+    const text = logs.join('\n');
+    assert.ok(text.includes('scott@//host:1521/svc'), text);
+    assert.ok(!text.includes('tiger'), text);
+  } finally {
+    setLogSink(undefined);
+  }
 });

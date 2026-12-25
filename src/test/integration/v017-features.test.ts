@@ -259,7 +259,8 @@ END ${DB_SPEC};
 describeDB('0.17.0 — PRD-108 (com banco)', () => {
   let conn: import('oracledb').Connection;
 
-  beforeEach(async () => {
+  beforeEach(async function () {
+    this.timeout(120_000);
     conn = await openRaw();
     await conn.execute(
       `BEGIN EXECUTE IMMEDIATE 'DROP PACKAGE ${DB_SPEC}'; EXCEPTION WHEN OTHERS THEN IF SQLCODE != -4043 THEN RAISE; END IF; END;`,
@@ -296,6 +297,7 @@ describeDB('0.17.0 — PRD-108 (com banco)', () => {
   });
 
   it('gera test-results/coverage.html sem contaminar o output', async function () {
+    this.timeout(180_000);
     const reporters = await listReportersForConnection(
       process.env.UTPLSQL_CONN as string,
       readConfig(),

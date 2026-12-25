@@ -24,7 +24,7 @@ export interface CodeLensItem {
 export function parseCodeLensItems(text: string): CodeLensItem[] {
   const pkgMatch = RE_PACKAGE.exec(text);
   if (!pkgMatch) return [];
-  const packageName = pkgMatch[2];
+  const packageName = pkgMatch[2]!;
 
   if (!RE_SUITE.test(text)) return [];
 
@@ -34,7 +34,8 @@ export function parseCodeLensItems(text: string): CodeLensItem[] {
   let pendingLine = -1;
 
   for (let i = 0; i < lines.length; i++) {
-    const suiteMatch = RE_SUITE.exec(lines[i]);
+    const line = lines[i] ?? '';
+    const suiteMatch = RE_SUITE.exec(line);
     if (suiteMatch) {
       items.push({
         line: i,
@@ -45,7 +46,7 @@ export function parseCodeLensItems(text: string): CodeLensItem[] {
       continue;
     }
 
-    const testMatch = RE_TEST.exec(lines[i]);
+    const testMatch = RE_TEST.exec(line);
     if (testMatch) {
       pendingDesc = testMatch[1]?.trim() ?? '';
       pendingLine = i;
@@ -53,14 +54,14 @@ export function parseCodeLensItems(text: string): CodeLensItem[] {
     }
 
     if (pendingDesc !== null) {
-      const procMatch = RE_PROC.exec(lines[i]);
+      const procMatch = RE_PROC.exec(line);
       if (procMatch) {
         items.push({
           line: pendingLine,
           type: 'test',
-          description: pendingDesc || procMatch[1],
+          description: pendingDesc || procMatch[1]!,
           packageName,
-          procName: procMatch[1],
+          procName: procMatch[1]!,
         });
         pendingDesc = null;
         pendingLine = -1;

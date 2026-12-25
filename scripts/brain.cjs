@@ -13,8 +13,9 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { execFileSync } = require('node:child_process');
 const { scanVscodeApi } = require('./vscode-api-inventory.cjs');
+const { readPackage } = require('./lib/pkg.cjs');
+const { gitDate, todayIso } = require('./lib/git.cjs');
 
 const DEFAULT_REPO = path.resolve(__dirname, '..');
 let REPO = DEFAULT_REPO;
@@ -71,40 +72,6 @@ function rel(target, note) {
   return path.relative(path.dirname(note), target).split(path.sep).join('/');
 }
 
-/** Data local de hoje em `YYYY-MM-DD`. */
-function todayIso(now = new Date()) {
-  return [
-    now.getFullYear(),
-    String(now.getMonth() + 1).padStart(2, '0'),
-    String(now.getDate()).padStart(2, '0'),
-  ].join('-');
-}
-
-/**
- * Data do último commit que tocou `relpath` (`git log --format=%cs`). Se o
- * arquivo tem mudanças **não commitadas**, devolve a data de hoje: o commit em
- * preparo é quem vai definir a data, e registrá-la já evita o drift de um commit
- * (o MOC não consegue registrar a data do próprio commit que o contém).
- */
-function gitDate(relpath) {
-  try {
-    const dirty =
-      execFileSync('git', ['-C', REPO, 'status', '--porcelain', '--', relpath], {
-        encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'ignore'],
-      }).trim().length > 0;
-    if (dirty) return todayIso();
-    return (
-      execFileSync('git', ['-C', REPO, 'log', '-1', '--format=%cs', '--', relpath], {
-        encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'ignore'],
-      }).trim() || null
-    );
-  } catch {
-    return null;
-  }
-}
-
 // ── generators ─────────────────────────────────────────────────────────
 
 function genRootDocs(note) {
@@ -120,7 +87,7 @@ function genRootDocs(note) {
   for (const nome of nomes) {
     const p = path.join(REPO, nome);
     if (!fs.existsSync(p)) continue;
-    const d = gitDate(nome);
+    const d = gitDate(nome, REPO);
     linhas.push(`- [${nome}](${rel(p, note)})${d ? ` — _${d}_` : ''}`);
   }
   return linhas.join('\n') || '_nenhum_';
@@ -337,7 +304,7 @@ function genPrdSummary(note) {
 }
 
 function genStack() {
-  const pkg = JSON.parse(fs.readFileSync(path.join(REPO, 'package.json'), 'utf8'));
+  const pkg = readPackage(REPO);
   const rows = [];
   const add = (k, v) => {
     if (v) rows.push(`- **${k}:** ${v}`);
@@ -394,7 +361,7 @@ function genStack() {
 }
 
 function genDeps() {
-  const pkg = JSON.parse(fs.readFileSync(path.join(REPO, 'package.json'), 'utf8'));
+  const pkg = readPackage(REPO);
   const fmt = (obj, escopo) =>
     Object.entries(obj || {})
       .sort(([a], [b]) => a.localeCompare(b))
@@ -909,7 +876,7 @@ function genVscodeApi() {
   let engine = '?';
   let types = '?';
   try {
-    const pkg = JSON.parse(fs.readFileSync(path.join(REPO, 'package.json'), 'utf8'));
+    const pkg = readPackage(REPO);
     engine = pkg.engines?.vscode ?? '?';
     types = pkg.devDependencies?.['@types/vscode'] ?? '?';
   } catch {
@@ -975,7 +942,7 @@ function firstSentence(text) {
 
 /** `| Setting | Default | Description |` a partir do package.json + sidecar. */
 function genSettingsTable() {
-  const pkg = JSON.parse(fs.readFileSync(path.join(REPO, 'package.json'), 'utf8'));
+  const pkg = readPackage(REPO);
   const curated = jsonFromNote('10-Projeto/Referencia - descricoes de settings.md');
   const props = pkg.contributes?.configuration?.properties ?? {};
   const rows = Object.keys(props)
@@ -993,7 +960,7 @@ function genSettingsTable() {
 
 /** `| Command | Description | UI shortcut |` a partir do package/nls + sidecar. */
 function genCommandsTable() {
-  const pkg = JSON.parse(fs.readFileSync(path.join(REPO, 'package.json'), 'utf8'));
+  const pkg = readPackage(REPO);
   let nls = {};
   try {
     nls = JSON.parse(fs.readFileSync(path.join(REPO, 'package.nls.json'), 'utf8'));

@@ -1,0 +1,235 @@
+<!doctype html>
+<!-- GENERATED FROM docs/wiki — DO NOT EDIT -->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Configuration Examples (recipes) — utPLSQL Test Runner</title>
+  <meta name="description" content="Copy-paste snippets for common scenarios. Every key is prefixed utplsql.; for the full reference see Settings." />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://thepaneb.github.io/vscode-utplsql/docs/Configuration-examples.html" />
+  <link rel="icon" href="../favicon.png" sizes="128x128" type="image/png" />
+  <link rel="stylesheet" href="docs.css" />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="../">utPLSQL Test Runner</a>
+    <a class="muted" href="https://github.com/thepaneb/vscode-utplsql">GitHub</a>
+  </header>
+  <div class="shell">
+    <aside class="nav"><p><a href="index.html">Documentation home</a></p><ul>
+<li><strong>Getting Started</strong>
+<ul>
+<li><a href="Installation-and-requirements.html">Installation and Requirements</a></li>
+<li><a href="Connection.html">Connection Setup</a></li>
+</ul>
+</li>
+<li><strong>Usage</strong>
+<ul>
+<li><a href="Quick-start.html">Quick Start Guide</a></li>
+<li><a href="Test-explorer.html">Test Explorer</a></li>
+<li><a href="Editor-integration.html">Editor Integration</a></li>
+<li><a href="Coverage.html">Code Coverage</a></li>
+<li><a href="SQL-scripts.html">SQL Scripts</a></li>
+<li><a href="Reporters.html">Custom Reporters</a></li>
+</ul>
+</li>
+<li><strong>Advanced Tools</strong>
+<ul>
+<li><a href="Oracle-direct-execution.html">Direct Oracle Execution</a></li>
+<li><a href="Debugger.html">PL/SQL Debugger</a></li>
+<li><a href="Connection-profiles.html">Connection Profiles</a></li>
+<li><a href="Diagnostics-and-quick-fix.html">Diagnostics and Quick-fix</a></li>
+<li><a href="Tree-organization.html">Tree Organization</a></li>
+</ul>
+</li>
+<li><strong>Reference</strong>
+<ul>
+<li><a href="Configuration.html">Settings</a></li>
+<li><a href="Configuration-examples.html">Configuration Examples</a></li>
+<li><a href="Commands.html">Commands</a></li>
+<li><a href="Internationalization.html">Internationalization (i18n)</a></li>
+<li><a href="Database-requirements.html">Database Requirements (Grants)</a></li>
+</ul>
+</li>
+<li><strong>Development</strong>
+<ul>
+<li><a href="Architecture.html">Architecture</a></li>
+<li><a href="Knowledge-base.html">Knowledge base</a></li>
+<li><a href="Contributing.html">Contributing</a></li>
+<li><a href="Tests.html">Tests</a></li>
+<li><a href="PRDs.html">PRDs and Roadmap</a></li>
+</ul>
+</li>
+<li><strong>Help</strong>
+<ul>
+<li><a href="Troubleshooting.html">Troubleshooting</a></li>
+<li><a href="FAQ.html">FAQ</a></li>
+</ul>
+</li>
+</ul>
+</aside>
+    <main class="doc"><!-- GENERATED FROM docs/brain/70-Wiki/Configuration-examples.md — DO NOT EDIT -->
+<h1 id="configuration-examples-recipes">Configuration Examples (recipes)</h1>
+<p>Copy-paste snippets for common scenarios. Every key is prefixed <code>utplsql.</code>; for the
+full reference see <a href="Configuration.html">Settings</a>.</p>
+<blockquote>
+<p><strong>Never store passwords in <code>settings.json</code>.</strong> Use the <code>UTPLSQL_CONN</code> environment
+variable (or connection profiles) instead — see <a href="Connection.html">Connection Setup</a>.</p>
+</blockquote>
+<p>Recommended precedence: put <code>sourcePath</code> and other project-specific values in the
+<strong>workspace</strong> <code>.vscode/settings.json</code>; keep machine/credential data in <strong>user</strong>
+settings or env vars.</p>
+<h2 id="1-local-dev-without-passwords-recommended">1. Local dev without passwords (recommended)</h2>
+<pre><code class="language-jsonc">// .vscode/settings.json
+{
+  &quot;utplsql.sourcePath&quot;: &quot;src&quot;
+}
+</code></pre>
+<pre><code class="language-sh"># provide the connection out-of-band
+export UTPLSQL_CONN=&quot;app/password@//localhost:1521/XEPDB1&quot;
+</code></pre>
+<p>PowerShell: <code>$env:UTPLSQL_CONN = &quot;app/password@//localhost:1521/XEPDB1&quot;</code>.</p>
+<h2 id="2-multiple-environments-with-profiles">2. Multiple environments with profiles</h2>
+<pre><code class="language-jsonc">// user settings.json (no password: it lives in the SecretStorage)
+{
+  &quot;utplsql.activeProfile&quot;: &quot;dev&quot;,
+  &quot;utplsql.profiles&quot;: [
+    {
+      &quot;id&quot;: &quot;11111111-1111-1111-1111-111111111111&quot;,
+      &quot;name&quot;: &quot;DEV Local&quot;,
+      &quot;connection&quot;: &quot;app@//localhost:1521/XEPDB1&quot;,
+      &quot;description&quot;: &quot;Local development&quot;,
+      &quot;charset&quot;: &quot;utf8&quot;,
+      &quot;sourcePath&quot;: &quot;src&quot;,
+      &quot;isDefault&quot;: true
+    },
+    {
+      &quot;id&quot;: &quot;22222222-2222-2222-2222-222222222222&quot;,
+      &quot;name&quot;: &quot;HOMOLOG&quot;,
+      &quot;connection&quot;: &quot;app@//homolog:1521/APP&quot;,
+      &quot;sourcePath&quot;: &quot;src&quot;,
+      &quot;coverageOwner&quot;: &quot;APP&quot;
+    }
+  ]
+}
+</code></pre>
+<p>Switch at runtime with the <code>utplsql.switchProfile</code> command.</p>
+<h2 id="3-legacy-database-with-windows-1252-files">3. Legacy database with Windows-1252 files</h2>
+<p>When <code>.sql</code> files are encoded as Windows-1252, set the profile <code>charset</code> so
+<code>runScriptFile</code>/<code>runScriptFolder</code> decode them correctly:</p>
+<pre><code class="language-jsonc">{
+  &quot;utplsql.profiles&quot;: [
+    {
+      &quot;id&quot;: &quot;33333333-3333-3333-3333-333333333333&quot;,
+      &quot;name&quot;: &quot;LEGACY (win1252)&quot;,
+      &quot;connection&quot;: &quot;legacy@//old-db:1521/LEGACY&quot;,
+      &quot;charset&quot;: &quot;win1252&quot;,
+      &quot;sourcePath&quot;: &quot;legacy/src&quot;
+    }
+  ]
+}
+</code></pre>
+<h2 id="4-tests-stored-in-custom-extensions">4. Tests stored in custom extensions</h2>
+<p><code>.sql</code> files are already covered by the default <code>utplsql.discovery.languageIds</code>
+(<code>plsql</code>, <code>sql</code>, <code>oracle-sql</code>). For a custom extension, map it to one of those
+language IDs (or add the ID to the setting):</p>
+<pre><code class="language-jsonc">{
+  &quot;files.associations&quot;: { &quot;*.utsql&quot;: &quot;sql&quot; }
+}
+</code></pre>
+<h2 id="5-schema-mode-tree-schema-package-suite-test">5. Schema-mode tree (Schema &gt; Package &gt; Suite &gt; Test)</h2>
+<pre><code class="language-jsonc">{
+  &quot;utplsql.organization&quot;: &quot;schema&quot;,
+  &quot;utplsql.organization.schemaPattern&quot;: &quot;db/{schema}/**&quot;
+}
+</code></pre>
+<p>With a configured connection, refresh also discovers suites from the database for
+schemas that have no local files. See <a href="Tree-organization.html">Tree Organization</a>.</p>
+<h2 id="6-coverage-of-a-different-owner-sql-view-coverage">6. Coverage of a different owner + SQL (view) coverage</h2>
+<pre><code class="language-jsonc">{
+  &quot;utplsql.sourcePath&quot;: &quot;src&quot;,
+  &quot;utplsql.coverageOwner&quot;: &quot;APP&quot;,
+  &quot;utplsql.sqlCoverageEnabled&quot;: true
+}
+</code></pre>
+<p><code>sqlCoverageEnabled</code> requires <code>GRANT SELECT ON V$SQL</code> and is best-effort. See
+<a href="Coverage.html">Code Coverage</a>.</p>
+<h2 id="7-running-sql-scripts-migrations-seeds">7. Running SQL scripts (migrations, seeds)</h2>
+<pre><code class="language-jsonc">{
+  &quot;utplsql.scriptRunner.stopOnError&quot;: true,
+  &quot;utplsql.scriptRunner.autoCommit&quot;: true,
+  &quot;utplsql.scriptRunner.filePattern&quot;: &quot;**/*.{sql,pks,pkb,fnc,prc,trg}&quot;,
+  &quot;utplsql.scriptRunner.dbmsOutput&quot;: false,
+  &quot;utplsql.scriptRunner.timeoutSeconds&quot;: 300
+}
+</code></pre>
+<p>Loaded from the editor (<code>utplsql.runScript</code>) or by file/folder in the Explorer.
+See <a href="Commands.html">Commands</a>.</p>
+<h2 id="8-long-running-suites-debug-output">8. Long-running suites + debug output</h2>
+<pre><code class="language-jsonc">{
+  &quot;utplsql.timeoutMinutes&quot;: 120,
+  &quot;utplsql.dbmsOutput&quot;: true
+}
+</code></pre>
+<p><code>timeoutMinutes</code> cancels the run on expiry (<code>0</code>/unset semantics: default <code>60</code>);
+<code>dbmsOutput</code> appends <code>DBMS_OUTPUT</code> captured from the test session to the run output.</p>
+<h2 id="9-quiet-workspace-less-ui-noise">9. Quiet workspace (less UI noise)</h2>
+<p>Useful for screenshots or when you only care about the Test Explorer:</p>
+<pre><code class="language-jsonc">{
+  &quot;utplsql.codeLens.enabled&quot;: false,
+  &quot;utplsql.decorations.enabled&quot;: false,
+  &quot;utplsql.statusBar.enabled&quot;: false
+}
+</code></pre>
+<h2 id="10-pool-tuning-for-heavy-runs">10. Pool tuning for heavy runs</h2>
+<pre><code class="language-jsonc">{
+  &quot;utplsql.oraclePoolMin&quot;: 2,
+  &quot;utplsql.oraclePoolMax&quot;: 20,
+  &quot;utplsql.oraclePoolIncrement&quot;: 2,
+  &quot;utplsql.oraclePoolPingInterval&quot;: 60
+}
+</code></pre>
+<p>See <a href="Oracle-direct-execution.html">Direct Oracle Execution</a>.</p>
+<h2 id="11-extra-reporters-e-g-html-coverage">11. Extra reporters (e.g. HTML coverage)</h2>
+<pre><code class="language-jsonc">{
+  &quot;utplsql.additionalReporters&quot;: [&quot;UT_COVERAGE_HTML_REPORTER&quot;]
+}
+</code></pre>
+<h2 id="12-force-the-extension-ui-language">12. Force the extension UI language</h2>
+<pre><code class="language-jsonc">{
+  &quot;utplsql.language&quot;: &quot;pt-br&quot;
+}
+</code></pre>
+<p><code>auto</code> (default) follows the VSCode language. See <a href="Configuration.html">Settings</a> for the
+full list of locales.</p>
+<h2 id="13-multi-root-workspace-per-folder-settings">13. Multi-root workspace (per-folder settings)</h2>
+<p>In a <code>.code-workspace</code> file, scope settings to a folder:</p>
+<pre><code class="language-jsonc">{
+  &quot;folders&quot;: [{ &quot;path&quot;: &quot;project-a&quot; }, { &quot;path&quot;: &quot;project-b&quot; }],
+  &quot;settings&quot;: {
+    &quot;[project-a]&quot;: {
+      &quot;utplsql.sourcePath&quot;: &quot;project-a/src&quot;,
+      &quot;utplsql.organization&quot;: &quot;schema&quot;,
+      &quot;utplsql.organization.schemaPattern&quot;: &quot;project-a/db/{schema}/**&quot;
+    },
+    &quot;[project-b]&quot;: {
+      &quot;utplsql.sourcePath&quot;: &quot;project-b/src&quot;
+    }
+  }
+}
+</code></pre>
+<h2 id="see-also">See also</h2>
+<ul>
+<li><a href="Configuration.html">Settings</a> — full reference and precedence</li>
+<li><a href="Connection.html">Connection Setup</a></li>
+<li><a href="Coverage.html">Code Coverage</a></li>
+<li><a href="Tree-organization.html">Tree Organization</a></li>
+<li><a href="Reporters.html">Custom Reporters</a></li>
+<li><a href="Commands.html">Commands</a></li>
+</ul>
+</main>
+  </div>
+  <footer class="foot">Generated from the project vault · <a href="../">home</a></footer>
+</body>
+</html>

@@ -4,7 +4,7 @@ status: ativo
 titulo: "Installation and Requirements"
 publicar: docs/wiki/Installation-and-requirements.md
 origem: ["MOC - Oracle"]
-verificado: 2026-10-21
+verificado: 2026-12-19
 regras: ["BR-PLAT-001"]
 tags: [wiki]
 ---
@@ -48,7 +48,7 @@ code --install-extension vscode-utplsql-*.vsix
 To verify whether utPLSQL is installed:
 ```sql
 SELECT ut_runner.version() FROM dual;
--- should return something like: v3.2.3
+-- should return something like: v3.2.4
 ```
 
 For a **shared install** (owner `UT3`), the test schema also needs grants on
