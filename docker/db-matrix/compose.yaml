@@ -27,6 +27,9 @@ services:
     platform: "${DB_PLATFORM:-linux/amd64}"
     container_name: "${DB_CONTAINER:-utplsql-dbmatrix}"
     shm_size: "${DB_SHM_SIZE:-2gb}"
+    # Dá tempo ao Oracle de encerrar limpo no `compose down`; sem isso o kill
+    # em 10s deixa crash recovery (e PDB MOUNTED) na próxima subida.
+    stop_grace_period: 120s
     ports:
       - "${DB_PORT:-1531}:1521"
     environment:

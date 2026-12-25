@@ -27,6 +27,22 @@ normalize_sys_password() {
       >/dev/null 2>&1 || true
 }
 
+# Após crash recovery (12.2/19c) o PDB pode ficar MOUNTED e o serviço não
+# aceita conexões; abre os PDBs montados via OS auth. Em 11g (sem v$pdbs) o
+# bloco falha e é ignorado.
+open_mounted_pdbs() {
+  docker exec -i "$CONTAINER" bash -lc '$ORACLE_HOME/bin/sqlplus -s / as sysdba' \
+    >/dev/null 2>&1 <<'SQL' || true
+BEGIN
+  FOR p IN (SELECT name FROM v$pdbs WHERE name <> 'PDB$SEED' AND open_mode = 'MOUNTED') LOOP
+    EXECUTE IMMEDIATE 'ALTER PLUGGABLE DATABASE "' || p.name || '" OPEN';
+  END LOOP;
+END;
+/
+EXIT
+SQL
+}
+
 attempted_normalize=0
 while :; do
   if ! docker inspect -f '{{.State.Running}}' "$CONTAINER" >/dev/null 2>&1; then
@@ -51,6 +67,7 @@ SQL
     echo "[wait-ready] SYSDBA por rede negado; tentando normalizar via OS auth"
     normalize_sys_password
   fi
+  open_mounted_pdbs
   if [ "$(date +%s)" -ge "$deadline" ]; then
     echo "[wait-ready] timeout aguardando ${PDB}. Última saída: ${out:-<vazia>}" >&2
     exit 1
