@@ -1075,23 +1075,23 @@
   },
   "dependencies": {
     "fast-xml-parser": "^5.12.1",
-    "oracledb": "^26.0.0"
+    "oracledb": "^26.1.0"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.5.15",
     "@resvg/resvg-js": "^2.6.2",
     "@types/mocha": "^10.0.7",
-    "@types/node": "^24.19.4",
-    "@types/oracledb": "^26.0.1",
+    "@types/node": "^24.19.5",
+    "@types/oracledb": "^26.1.0",
     "@types/vscode": "1.125.0",
-    "@vscode/test-cli": "^0.0.15",
+    "@vscode/test-cli": "^0.0.16",
     "@vscode/test-electron": "^3.1.0",
     "@vscode/vsce": "^4.1.1",
     "c8": "^12.0.0",
     "esbuild": "^0.28.2",
     "fast-check": "^4.11.0",
     "markdown-it": "^14.3.3",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   },
   "overrides": {
     "cross-spawn": "7.1.1",
