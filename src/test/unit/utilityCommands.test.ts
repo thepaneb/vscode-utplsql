@@ -10,6 +10,7 @@ import {
   __resetConfigValues,
   __resetMessages,
   commands,
+  env,
 } from '../vscode-stub';
 
 // Cobre `commands/utility.ts` mockando `quickfix` (setupValidator) e
@@ -98,6 +99,23 @@ test('copyGrantsToClipboard: copia os grants e informa', async () => {
   assert.ok(text.includes('GRANT EXECUTE ON SYS.DBMS_PROFILER'));
   assert.ok(text.includes('GRANT EXECUTE ON SYS.DBMS_PLSQL_CODE_COVERAGE'));
   assert.deepStrictEqual(__getInformationMessages(), ['Grants copiados para o clipboard.']);
+});
+
+test('copyGrantsToClipboard: aguarda a escrita assíncrona no clipboard', async () => {
+  await register();
+  const originalWrite = env.clipboard.writeText;
+  let written = '';
+  env.clipboard.writeText = async (value: string) => {
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    written = value;
+  };
+  try {
+    await commands.__getRegisteredCommand('utplsql.copyGrantsToClipboard')?.();
+    assert.ok(written.includes('GRANT EXECUTE ON SYS.DBMS_PROFILER'));
+    assert.ok(written.includes('GRANT EXECUTE ON SYS.DBMS_PLSQL_CODE_COVERAGE'));
+  } finally {
+    env.clipboard.writeText = originalWrite;
+  }
 });
 
 test('validateSetup: roda validações, aplica diagnósticos e informa a contagem', async () => {

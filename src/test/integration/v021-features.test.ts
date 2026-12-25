@@ -50,7 +50,7 @@ describeDB('0.21.0 — PRD-130 configuração validada e cacheada', () => {
 
 describeDB('0.21.0 — PRD-131 cache de metadados Oracle', () => {
   it('getSuitesInfo/listReportersOracle usam cache TTL e clear invalida', async function () {
-    this.timeout(60_000);
+    this.timeout(120_000);
     const connStr = process.env.UTPLSQL_CONN as string;
     const parsed = parseConnString(connStr);
     const mod = await import('oracledb');

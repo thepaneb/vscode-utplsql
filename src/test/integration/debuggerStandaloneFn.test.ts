@@ -55,7 +55,9 @@ describeDB('debugger DBMS_DEBUG — function standalone (namespace toplevel)', (
     let target: import('oracledb').Connection | undefined;
     let debugConn: import('oracledb').Connection | undefined;
     try {
-      setup.callTimeout = 10_000;
+      // DDL (CREATE OR REPLACE/COMPILE DEBUG) pode demorar em bancos lentos;
+      // cada operação de debug já tem timeout próprio abaixo.
+      setup.callTimeout = 60_000;
       await setup.execute('ALTER SESSION SET PLSQL_OPTIMIZE_LEVEL = 1', {}, { autoCommit: false });
       await setup.execute(
         `BEGIN EXECUTE IMMEDIATE 'DROP FUNCTION ${FN}'; EXCEPTION WHEN OTHERS THEN NULL; END;`,
