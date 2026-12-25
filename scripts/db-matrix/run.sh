@@ -55,6 +55,7 @@ ORACLE_PWD="${ORACLE_PWD:-Oracle#2026}"
 ORACLE_PASSWORD="${ORACLE_PASSWORD:-$ORACLE_PWD}"
 DB_DATA_DIR="${DB_DATA_DIR:-/opt/oracle/oradata}"
 DB_DATA_DIR_11XE="${DB_DATA_DIR_11XE:-/u01/app/oracle/oradata}"
+DB_DATA_DIR_122="${DB_DATA_DIR_122:-/ORCL}"
 UT3_PASSWORD="${UT3_PASSWORD:-ut3#matrix2026}"
 TEST_PASSWORD="${TEST_PASSWORD:-utplsql_test#2026}"
 UTPLSQL_VERSION="${UTPLSQL_VERSION:-v.3.2.3}"
@@ -234,6 +235,10 @@ for __line in "${VERSION_LINES[@]}"; do
   esac
   if [ "$label" = "11xe" ]; then
     export DB_DATA_DIR="${DB_DATA_DIR_11XE:-/u01/app/oracle/oradata}"
+  elif [ "$label" = "12.2" ]; then
+    # A imagem 12.2.0.1-slim guarda os datafiles em /ORCL (ignora
+    # /opt/oracle/oradata); é esse caminho que precisa ser persistido.
+    export DB_DATA_DIR="${DB_DATA_DIR_122:-/ORCL}"
   else
     export DB_DATA_DIR="${DB_DATA_DIR:-/opt/oracle/oradata}"
   fi

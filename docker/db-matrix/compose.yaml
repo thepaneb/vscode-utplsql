@@ -38,7 +38,8 @@ services:
       ORACLE_PASSWORD: "${ORACLE_PASSWORD:-}"
       ORACLE_CHARACTERSET: "${ORACLE_CHARACTERSET:-AL32UTF8}"
     volumes:
-      # Caminho do volume varia por família de imagem (11g: /u01/app/oracle/oradata).
+      # Caminho do volume varia por família de imagem (11g: /u01/app/oracle/oradata;
+      # 12.2: /ORCL, onde a imagem slim guarda os datafiles).
       - oracle-data:${DB_DATA_DIR:-/opt/oracle/oradata}
     healthcheck:
       # Checa só o processo da instância: OS auth (`/ as sysdba`) falha em
