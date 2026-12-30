@@ -12,10 +12,14 @@ import {
   summarizeEnriched,
 } from '../../tools/jevEnriched';
 import {
+  buildQuestions,
+  combineResponses,
   type ExecFileLike,
   type FetchLike,
+  isSensitivePath,
   type JevResponse,
   main,
+  medianResponse,
   parseArgs,
 } from '../../tools/jevReview';
 
@@ -191,6 +195,10 @@ test('parseArgs aceita --profile enriched e --intent', () => {
 
 test('parseArgs rejeita profile inválido', () => {
   assert.throws(() => parseArgs(['--profile', 'turbo']), /profile inválido/);
+});
+
+test('parseArgs rejeita argumento posicional inesperado', () => {
+  assert.throws(() => parseArgs(['arquivo.txt']), /argumento inesperado/);
 });
 
 test('main: dry-run enriched inclui intenção e test-gap', async () => {
@@ -542,4 +550,155 @@ test('main: consensus desliga test-gap quando o segundo modelo discorda', async 
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('buildEnrichedState usa defaults sem contexto e marca diff truncado', () => {
+  const state = buildEnrichedState({
+    diff: '+const x = 1;',
+    files: [],
+    omitted: 2,
+    truncated: true,
+  });
+  assert.match(state, /Arquivos omitidos: 2/);
+  assert.match(state, /Diff truncado por limite de tamanho\./);
+  assert.match(state, /\(não informada\)/);
+  assert.match(state, /Testes existentes na base:\n\(não disponível\)/);
+  assert.match(state, /Testes adicionados\/alterados neste PR:\n\(não disponível\)/);
+});
+
+test('summarizeEnriched promove identity mesmo sem logic_bug/contract_break', () => {
+  const summary = summarizeEnriched({
+    model: 'test',
+    answers: { identity_collision: { type: 'noul', noul: 0.6 } },
+  });
+  assert.equal(noul(summary, 'correctness'), 0.7);
+});
+
+test('collectTestNames tolera git falhando e arquivos sem testes', () => {
+  const throwing: ExecFileLike = () => {
+    throw new Error('git indisponível');
+  };
+  const context = collectTestNames(
+    throwing,
+    'repo',
+    'base',
+    'head',
+    ['src/a.ts', 'src/foo.ts', 'src/test/unit/foo.test.ts'],
+    'diff --git a/src/foo.ts b/src/foo.ts\n+const foo = 1;',
+  );
+  assert.equal(context.baseTests, '(nenhum teste existente encontrado na base)');
+  assert.equal(context.prTests, '(nenhum teste adicionado/alterado no PR)');
+});
+
+test('collectTestNames trata nomes sem dois-pontos, fallback e arquivo sem blocos', () => {
+  const fake: ExecFileLike = (_file, args) => {
+    const command = args[2];
+    if (command === 'ls-tree') return 'src/test/unit/foo.test.ts\nsrc/test/unit/other.test.js\n';
+    if (command === 'show') {
+      const ref = args[3] ?? '';
+      if (ref.includes('foo.test.ts')) {
+        return "test('plain', () => { expect(true); });\ntest('', () => { expect(true); });\n";
+      }
+      if (ref.includes('other.test.js')) return '// sem testes aqui\nconst x = 1;\n';
+    }
+    return '';
+  };
+  const context = collectTestNames(
+    fake,
+    'repo',
+    'base',
+    'head',
+    ['src/a.ts', 'src/foo.ts', 'src/other.ts', 'src/test/unit/foo.test.ts'],
+    'diff --git a/src/foo.ts b/src/foo.ts\n+const foo = 1;',
+  );
+  assert.match(context.baseTests, /plain/);
+  assert.match(context.baseTests, /test 2/);
+  assert.match(context.baseTests, /\(arquivo\)/);
+});
+
+test('medianResponse lida com lista vazia e mediana de quantidade par', () => {
+  assert.deepEqual(medianResponse([]), { model: 'desconhecido', answers: {} });
+  const sameModel = medianResponse([
+    {
+      model: 'a',
+      answers: {
+        logic_bug: { type: 'noul', noul: 0.2 },
+        severity: { type: 'score', score: 1 },
+        recommendation: { type: 'choice', choice: 'comment' },
+      },
+    },
+    {
+      model: 'a',
+      answers: {
+        logic_bug: { type: 'noul', noul: 0.4 },
+        severity: { type: 'score', score: 3 },
+        recommendation: { type: 'choice', choice: 'block' },
+      },
+    },
+  ]);
+  assert.equal(sameModel.model, 'a');
+  assert.ok(Math.abs((noul(sameModel, 'logic_bug') ?? 0) - 0.3) < 1e-9);
+  assert.equal(score(sameModel, 'severity'), 2);
+  assert.equal(choice(sameModel, 'recommendation'), 'block');
+  const mixed = medianResponse([
+    { model: 'a', answers: { recommendation: { type: 'choice', choice: 'comment' } } },
+    { model: 'b', answers: { recommendation: { type: 'choice', choice: 'none' } } },
+  ]);
+  assert.equal(mixed.model, 'misto');
+  assert.equal(choice(mixed, 'recommendation'), 'comment');
+});
+
+test('buildQuestions devolve o perfil enriched completo', () => {
+  const questions = buildQuestions('enriched');
+  assert.equal(Object.keys(questions).length, 12);
+  assert.ok(questions.sql_injection);
+});
+
+test('isSensitivePath cobre segredos em subpastas e diretórios ignorados', () => {
+  assert.equal(isSensitivePath('.env'), true);
+  assert.equal(isSensitivePath('secrets/token.txt'), true);
+  assert.equal(isSensitivePath('config/.ssh/id_ed25519'), true);
+  assert.equal(isSensitivePath('node_modules/pkg/index.js'), true);
+  assert.equal(isSensitivePath('src/foo.ts'), false);
+});
+
+test('combineResponses escolhe a pior recomendação e marca modelo misto', () => {
+  const mixed = combineResponses([
+    {
+      model: 'a',
+      answers: { recommendation: { type: 'choice', choice: 'desconhecida' as never } },
+    },
+    { model: 'b', answers: { recommendation: { type: 'choice', choice: 'block' } } },
+  ]);
+  assert.equal(mixed.model, 'misto');
+  assert.equal(choice(mixed, 'recommendation'), 'block');
+  const single = combineResponses([
+    { model: 'unico', answers: { recommendation: { type: 'choice', choice: 'approve' } } },
+  ]);
+  assert.equal(single.model, 'unico');
+});
+
+test('collectTestNames limita nomes a 120 e trunca trechos longos', () => {
+  const longBody = 'x'.repeat(15_000);
+  const lines = ['// sem teste'];
+  for (let index = 0; index < 130; index++) {
+    lines.push(`test('suite: caso ${index}', () => { /* ${longBody} */ });`);
+  }
+  const fake: ExecFileLike = (_file, args) => {
+    const command = args[2];
+    if (command === 'ls-tree') return 'src/test/unit/big.test.ts\n';
+    if (command === 'show') return lines.join('\n');
+    return '';
+  };
+  const context = collectTestNames(
+    fake,
+    'repo',
+    'base',
+    'head',
+    ['src/big.ts', 'src/test/unit/big.test.ts'],
+    'diff --git a/src/big.ts b/src/big.ts\n+const big = 1;',
+  );
+  assert.match(context.baseTests, /\.\.\. \(truncado\)/);
+  const namesPart = context.baseTests.split('\nTrechos:\n')[0] ?? '';
+  assert.equal((namesPart.match(/^- /gm) ?? []).length, 120);
 });
