@@ -18,6 +18,8 @@ jobs:
           set -uo pipefail
           PROJECT_URL="https://thepaneb.github.io/vscode-utplsql/"
           PROJECT_SITEMAP="${PROJECT_URL}sitemap.xml"
+          LIBS_URL="https://thepaneb.github.io/isis-report-lib/"
+          LIBS_SITEMAP="${LIBS_URL}sitemap.xml"
           HUB_URL="https://thepaneb.github.io/"
           HUB_SITEMAP="${HUB_URL}sitemap.xml"
           HUB_PAGES_SITEMAP="${HUB_URL}sitemap-hub.xml"
@@ -26,7 +28,6 @@ jobs:
           INDEXNOW_KEY="ba3b4edc519041308f1dc227c70163f1"
           INDEXNOW_FILE="https://thepaneb.github.io/${INDEXNOW_KEY}.txt"
           LANDINGS=(
-            "${HUB_URL}isis-report-lib/"
             "${HUB_URL}isis-report/"
             "${HUB_URL}samsung-remote/"
             "${HUB_URL}my-tuya-home/"
@@ -75,12 +76,24 @@ jobs:
           printf '%s' "$body" | grep -q '</urlset>' && ok "project sitemap é XML (urlset)" || bad "project sitemap não é um urlset válido"
           printf '%s' "$body" | grep -q "<loc>${PROJECT_URL}</loc>" && ok "project sitemap inclui a home" || bad "project sitemap não inclui a home"
 
+          echo "== isis-report-lib docs site (project Pages) =="
+          h=$(code "$LIBS_URL"); [ "$h" = "200" ] && ok "isis-report-lib 200" || bad "isis-report-lib status=$h"
+          no_robots_tag "$LIBS_URL" "isis-report-lib"
+          body=$("${CURL[@]}" "$LIBS_URL")
+          printf '%s' "$body" | grep -qi 'noindex' && bad "isis-report-lib contém noindex" || ok "isis-report-lib sem noindex"
+          s=$(code "$LIBS_SITEMAP"); [ "$s" = "200" ] && ok "isis-report-lib sitemap 200" || bad "isis-report-lib sitemap status=$s"
+          body=$("${CURL[@]}" "$LIBS_SITEMAP")
+          printf '%s' "$body" | grep -q '</urlset>' && ok "isis-report-lib sitemap é XML (urlset)" || bad "isis-report-lib sitemap não é um urlset válido"
+          printf '%s' "$body" | grep -q "<loc>${LIBS_URL}</loc>" && ok "isis-report-lib sitemap inclui a home" || bad "isis-report-lib sitemap não inclui a home"
+
           echo "== Hub sitemap index =="
           si=$(code "$HUB_SITEMAP"); [ "$si" = "200" ] && ok "hub sitemap 200" || bad "hub sitemap status=$si"
           body=$("${CURL[@]}" "$HUB_SITEMAP")
           printf '%s' "$body" | grep -q '<sitemapindex' && ok "hub sitemap é um índice" || bad "hub sitemap não é um sitemapindex"
           printf '%s' "$body" | grep -q "<loc>${HUB_PAGES_SITEMAP}</loc>" && ok "hub sitemap inclui sitemap-hub.xml" || bad "hub sitemap sem sitemap-hub.xml"
-          printf '%s' "$body" | grep -q "<loc>${PROJECT_SITEMAP}</loc>" && ok "hub sitemap inclui o sitemap do projeto" || bad "hub sitemap sem o sitemap do projeto"
+          for sitemap in "$PROJECT_SITEMAP" "$LIBS_SITEMAP"; do
+            printf '%s' "$body" | grep -q "<loc>${sitemap}</loc>" && ok "hub sitemap inclui ${sitemap}" || bad "hub sitemap sem ${sitemap}"
+          done
 
           echo "== Hub pages sitemap =="
           sp=$(code "$HUB_PAGES_SITEMAP"); [ "$sp" = "200" ] && ok "sitemap-hub.xml 200" || bad "sitemap-hub.xml status=$sp"
