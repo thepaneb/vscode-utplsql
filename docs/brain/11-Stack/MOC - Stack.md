@@ -34,24 +34,24 @@ e os riscos das dependências **diretas** relevantes.
 **Runtime (2)**
 
 - `fast-xml-parser` `^5.12.1` — runtime
-- `oracledb` `^26.0.0` — runtime
+- `oracledb` `^26.1.0` — runtime
 
 **Desenvolvimento (14)**
 
 - `@biomejs/biome` `^2.5.15` — dev
 - `@resvg/resvg-js` `^2.6.2` — dev
 - `@types/mocha` `^10.0.7` — dev
-- `@types/node` `^24.19.4` — dev
-- `@types/oracledb` `^26.0.1` — dev
+- `@types/node` `^24.19.5` — dev
+- `@types/oracledb` `^26.1.0` — dev
 - `@types/vscode` `1.125.0` — dev
-- `@vscode/test-cli` `^0.0.15` — dev
+- `@vscode/test-cli` `^0.0.16` — dev
 - `@vscode/test-electron` `^3.1.0` — dev
 - `@vscode/vsce` `^4.1.1` — dev
 - `c8` `^12.0.0` — dev
 - `esbuild` `^0.28.2` — dev
 - `fast-check` `^4.11.0` — dev
 - `markdown-it` `^14.3.3` — dev
-- `typescript` `^7.0.2` — dev
+- `typescript` `^7.1.2` — dev
 <!-- brain:auto:end -->
 
 ## Notas curadas
