@@ -1471,11 +1471,7 @@ async function reviewChunkWithRetry(
         });
         const added = noulValue(secondary, 'test_added');
         const existing = noulValue(secondary, 'test_existing');
-        if (
-          added !== undefined &&
-          existing !== undefined &&
-          (added >= 0.5 || existing >= 0.5)
-        ) {
+        if (added !== undefined && existing !== undefined && (added >= 0.5 || existing >= 0.5)) {
           primary.answers.tests = { type: 'noul', noul: 0 };
         }
         primary.usage = sumUsage([primary.usage, secondary.usage]);
@@ -1597,9 +1593,7 @@ export async function main(argv: string[], deps: MainDeps = {}): Promise<number>
               truncated: false,
             });
     const mapResponse =
-      profile === 'enriched'
-        ? summarizeEnriched
-        : (response: JevResponse): JevResponse => response;
+      profile === 'enriched' ? summarizeEnriched : (response: JevResponse): JevResponse => response;
     const modelState = createModelState(passOptions);
     const context: ReviewContext = {
       options: passOptions,
@@ -1711,9 +1705,7 @@ export async function main(argv: string[], deps: MainDeps = {}): Promise<number>
       if (enrichedChunks > 0) {
         usedPass = enrichedPass;
         cascade = 'enriched';
-        stderr(
-          `[jev] cascata: ${enrichedChunks}/${plan.chunks.length} bloco(s) enriquecidos.\n`,
-        );
+        stderr(`[jev] cascata: ${enrichedChunks}/${plan.chunks.length} bloco(s) enriquecidos.\n`);
       } else {
         cascade = 'skipped';
         stderr('[jev] cascata: core aprovou todos os blocos; enriched pulado.\n');

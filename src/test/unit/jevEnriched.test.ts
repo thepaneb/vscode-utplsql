@@ -146,7 +146,10 @@ test('collectTestNames inclui nomes e trechos por grupo', () => {
   assert.match(context.baseTests, /Nomes:/);
   assert.match(context.baseTests, /foo: caso base/);
   assert.match(context.baseTests, /Trechos:/);
-  assert.match(context.baseTests, /Teste: foo: caso base \(src\/test\/unit\/foo\.test\.ts · TypeScript\)/);
+  assert.match(
+    context.baseTests,
+    /Teste: foo: caso base \(src\/test\/unit\/foo\.test\.ts · TypeScript\)/,
+  );
   assert.match(context.prTests, /foo: caso novo/);
 });
 
@@ -261,16 +264,13 @@ test('main: cascade pula enriched quando core aprova', async () => {
   const out: string[] = [];
   const err: string[] = [];
   try {
-    const code = await main(
-      ['--profile', 'cascade', '--diff-file', diffFile, '--format', 'json'],
-      {
-        env: { OPENCODE_API_KEY: 'dummy' },
-        fetchImpl,
-        execFile: () => '',
-        stdout: (text) => out.push(text),
-        stderr: (text) => err.push(text),
-      },
-    );
+    const code = await main(['--profile', 'cascade', '--diff-file', diffFile, '--format', 'json'], {
+      env: { OPENCODE_API_KEY: 'dummy' },
+      fetchImpl,
+      execFile: () => '',
+      stdout: (text) => out.push(text),
+      stderr: (text) => err.push(text),
+    });
     assert.equal(code, 0, err.join(''));
     assert.equal(calls, 1);
     const json = JSON.parse(out.join(''));
@@ -384,7 +384,16 @@ test('main: cascade decide por bloco', async () => {
   const err: string[] = [];
   try {
     const code = await main(
-      ['--profile', 'cascade', '--diff-file', diffFile, '--max-diff-chars', '150', '--format', 'json'],
+      [
+        '--profile',
+        'cascade',
+        '--diff-file',
+        diffFile,
+        '--max-diff-chars',
+        '150',
+        '--format',
+        'json',
+      ],
       {
         env: { OPENCODE_API_KEY: 'dummy' },
         fetchImpl,
@@ -446,16 +455,13 @@ test('main: cascade roda enriched quando core acha algo', async () => {
   const out: string[] = [];
   const err: string[] = [];
   try {
-    const code = await main(
-      ['--profile', 'cascade', '--diff-file', diffFile, '--format', 'json'],
-      {
-        env: { OPENCODE_API_KEY: 'dummy' },
-        fetchImpl,
-        execFile: () => '',
-        stdout: (text) => out.push(text),
-        stderr: (text) => err.push(text),
-      },
-    );
+    const code = await main(['--profile', 'cascade', '--diff-file', diffFile, '--format', 'json'], {
+      env: { OPENCODE_API_KEY: 'dummy' },
+      fetchImpl,
+      execFile: () => '',
+      stdout: (text) => out.push(text),
+      stderr: (text) => err.push(text),
+    });
     assert.equal(code, 0, err.join(''));
     assert.equal(calls, 2);
     const json = JSON.parse(out.join(''));

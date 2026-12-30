@@ -1,9 +1,4 @@
-import type {
-  ExecFileLike,
-  JevAnswer,
-  JevQuestion,
-  JevResponse,
-} from './jevReview';
+import type { ExecFileLike, JevAnswer, JevQuestion, JevResponse } from './jevReview';
 
 const TEST_ADDED_QUESTION: JevQuestion = {
   type: 'noul',
@@ -16,7 +11,8 @@ const TEST_ADDED_QUESTION: JevQuestion = {
 
 const TEST_EXISTING_QUESTION: JevQuestion = {
   type: 'noul',
-  instructions: 'O estado lista um teste existente cujo nome ou trecho cobre o comportamento alterado?',
+  instructions:
+    'O estado lista um teste existente cujo nome ou trecho cobre o comportamento alterado?',
   criteria: {
     true: 'Há um teste existente listado que descreve ou verifica o comportamento alterado.',
     false: 'Nenhum teste existente listado cobre o comportamento alterado.',
@@ -148,14 +144,10 @@ export interface EnrichedStateInput {
  * CI/docs/deps/release/testes-only, as perguntas de teste geram ruído.
  */
 export function shouldAskTests(files: string[]): boolean {
-  return files.some(
-    (file) => file.startsWith('src/') && !file.startsWith('src/test/'),
-  );
+  return files.some((file) => file.startsWith('src/') && !file.startsWith('src/test/'));
 }
 
-export function selectEnrichedQuestions(
-  files: string[],
-): Record<string, JevQuestion> {
+export function selectEnrichedQuestions(files: string[]): Record<string, JevQuestion> {
   const questions = { ...ENRICHED_QUESTIONS };
   if (!shouldAskTests(files)) {
     delete questions.test_added;
@@ -195,9 +187,7 @@ export function buildEnrichedState(input: EnrichedStateInput): string {
 
 function noul(answers: Record<string, JevAnswer>, id: string): number | undefined {
   const answer = answers[id];
-  return answer?.type === 'noul' && typeof answer.noul === 'number'
-    ? answer.noul
-    : undefined;
+  return answer?.type === 'noul' && typeof answer.noul === 'number' ? answer.noul : undefined;
 }
 
 function maxOf(...values: Array<number | undefined>): number | undefined {
@@ -220,9 +210,10 @@ export function summarizeEnriched(response: JevResponse): JevResponse {
   );
   const identity = noul(source, 'identity_collision');
   const baseCorrectness = maxOf(noul(source, 'logic_bug'), noul(source, 'contract_break'));
-  const correctness = identity !== undefined && identity >= 0.55
-    ? Math.max(baseCorrectness ?? 0, 0.7)
-    : baseCorrectness;
+  const correctness =
+    identity !== undefined && identity >= 0.55
+      ? Math.max(baseCorrectness ?? 0, 0.7)
+      : baseCorrectness;
   const testAdded = noul(source, 'test_added');
   const testExisting = noul(source, 'test_existing');
   const answers: Record<string, JevAnswer> = {};
@@ -330,9 +321,8 @@ function selectTestContext(
   const df = new Map(
     keywords.map((keyword) => [
       keyword,
-      blocks.filter((block) =>
-        `${block.name}\n${block.text}`.toLowerCase().includes(keyword),
-      ).length,
+      blocks.filter((block) => `${block.name}\n${block.text}`.toLowerCase().includes(keyword))
+        .length,
     ]),
   );
   const scored = blocks
@@ -340,10 +330,7 @@ function selectTestContext(
       const low = `${block.name}\n${block.text}`.toLowerCase();
       const score = keywords.reduce(
         (sum, keyword) =>
-          sum +
-          (low.includes(keyword)
-            ? Math.log((n + 1) / ((df.get(keyword) ?? 0) + 0.5))
-            : 0),
+          sum + (low.includes(keyword) ? Math.log((n + 1) / ((df.get(keyword) ?? 0) + 0.5)) : 0),
         0,
       );
       return { ...block, score };
@@ -372,13 +359,10 @@ function selectTestContext(
   for (const block of scored) {
     if (!best.has(block.group)) best.set(block.group, block);
   }
-  const picked = [...best.values()]
-    .sort((left, right) => right.score - left.score)
-    .slice(0, 8);
+  const picked = [...best.values()].sort((left, right) => right.score - left.score).slice(0, 8);
   let excerpts = picked
     .map(
-      (block) =>
-        `Teste: ${block.name} (${block.file} · ${languageOf(block.file)})\n${block.text}`,
+      (block) => `Teste: ${block.name} (${block.file} · ${languageOf(block.file)})\n${block.text}`,
     )
     .join('\n---\n');
   if (excerpts.length > 14_000) excerpts = `${excerpts.slice(0, 14_000)}\n... (truncado)`;
@@ -429,7 +413,11 @@ export function collectTestNames(
     .filter((file) => file.endsWith('.test.ts') || file.endsWith('.test.js'));
   const baseFiles = new Set<string>(changedTests);
   for (const file of production) {
-    const stem = file.split('/').pop()?.replace(/\.[^.]+$/, '') ?? '';
+    const stem =
+      file
+        .split('/')
+        .pop()
+        ?.replace(/\.[^.]+$/, '') ?? '';
     if (stem.length < 3) continue;
     for (const testFile of allBaseTests) {
       const testName = testFile.split('/').pop() ?? '';
