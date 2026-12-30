@@ -32,13 +32,13 @@ Workflow [`integration.yml`](../../../.github/workflows/integration.yml) — **g
 ## Passos
 
 - `uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7`
-- `uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7`
+- `uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7`
 - `run: npm ci`
 - `run: |`
 - `run: |`
 - `run: bash scripts/db-matrix/run.sh --only 23free --tests "xvfb-run -a bash -c '${{ steps.scope.outputs.cmd }}'"`
 - `uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7`
-- `uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7`
+- `uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7`
 - `run: npm ci`
 - `run: |`
 - `run: |`
@@ -48,14 +48,14 @@ Workflow [`integration.yml`](../../../.github/workflows/integration.yml) — **g
 - `run: bash scripts/db-matrix/run.sh --only 23free --tests "xvfb-run -a bash -c 'npm run test:integration:thick-full'"`
 - `run: bash scripts/db-matrix/run.sh --only 11xe --tests "xvfb-run -a bash -c 'npm run test:integration:thick-full'"`
 - `uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7`
-- `uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7`
+- `uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7`
 - `run: npm ci`
 - `run: |`
 - `run: |`
 - `run: bash scripts/db-matrix/run.sh --only 19ee --tests "xvfb-run -a bash -c 'npm run test:integration:smoke'"`
 - `uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2`
 - `uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7`
-- `uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7`
+- `uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7`
 - `run: npm ci`
 - `run: |`
 - `run: |`

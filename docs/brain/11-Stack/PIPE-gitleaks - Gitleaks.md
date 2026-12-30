@@ -30,7 +30,7 @@ Workflow [`gitleaks.yml`](../../../.github/workflows/gitleaks.yml) — **gerado*
 - `uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7`
 - `run: |`
 - `uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7`
-- `uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5`
+- `uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7`
 
 ## Conexões
 
