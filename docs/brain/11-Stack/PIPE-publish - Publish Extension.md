@@ -28,7 +28,7 @@ Workflow [`publish.yml`](../../../.github/workflows/publish.yml) — **gerado** 
 ## Passos
 
 - `uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7`
-- `uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7`
+- `uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7`
 - `run: npm ci`
 - `run: npm run audit:prod`
 - `run: npm run version:check`
@@ -37,13 +37,13 @@ Workflow [`publish.yml`](../../../.github/workflows/publish.yml) — **gerado** 
 - `run: npm run lint`
 - `run: npm run test:unit`
 - `uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7`
-- `uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7`
+- `uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7`
 - `run: npm ci`
 - `run: npx --yes @cyclonedx/cyclonedx-npm@7.0.1 --output-file sbom.cdx.json --output-format json --spec-version 1.6`
 - `uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2`
 - `run: gh release upload ${{ github.event.release.tag_name }} sbom.cdx.json`
 - `uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7`
-- `uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7`
+- `uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7`
 - `run: npm ci`
 - `run: npm run package:target -- ${{ matrix.target }}`
 - `run: npm run publish -- --packagePath vscode-utplsql-*@${{ matrix.target }}.vsix`
